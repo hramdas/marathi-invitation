@@ -5,6 +5,7 @@ const hash = createHash("sha256");
 for (const p of [
   "artwork.ts",
   "src/data.ts",
+  "src/typography.ts",
   "src/draw.ts",
   "public/ganesh.svg",
   "public/gold.svg",

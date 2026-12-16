@@ -1,3 +1,4 @@
+import { joinsMarathi } from "./src/typography";
 import { strict as assert } from "node:assert";
 import { createCanvas } from "@napi-rs/canvas";
 import { fonts } from "./artwork";
@@ -16,6 +17,16 @@ fonts();
 const ctx = createCanvas(1080, 1620).getContext(
   "2d",
 ) as unknown as CanvasRenderingContext2D;
+for (const family of ["SerifDev", "SansDev", "Tiro"]) {
+  for (const weight of family === "Tiro" ? [400] : [400, 600, 700]) {
+    ctx.font = weight + " 48px " + family;
+    assert(
+      joinsMarathi((text) => ctx.measureText(text).width),
+      ctx.font + " must join Marathi consonants",
+    );
+  }
+}
+assert(!joinsMarathi(() => 120));
 assert.equal(digits("१२३ 45", true), "123 45");
 assert.match(dateText("2027-02-14"), /^रविवार/);
 assert.match(dateText("2027-02-15"), /^सोमवार/);

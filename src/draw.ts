@@ -1,3 +1,4 @@
+import { canvasTypeface } from "./typography";
 import {
   Data,
   templates,
@@ -190,13 +191,16 @@ export function layout(ctx: C, d: Data, cover = false) {
               ? "Tiro"
               : "SerifDev");
       const weight =
-        family !== "Tiro" &&
-        family !== "Yatra" &&
-        (display || ["accent", "bold"].includes(row.kind))
+        family !== "Tiro" && (display || ["accent", "bold"].includes(row.kind))
           ? "700"
           : "400";
       const font =
-        weight + " " + size + "px " + family + ", SansDev, sans-serif";
+        weight +
+        " " +
+        size +
+        "px " +
+        canvasTypeface(family) +
+        ", SansDev, sans-serif";
       ctx.font = font;
       const gap = row.gap * scale;
       const texts = special ? [""] : wrap(ctx, row.text, maxW);

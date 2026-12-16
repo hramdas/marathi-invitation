@@ -1,3 +1,4 @@
+import { prepareMarathiFonts, checkCanvasFace } from "./typography";
 import { base, Data, sizes, validMap } from "./data";
 import { layout, paint, Assets } from "./draw";
 const cache = new Map<string, Promise<HTMLImageElement>>();
@@ -17,16 +18,21 @@ function load(src: string) {
     );
   return cache.get(src)!;
 }
+let tiroReady: Promise<void> | undefined;
+function prepareTiro() {
+  return (tiroReady ??= document.fonts
+    .load("400 48px Tiro", "लग्नपत्रिका")
+    .catch(() => [])
+    .then(() => {
+      const ctx = document.createElement("canvas").getContext("2d");
+      if (ctx) checkCanvasFace(ctx, "Tiro", "400");
+    }));
+}
 async function assets(d: Data) {
   const a: Assets = { photos: {} };
   await Promise.all([
-    ...["Yatra", "Tiro", "SerifDev", "SansDev", "SerifDev", "SansDev"].map(
-      (f, i) =>
-        document.fonts.load(
-          (i >= 4 ? "700 " : "400 ") + " 40px " + f,
-          "शुभविवाह Aditya",
-        ),
-    ),
+    prepareMarathiFonts(),
+    prepareTiro(),
     d.decor &&
       load(base + "art/" + d.id + ".webp").then((img) => (a.paper = img)),
     d.ganesh &&
@@ -57,6 +63,7 @@ export async function render(d: Data, cover = d.cover) {
   );
   return plan.pages.map((_, i) => {
     const c = document.createElement("canvas");
+    c.lang = "mr";
     c.width = sizes[d.size][2];
     c.height = sizes[d.size][3];
     paint(c.getContext("2d")!, d, a, plan, i, cover);

@@ -4,7 +4,6 @@ import { layout, paint } from "./src/draw";
 import { templates, sample } from "./src/data";
 export function fonts() {
   for (const [name, id] of Object.entries({
-    Yatra: "yatra-one",
     Tiro: "tiro-devanagari-marathi",
     SerifDev: "noto-serif-devanagari",
     SansDev: "noto-sans-devanagari",

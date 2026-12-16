@@ -22,7 +22,10 @@ export function draft(
             : store.delete("current");
       tx.oncomplete = () => {
         db.close();
-        resolve(action === "get" ? req.result : undefined);
+        const saved = action === "get" ? req.result : undefined;
+        // Keep earlier drafts editable after retiring the old display font.
+        if (saved?.font === "Yatra") saved.font = "SerifDev";
+        resolve(saved);
       };
       tx.onabort = () => {
         db.close();

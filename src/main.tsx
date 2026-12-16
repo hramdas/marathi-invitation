@@ -3,6 +3,8 @@ import { hydrateRoot, createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./fonts.css";
 import "./style.css";
+import { prepareMarathiFonts } from "./typography";
+void prepareMarathiFonts();
 const el = document.getElementById("root")!;
 const path = location.pathname
   .slice(import.meta.env.BASE_URL.length)

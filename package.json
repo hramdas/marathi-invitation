@@ -17,7 +17,6 @@
     "lucide-react": "^0.554.0",
     "qrcode": "^1.5.4",
     "pdf-lib": "^1.17.1",
-    "@fontsource/yatra-one": "^5.2.0",
     "@fontsource/tiro-devanagari-marathi": "^5.2.0",
     "@fontsource-variable/noto-sans-devanagari": "^5.2.0",
     "@fontsource-variable/noto-serif-devanagari": "^5.2.0"

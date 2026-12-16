@@ -732,13 +732,12 @@ export default function Editor({
             value={d.font}
             onChange={(e) => change({ font: e.target.value })}
           >
-            {["", "Tiro", "Yatra", "SerifDev", "SansDev"].map((f, i) => (
+            {["", "Tiro", "SerifDev", "SansDev"].map((f, i) => (
               <option value={f} key={f}>
                 {
                   [
                     t("मूळ शैली", "Original"),
                     "Tiro Marathi",
-                    "Yatra One",
                     "Noto Serif",
                     "Noto Sans",
                   ][i]

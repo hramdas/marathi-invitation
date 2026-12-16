@@ -1,5 +1,11 @@
 :root {
-  font-family: SansDev, Arial, sans-serif;
+  --marathi-ui:
+    SansDev, "Kohinoor Devanagari", "Noto Sans Devanagari", Mangal, sans-serif;
+  --marathi-heading:
+    SerifDev, "Kohinoor Devanagari", "Noto Serif Devanagari", var(--marathi-ui);
+  font-family: var(--marathi-ui);
+  letter-spacing: normal;
+  font-feature-settings: normal;
   color: #342722;
   background: #fffcf7;
   --wine: #801d32;
@@ -80,10 +86,10 @@ button img {
 }
 h1,
 h2 {
-  font-family: Yatra, Georgia, serif;
-  font-weight: 400;
+  font-family: var(--marathi-heading);
+  font-weight: 700;
   color: var(--wine);
-  line-height: 1.24;
+  line-height: 1.4;
 }
 h2 {
   font-size: clamp(30px, 3vw, 42px);
@@ -208,7 +214,7 @@ h2 .flourish:last-child {
 }
 .copy h1 {
   font-size: clamp(38px, 4.05vw, 62px);
-  line-height: 1.2;
+  line-height: 1.35;
   margin: 8px -20px 0;
 }
 .copy h1 em {
@@ -524,7 +530,7 @@ footer .links a {
 }
 html[lang="en"] h1,
 html[lang="en"] h2 {
-  font-family: Georgia, serif;
+  font-family: Georgia, var(--marathi-heading);
   font-weight: bold;
 }
 html[lang="en"] .copy h1 {
