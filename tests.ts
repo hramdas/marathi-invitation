@@ -12,7 +12,8 @@ import {
   dateText,
   timeText,
 } from "./src/data";
-import { layout, textOf, rows } from "./src/draw";
+import { galleryPhotos, portraitOrder } from "./src/portraits";
+import { layout, textOf, rows, paint } from "./src/draw";
 fonts();
 const ctx = createCanvas(1080, 1620).getContext(
   "2d",
@@ -35,6 +36,71 @@ assert(validMap("https://maps.app.goo.gl/example"));
 assert(!validMap("javascript:alert(1)"));
 assert(!validMap("https://www.google.com.example.org/"));
 let count = 0;
+const portraits = galleryPhotos("public/");
+const reverse = { bride: portraits.bride, groom: portraits.groom };
+assert.deepEqual(portraitOrder(reverse), ["groom", "bride"]);
+assert.deepEqual(portraitOrder({ bride: portraits.bride }), ["bride"]);
+const testPhotos = Object.fromEntries(
+  ["groom", "bride"].map((role, i) => {
+    const c = createCanvas(300, 420);
+    const g = c.getContext("2d");
+    g.fillStyle = i ? "#0000ff" : "#ff0000";
+    g.fillRect(0, 0, c.width, c.height);
+    return [role, c];
+  }),
+) as unknown as Record<string, CanvasImageSource>;
+for (const t of templates.filter((t) => t.portrait)) {
+  const initial = sample(0, t.id);
+  assert.deepEqual(initial.photos, {}, "No demo photos in an editable draft");
+  assert(!rows(initial).some((row) => row.kind === "photos"));
+  for (const [size, [, , w, h]] of sizes.entries()) {
+    const data = { ...initial, photos: reverse, size };
+    const proof = layout(ctx, data);
+    assert.equal(proof.pages.length, 1, "Portrait layout must fit on one page");
+    const photo = proof.pages[0].find((row) => row.kind === "photos")!;
+    assert(photo);
+    const surface = createCanvas(540, Math.round((540 * h) / w)).getContext(
+      "2d",
+    );
+    paint(
+      surface as unknown as CanvasRenderingContext2D,
+      data,
+      { photos: testPhotos },
+      proof,
+    );
+    const pixels = surface.getImageData(0, 0, 540, surface.canvas.height).data;
+    let left = 0,
+      right = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (
+        pixels[i] === 255 &&
+        pixels[i + 1] === 0 &&
+        pixels[i + 2] === 0 &&
+        (i / 4) % 540 < 270
+      )
+        left++;
+      if (
+        pixels[i] === 0 &&
+        pixels[i + 1] === 0 &&
+        pixels[i + 2] === 255 &&
+        (i / 4) % 540 > 270
+      )
+        right++;
+    }
+    assert(
+      left > 1000 && right > 1000,
+      "Groom left, bride right across all sizes",
+    );
+    assert(
+      !rows({ ...data, hide: ["photos"] }).some((row) => row.kind === "photos"),
+    );
+    assert(
+      rows({ ...data, photos: { bride: portraits.bride } }, true).some(
+        (row) => row.kind === "photos",
+      ),
+    );
+  }
+}
 for (const { id } of templates) {
   for (let size = 0; size < sizes.length; size++) {
     const data = { ...sample(0, id), size };
@@ -42,9 +108,12 @@ for (const { id } of templates) {
     if (!size) assert.equal(plan.pages.length, 1, "default " + id);
     const long = {
       ...data,
+      photos: templates[id].portrait ? reverse : data.photos,
       qr: true,
       map: "https://maps.google.com/",
-      address: "मुख्य रस्ता, श्री गणेश मंगल कार्यालय, पुणे ".repeat(40),
+      address: "मुख्य रस्ता, श्री गणेश मंगल कार्यालय, पुणे ".repeat(
+        templates[id].portrait ? 95 : 40,
+      ),
       events: [
         { name: "हळद", date: "2027-02-13", time: "12:15", place: "कोथरूड" },
       ],

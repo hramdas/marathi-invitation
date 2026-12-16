@@ -1,3 +1,4 @@
+import { drawPaper, drawPortraits, portraitOrder } from "./portraits";
 import { canvasTypeface } from "./typography";
 import {
   Data,
@@ -16,24 +17,39 @@ export function rows(d: Data, cover = false) {
   };
   const show = (key: string) => !d.hide.includes(key);
   const pair = d.cat < 4;
+  const portrait = templates[d.id].portrait;
+  const hasPhotos = show("photos") && Object.keys(d.photos).length > 0;
+  const photos = (position: "top" | "middle" | "below") => {
+    if (!hasPhotos || (portrait?.position ?? "middle") !== position) return;
+    art(
+      "photos",
+      portrait
+        ? portrait.frame === "print"
+          ? 565
+          : 510
+        : d.id === 11
+          ? 320
+          : 206,
+    );
+  };
   const art = (kind: string, size: number) =>
     list.push({ text: "", kind, size, gap: 5 });
   const rule = () => {
-    if (d.decor) art("rule", cover ? 39 : 20);
+    if (d.decor) art("rule", cover ? 39 : portrait ? 28 : 20);
   };
   const date = dateText(d.date),
     time = timeText(d.time, d.period);
+  photos("top");
   if (show("start")) {
     if (d.ganesh) art("ganesh", cover ? 122 : 103);
     put(d.open, cover ? 36 : 29);
     if (!cover) put(d.verse, 28);
     if (d.id === 7 || d.id === 8) rule();
-    put(d.heading, cover ? 86 : 67, "title", 14);
+    put(d.heading, portrait ? 62 : cover ? 86 : 67, "title", 14);
     if (!cover && ![2, 8, 11].includes(d.id)) put(d.intro, 36, "bold");
   }
-  if (show("photos") && Object.keys(d.photos).length)
-    art("photos", d.id === 11 ? 320 : 206);
-  if (d.id !== 8 && d.id !== 7) rule();
+  photos("middle");
+  if (!portrait && d.id !== 8 && d.id !== 7) rule();
   const parents = (
     m: string,
     f: string,
@@ -45,10 +61,39 @@ export function rows(d: Data, cover = false) {
     put(v);
     put(other, 30);
   };
-  const namesize = cover
-    ? 111
-    : [67, 68, 78, 71, 64, 62, 67, 64, 78, 73, 65, 68][d.id];
-  if (show("groom")) {
+  const namesize = portrait
+    ? 80
+    : cover
+      ? 111
+      : [67, 68, 78, 71, 64, 62, 67, 64, 78, 73, 65, 68][d.id];
+  const inline =
+    portrait &&
+    pair &&
+    show("groom") &&
+    show("bride") &&
+    (cover ||
+      ![d.gm, d.gf, d.gs, d.gv, d.gmore, d.bm, d.bf, d.bs, d.bv, d.bmore].some(
+        Boolean,
+      )) &&
+    d.groom.trim() &&
+    d.bride.trim();
+  if (inline) {
+    put(
+      [
+        !cover && d.gprefix,
+        d.groom,
+        cover ? d.coverJoin : d.join,
+        !cover && d.bprefix,
+        d.bride,
+      ]
+        .filter(Boolean)
+        .join(" "),
+      84,
+      "name",
+      25,
+    );
+  }
+  if (!inline && show("groom")) {
     put(
       [!cover && d.gprefix, d.groom].filter(Boolean).join(" "),
       namesize,
@@ -58,7 +103,7 @@ export function rows(d: Data, cover = false) {
     if (!pair) put(d.detail, 35);
     if (!cover && pair) parents(d.gm, d.gf, d.gs, d.gv, d.gmore);
   }
-  if (pair && show("bride")) {
+  if (!inline && pair && show("bride")) {
     if (show("groom"))
       put(cover ? d.coverJoin : d.join, cover ? 46 : 34, "join", 3);
     put(
@@ -69,6 +114,7 @@ export function rows(d: Data, cover = false) {
     );
     if (!cover) parents(d.bm, d.bf, d.bs, d.bv, d.bmore);
   }
+  photos("below");
   rule();
   if (!cover && [2, 8, 11].includes(d.id) && show("start"))
     put(d.intro, 39, "accent", 6);
@@ -80,24 +126,24 @@ export function rows(d: Data, cover = false) {
       put(d.together, 35, "bold", 5);
       if (d.when) put(d.when, 35, "bold");
       else {
-        put(date, 38, "bold", 5);
-        put(time && (date ? "रोजी " : "") + time, 35);
+        put(date, portrait ? 44 : 38, "bold", portrait ? 24 : 5);
+        put(time && (date && d.ending ? "रोजी " : "") + time, 35);
       }
       put(d.ending);
     }
   }
   if (!cover) {
-    if (show("host") && ![1, 3, 5, 6, 7].includes(d.id))
+    if (!portrait && show("host") && ![1, 3, 5, 6, 7].includes(d.id))
       put(d.message, 32, "body", 16);
     if (show("date")) {
       if ([1, 6, 7].includes(d.id)) rule();
       put(d.placeTitle, 42, "accent", 17);
-      put(d.place, 37, "bold");
+      put(d.place, portrait ? 43 : 37, "bold", portrait ? 28 : 0);
       put(d.address);
       if (d.qr && validMap(d.map)) art("qr", 210);
     }
-    if (show("host") && [1, 3, 5, 6, 7].includes(d.id))
-      put(d.message, 32, "body", 16);
+    if (show("host") && (portrait || [1, 3, 5, 6, 7].includes(d.id)))
+      put(d.message, 32, "body", portrait ? 28 : 16);
     if (show("events"))
       for (const e of d.events) {
         put(e.name, 40, "accent", 18);
@@ -105,10 +151,14 @@ export function rows(d: Data, cover = false) {
         put(e.place);
       }
     if (show("host")) {
-      rule();
+      if (
+        !portrait ||
+        [d.from, d.family, d.host, d.phone, d.request, d.closing].some(Boolean)
+      )
+        rule();
       put(d.from, 35, "accent", 8);
       put(d.host, 35, "bold");
-      put(d.family, 36, "bold");
+      put(d.family, 36, "bold", portrait ? 14 : 0);
       put(d.phone);
       put(d.request, 31, "body", 10);
       put(d.closing);
@@ -168,7 +218,7 @@ function wrap(ctx: C, str: string, max: number) {
 export function layout(ctx: C, d: Data, cover = false) {
   const t = templates[d.id],
     height = (sizes[d.size][3] * 1080) / sizes[d.size][2];
-  const ratio = cover ? 1 : Math.min(0.8, 1200 / height);
+  const ratio = cover || t.portrait ? 1 : Math.min(0.8, 1200 / height);
   const top = d.decor ? height * t.top * ratio : height * 0.055;
   const maxH =
     height - top - (d.decor ? height * t.bottom * ratio : height * 0.055);
@@ -185,7 +235,7 @@ export function layout(ctx: C, d: Data, cover = false) {
         d.font ||
         (display
           ? t.font
-          : t.group === 4
+          : t.group === 4 || t.portrait?.frame === "square"
             ? "SansDev"
             : t.id === 7
               ? "Tiro"
@@ -293,11 +343,13 @@ export function paint(
     { height, ratio, pages, maxH, top, maxW } = plan;
   const ink = d.color || t.ink,
     rich = d.color || t.accent,
-    gold = [1, 3, 6, 7].includes(t.id) ? "#ffda85" : "#b87c27";
+    gold =
+      t.portrait?.line ?? ([1, 3, 6, 7].includes(t.id) ? "#ffda85" : "#b87c27");
   ctx.save();
   ctx.scale(ctx.canvas.width / 1080, ctx.canvas.height / height);
   ctx.fillStyle = d.bg || t.bg;
   ctx.fillRect(0, 0, 1080, height);
+  if (d.decor && t.portrait) drawPaper(ctx, t.portrait, height);
   if (d.decor && a.paper) {
     const p = a.paper as HTMLImageElement,
       w = p.width,
@@ -338,8 +390,10 @@ export function paint(
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(a.qr, 540 - size / 2, cy - size / 2, size, size);
       ctx.imageSmoothingEnabled = true;
+    } else if (kind === "photos" && t.portrait) {
+      drawPortraits(ctx, t.portrait, d, a.photos ?? {}, cy, size, maxW);
     } else if (kind === "photos") {
-      const ids = Object.keys(d.photos),
+      const ids = portraitOrder(d.photos),
         s = Math.min(size * 0.94, maxW / ids.length - 12);
       ids.forEach((id, i) => {
         const p = d.photos[id],

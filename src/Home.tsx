@@ -175,11 +175,14 @@ export function Home({
     t("आवडते", "Favourites"),
   ];
   const icons = [LayoutGrid, ScrollText, Crown, Flower2, Leaf, Camera, Heart];
+  // Put portrait designs within reach on narrow screens too.
+  const filters = [0, 5, 1, 2, 3, 4, 6];
   const visible = templates.filter(
     (a) =>
       !filter ||
       a.group === filter ||
       (filter === 5 && a.id === 11) ||
+      (filter === 4 && !!a.portrait) ||
       (filter === 6 && faves.includes(a.id)),
   );
   const order =
@@ -188,7 +191,13 @@ export function Home({
       : cat === 2
         ? [5, 0, 4, 2, 1, 3, 6, 7, 8, 9, 10, 11]
         : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-  visible.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const galleryOrder = [...order];
+  galleryOrder.splice(3, 0, 12, 13);
+  galleryOrder.splice(8, 0, 14, 15);
+  galleryOrder.splice(13, 0, 16, 17);
+  visible.sort(
+    (a, b) => galleryOrder.indexOf(a.id) - galleryOrder.indexOf(b.id),
+  );
   const art = (id: number, cover: boolean) =>
     base + "samples/" + (cover ? "cover" : "card") + id + ".webp";
   const benefits = [
@@ -322,7 +331,8 @@ export function Home({
             <Flourish />
           </h2>
           <div className="filters">
-            {names.map((n, i) => {
+            {filters.map((i) => {
+              const n = names[i];
               const Icon = icons[i];
               return (
                 <button

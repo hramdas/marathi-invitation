@@ -1,3 +1,4 @@
+import { portraitDesigns, type PortraitDesign } from "./portraits";
 export const base = import.meta.env?.BASE_URL || process.env.BASE_PATH || "/";
 export type T = (mr: string, en: string) => string;
 export const categories = [
@@ -102,7 +103,7 @@ export const categories = [
     "कार्यक्रमाचे ठिकाण",
   ],
 ];
-export const templates = [
+const illustrated = [
   [
     "मराठमोळी जोडी",
     "Maharashtrian couple",
@@ -259,7 +260,20 @@ export const templates = [
   bottom: +bottom,
   width: +width,
   group: +group,
+  portrait: undefined as PortraitDesign | undefined,
 }));
+export const templates = [
+  ...illustrated,
+  ...portraitDesigns.map((portrait, index) => ({
+    id: illustrated.length + index,
+    ...portrait,
+    portrait,
+    top: 0.095,
+    bottom: 0.095,
+    width: 0.805,
+    group: 5,
+  })),
+];
 export const sizes = [
   ["उभी", "Portrait", 1080, 1620],
   ["WhatsApp", "WhatsApp", 1080, 1350],
@@ -331,7 +345,8 @@ export type Photo = { url: string; x: number; y: number; zoom: number };
 export type Extra = { name: string; date: string; time: string; place: string };
 export function sample(cat = 0, id = 0) {
   const c = categories[cat],
-    pair = cat < 4;
+    pair = cat < 4,
+    simple = !!templates[id].portrait;
   return {
     cat,
     id,
@@ -388,6 +403,31 @@ export function sample(cat = 0, id = 0) {
     size: 0,
     hide: [] as string[],
     style: 0,
+    ...(simple
+      ? {
+          ganesh: id === 12,
+          open: id === 12 ? "॥ श्री गणेशाय नमः ॥" : "",
+          intro: "",
+          join: "व",
+          gprefix: "",
+          gm: "",
+          gf: "",
+          gs: "",
+          gmore: "",
+          bprefix: "",
+          bm: "",
+          bf: "",
+          bs: "",
+          bmore: "",
+          together: "",
+          ending: "",
+          placeTitle: "",
+          message:
+            cat === 0 ? "आपण सहकुटुंब उपस्थित राहून आम्हाला आशीर्वाद द्यावेत." : c[6],
+          from: "",
+          style: cat === 0 ? 2 : 0,
+        }
+      : {}),
   };
 }
 export type Data = ReturnType<typeof sample>;

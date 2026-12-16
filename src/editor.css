@@ -458,3 +458,57 @@ small {
     white-space: nowrap;
   }
 }
+.upload-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.form .upload-slot {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px dashed #be8c78;
+  border-radius: 14px;
+  background: #fffaf5;
+  min-height: 134px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 4px;
+  text-align: center;
+}
+.upload-slot:focus-within {
+  outline: 3px solid #ac6710;
+  outline-offset: 2px;
+}
+.upload-slot:hover {
+  background: #fff2e6;
+}
+.upload-slot svg,
+.upload-slot span {
+  color: var(--wine);
+}
+.upload-slot img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.upload-slot span {
+  font-size: 14px;
+  text-decoration: underline;
+}
+.studio .upload-slot input[type="file"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.crop.arch {
+  border-radius: 50% 50% 0 0;
+}
+.crop.square,
+.crop.print {
+  border-radius: 0;
+}

@@ -20,6 +20,10 @@ The first run builds gallery images locally with Skia. Wait for the Vite URL. La
 - Canonicals, structured metadata, social image URLs and the sitemap target the supplied final URL. Change the host in `prerender.tsx` before deploying to a different domain. Reference the invitation sitemap from the domain's root robots.txt or submit it in Search Console after deployment.
 - Use HTTPS for clipboard, native share and service worker support. The offline cache includes the main wedding gallery and editor assets. Visit other pages before relying on them offline.
 
+## Photo invitations
+
+Select **फोटोसह** to see the six minimal portrait layouts alongside the original photo design. Sample portraits are fictional and appear only in the gallery and its full-screen preview. The editable draft starts without sample photos. Add the groom and bride separately, in either order. The groom stays on the left and the bride on the right. A shared couple photo can be used on its own or between them. Photo crops stay with the draft when the design changes.
+
 ## How it works
 
 - `src/data.ts` holds occasion defaults and design-specific typography, colours and safe areas. `src/content.ts` supplies routes, guides and FAQs. The build writes static HTML for each route.

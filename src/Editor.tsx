@@ -1,3 +1,4 @@
+import { galleryPhotos } from "./portraits";
 import React, { useState, useRef, useEffect } from "react";
 import {
   ChevronLeft,
@@ -80,17 +81,25 @@ export default function Editor({
     [notice, tell] = useState(""),
     [saved, savedSet] = useState<Data>(),
     [format, choose] = useState("png");
-  const [panel, expand] = useState("groom"),
+  const [panel, expand] = useState(
+      templates[initial.id].portrait ? "photos" : "groom",
+    ),
     [manual, showText] = useState(false);
   const overlay = useRef<HTMLDialogElement>(null),
     pageRef = useRef<HTMLDivElement>(null),
     backup = useRef<HTMLTextAreaElement>(null);
   const current = templates[d.id],
     pair = d.cat < 4;
+  const sampleMode = modal === "sample";
+  const demo = sampleMode && !!current.portrait && pair;
+  const latest = useRef(d);
+  latest.current = d;
   const change = (changes: Partial<Data>) => {
-    history((p) => [...p.slice(-39), d]);
+    const previous = latest.current;
+    history((p) => [...p.slice(-39), previous]);
     redo([]);
-    set({ ...d, ...changes });
+    latest.current = { ...previous, ...changes };
+    set(latest.current);
   };
   const undo = () => {
     if (past.length) {
@@ -125,11 +134,11 @@ export default function Editor({
     fail("");
     const h = setTimeout(
       () =>
-        render(d)
+        render(demo ? { ...d, photos: galleryPhotos(base) } : d)
           .then((ps) => {
             if (active) {
               setPages(ps);
-              done(d);
+              done(demo ? undefined : d);
             }
           })
           .catch(() => {
@@ -147,7 +156,7 @@ export default function Editor({
       active = false;
       clearTimeout(h);
     };
-  }, [d, en]);
+  }, [d, en, demo]);
   useEffect(() => {
     if (pageRef.current) pageRef.current.replaceChildren(...pages);
   }, [pages, modal, view]);
@@ -420,11 +429,38 @@ export default function Editor({
     events(list);
   };
   const photo = (key: string, p?: Photo) => {
-    const photos = { ...d.photos };
+    const photos = { ...latest.current.photos };
     if (p) photos[key] = p;
     else delete photos[key];
     change({ photos });
   };
+  const fileInput = (key: string, title: string) => (
+    <input
+      type="file"
+      aria-label={title}
+      accept="image/jpeg,image/png,image/webp"
+      onChange={async (e) => {
+        const file = e.currentTarget.files?.[0];
+        e.currentTarget.value = "";
+        if (!file) return;
+        try {
+          photo(key, { url: await photoUrl(file), x: 0.5, y: 0.5, zoom: 1 });
+        } catch {
+          tell(
+            t(
+              "JPG, PNG किंवा WebP फोटो निवडा.",
+              "Choose a JPG, PNG or WebP image.",
+            ),
+          );
+        }
+      }}
+    />
+  );
+  const portraitUploads = pair && current.portrait;
+  const portraitLabel = (key: string) =>
+    key === "groom"
+      ? t("वराचा फोटो", "Groom photo")
+      : t("वधूचा फोटो", "Bride photo");
   const sections: [string, string, typeof Heart, React.ReactNode][] = [
     [
       "start",
@@ -648,46 +684,63 @@ export default function Editor({
       t("फोटो", "Photos"),
       Camera,
       <>
-        {(pair ? ["couple", "groom", "bride"] : ["event"]).map((key, i) => {
+        {portraitUploads && (
+          <p className="wide hint">
+            {t(
+              "वर आणि वधूचे फोटो स्वतंत्रपणे निवडा. फोटो निवडल्यावर त्यांचा आकार आणि जागा बदलता येईल.",
+              "Choose the groom and bride photos separately. You can adjust each photo’s size and position.",
+            )}
+          </p>
+        )}
+        {portraitUploads && (
+          <div className="wide upload-pair">
+            {["groom", "bride"].map((key) => {
+              const label = portraitLabel(key),
+                p = d.photos[key];
+              return (
+                <label key={key} className="upload-slot">
+                  {p ? <img src={p.url} alt="" /> : <Camera size={26} />}
+                  <strong>{label}</strong>
+                  <span>
+                    {p
+                      ? t("फोटो बदला", "Replace photo")
+                      : t("फोटो निवडा", "Choose photo")}
+                  </span>
+                  {fileInput(key, label)}
+                </label>
+              );
+            })}
+          </div>
+        )}
+        {(portraitUploads
+          ? ["groom", "bride", "couple"]
+          : pair
+            ? ["couple", "groom", "bride"]
+            : ["event"]
+        ).map((key) => {
           const p = d.photos[key],
-            title = pair
-              ? t(
-                  ["जोडप्याचा फोटो", "वराचा फोटो", "वधूचा फोटो"][i],
-                  ["Couple", "Groom", "Bride"][i],
-                )
-              : t("फोटो", "Photo");
+            separate = portraitUploads && key !== "couple";
+          if (separate && !p) return null;
+          const title =
+            key === "event"
+              ? t("फोटो", "Photo")
+              : key === "couple"
+                ? t("जोडप्याचा फोटो", "Couple photo")
+                : portraitLabel(key);
           return (
             <div className="wide subgrid" key={key}>
-              <label className="wide">
-                {title}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = "";
-                    if (file)
-                      try {
-                        photo(key, {
-                          url: await photoUrl(file),
-                          x: 0.5,
-                          y: 0.5,
-                          zoom: 1,
-                        });
-                      } catch {
-                        tell(
-                          t(
-                            "JPG, PNG किंवा WebP फोटो निवडा.",
-                            "Choose a JPG, PNG or WebP image.",
-                          ),
-                        );
-                      }
-                  }}
-                />
-              </label>
+              {separate ? (
+                <strong className="wide">{title}</strong>
+              ) : (
+                <label className="wide">
+                  {title}
+                  {portraitUploads && t(" (ऐच्छिक)", " (optional)")}
+                  {fileInput(key, title)}
+                </label>
+              )}
               {p && (
                 <>
-                  <div className="crop">
+                  <div className={"crop " + (current.portrait?.frame ?? "")}>
                     <img
                       alt={title}
                       src={p.url}
@@ -851,7 +904,7 @@ export default function Editor({
       {downloadLabel}
     </button>
   );
-  const sampleMode = modal === "sample";
+
   const notify = notice ? (
     <div role="status" className="notice">
       {notice}
@@ -917,7 +970,11 @@ export default function Editor({
             {t("डिझाइन बदला", "Switch design")}
             <select
               value={d.id}
-              onChange={(e) => change({ id: +e.target.value })}
+              onChange={(e) => {
+                const id = +e.target.value;
+                change({ id });
+                if (templates[id].portrait) expand("photos");
+              }}
             >
               {templates.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -935,6 +992,11 @@ export default function Editor({
             </p>
           )}
           {sections
+            .sort(([a], [b]) =>
+              current.portrait
+                ? Number(b === "photos") - Number(a === "photos")
+                : 0,
+            )
             .filter(
               ([key]) =>
                 (key !== "bride" || pair) &&
@@ -1138,6 +1200,7 @@ export default function Editor({
                 <button
                   className="primary"
                   onClick={() => {
+                    if (demo) setPages([]);
                     dialog("");
                     zoom(1);
                   }}

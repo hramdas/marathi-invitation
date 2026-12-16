@@ -1,5 +1,5 @@
 import { prepareMarathiFonts, checkCanvasFace } from "./typography";
-import { base, Data, sizes, validMap } from "./data";
+import { base, Data, sizes, validMap, templates } from "./data";
 import { layout, paint, Assets } from "./draw";
 const cache = new Map<string, Promise<HTMLImageElement>>();
 function load(src: string) {
@@ -34,6 +34,7 @@ async function assets(d: Data) {
     prepareMarathiFonts(),
     prepareTiro(),
     d.decor &&
+      !templates[d.id].portrait &&
       load(base + "art/" + d.id + ".webp").then((img) => (a.paper = img)),
     d.ganesh &&
       load(
