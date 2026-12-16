@@ -1,0 +1,113 @@
+import { base, Data, sizes, validMap } from "./data";
+import { layout, paint, Assets } from "./draw";
+const cache = new Map<string, Promise<HTMLImageElement>>();
+function load(src: string) {
+  if (!cache.has(src))
+    cache.set(
+      src,
+      new Promise((ok, no) => {
+        const i = new Image();
+        i.onload = () => ok(i);
+        i.onerror = () => {
+          cache.delete(src);
+          no(Error("image"));
+        };
+        i.src = src;
+      }),
+    );
+  return cache.get(src)!;
+}
+async function assets(d: Data) {
+  const a: Assets = { photos: {} };
+  await Promise.all([
+    ...["Yatra", "Tiro", "SerifDev", "SansDev", "SerifDev", "SansDev"].map(
+      (f, i) =>
+        document.fonts.load(
+          (i >= 4 ? "700 " : "400 ") + " 40px " + f,
+          "शुभविवाह Aditya",
+        ),
+    ),
+    d.decor &&
+      load(base + "art/" + d.id + ".webp").then((img) => (a.paper = img)),
+    d.ganesh &&
+      load(
+        base +
+          ([1, 3, 6, 7].includes(d.id) && d.decor ? "gold" : "ganesh") +
+          ".svg",
+      ).then((img) => (a.ganesh = img)),
+    ...Object.entries(d.photos).map(async ([id, p]) => {
+      a.photos![id] = await load(p.url);
+      cache.delete(p.url);
+    }),
+    d.qr &&
+      validMap(d.map) &&
+      import("qrcode").then(async (q) => {
+        a.qr = await q.toCanvas(d.map, { width: 800, margin: 4 });
+      }),
+  ]);
+  await document.fonts.ready;
+  return a;
+}
+export async function render(d: Data, cover = d.cover) {
+  const a = await assets(d);
+  const plan = layout(
+    document.createElement("canvas").getContext("2d")!,
+    d,
+    cover,
+  );
+  return plan.pages.map((_, i) => {
+    const c = document.createElement("canvas");
+    c.width = sizes[d.size][2];
+    c.height = sizes[d.size][3];
+    paint(c.getContext("2d")!, d, a, plan, i, cover);
+    return c;
+  });
+}
+export async function photoUrl(file: File) {
+  const url = URL.createObjectURL(file);
+  try {
+    const pic = await load(url),
+      canvas = document.createElement("canvas"),
+      scale = Math.min(1, 1500 / Math.max(pic.width, pic.height));
+    canvas.width = pic.width * scale;
+    canvas.height = pic.height * scale;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(pic, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.9);
+  } finally {
+    cache.delete(url);
+    URL.revokeObjectURL(url);
+  }
+}
+export function imageBlob(c: HTMLCanvasElement, mime = "image/png") {
+  return new Promise<Blob>((ok, no) =>
+    c.toBlob((b) => (b ? ok(b) : no(Error("blob"))), mime, 0.97),
+  );
+}
+export function download(file: Blob, name: string) {
+  const a = document.createElement("a"),
+    url = URL.createObjectURL(file);
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+export async function makePdf(pages: HTMLCanvasElement[], a5: boolean) {
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  for (const canvas of pages) {
+    const pic = await doc.embedPng(
+      await (await imageBlob(canvas)).arrayBuffer(),
+    );
+    const width = a5 ? (148 * 72) / 25.4 : 540,
+      height = a5 ? (210 * 72) / 25.4 : (540 * canvas.height) / canvas.width;
+    doc.addPage([width, height]).drawImage(pic, { x: 0, y: 0, width, height });
+  }
+  return new Blob([new Uint8Array(await doc.save())], {
+    type: "application/pdf",
+  });
+}
