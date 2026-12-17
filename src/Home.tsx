@@ -21,11 +21,12 @@ import {
   MessageCircle,
   Check,
 } from "lucide-react";
-import { base, categories, templates, sample, sizes, type T } from "./data";
+import { base, categories, templates, sample, type T } from "./data";
+import { optionsFor } from "./phrases";
 import { faqs, readings } from "./content";
 import { info, href, imageName } from "./site";
 import { pages, templatePages, overrides } from "./landing";
-import { textOf } from "./draw";
+import { dimensions, textOf } from "./draw";
 const shortcuts: [string, string][] = [
   ["नमुने", "Wedding cards"],
   ["फोटोसह", "With photos"],
@@ -119,6 +120,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
     path,
     en,
   );
+  const choices = optionsFor(path);
   const preset = overrides(landing);
   const options = JSON.stringify(preset);
   const example = { ...sample(cat, featured), ...preset };
@@ -171,6 +173,8 @@ export function Home({ path, en }: { path: string; en: boolean }) {
   galleryOrder.splice(3, 0, 12, 13);
   galleryOrder.splice(8, 0, 14, 15);
   galleryOrder.splice(13, 0, 16, 17);
+  galleryOrder.splice(4, 0, ...templates.slice(18, 22).map((d) => d.id));
+  galleryOrder.push(...templates.slice(22).map((d) => d.id));
   const selected =
     landing?.designs ??
     (design
@@ -211,7 +215,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
   return (
     <>
       <Header {...{ en, t, path }} />
-      <main data-category={cat} data-preset={options}>
+      <main data-path={path} data-category={cat} data-preset={options}>
         {path && (
           <div className="wrap trail">
             <a href={href("", en)}>{t("मुखपृष्ठ", "Home")}</a>{" "}
@@ -252,8 +256,8 @@ export function Home({ path, en }: { path: string; en: boolean }) {
               >
                 <img
                   {...image(featured, false, true)}
-                  width={sizes[example.size][2]}
-                  height={sizes[example.size][3]}
+                  width={dimensions(example)[0]}
+                  height={dimensions(example)[1]}
                   sizes="(max-width:760px) 200px, 290px"
                   alt={t(
                     templates[featured].mr + " लग्नपत्रिका नमुना",
@@ -286,8 +290,8 @@ export function Home({ path, en }: { path: string; en: boolean }) {
             <h1>{t("गोपनीयता धोरण", "Privacy")}</h1>
             <p>
               {t(
-                "पत्रिकेतील मजकूर व फोटो तुमच्या ब्राउझरमध्येच हाताळले जातात. मसुदा जतन केल्यास तो याच उपकरणावर राहतो. आवडते डिझाइन आणि भाषेची निवडही येथेच साठवली जाते. मसुदा हटवण्यासाठी संपादकातील पर्याय वापरा. सर्व स्थानिक माहिती काढण्यासाठी ब्राउझरचा साइट डेटा साफ करा. शेअर करताना तुम्ही निवडलेल्या अ‍ॅपकडे पत्रिका जाते.",
-                "Text and photos are processed in your browser. Drafts, language and favourites stay on this device. Delete your draft in the editor or clear site data to remove local information. Sharing transfers your file to the app you choose.",
+                "मजकूर, फोटो आणि पाहुण्यांची यादी तुमच्या ब्राउझरमध्येच हाताळली जाते. बदल केल्यावर मसुदा आपोआप याच उपकरणावर जतन होतो. सामायिक उपकरणावर हे बंद करता येते. आवडते डिझाइन आणि भाषेची निवडही येथेच साठवली जाते. मसुदा हटवण्यासाठी संपादकातील पर्याय वापरा. सर्व स्थानिक माहिती काढण्यासाठी ब्राउझरचा साइट डेटा साफ करा. शेअर करताना तुम्ही निवडलेल्या अ‍ॅपकडे पत्रिका जाते.",
+                "Text, photos and guest lists are processed locally. Edits autosave on this device unless switched off. Guest lists are not saved. Delete your draft in the editor or clear site data to remove local information. Sharing transfers your file to the app you choose.",
               )}
             </p>
           </article>
@@ -390,13 +394,41 @@ export function Home({ path, en }: { path: string; en: boolean }) {
             </ul>
           </>
         )}
+        {choices.length > 0 && (
+          <section className="narrow copybook">
+            <h2>
+              {path === "lagna-patrika-majkur"
+                ? t("५२ निमंत्रण संदेश व ६ चारोळ्या", "52 messages and 6 verses")
+                : t("मजकूर निवडा", "Choose your wording")}
+            </h2>
+            {choices.map(([label, english, items], i) => (
+              <details key={label} open={i === 0}>
+                <summary>
+                  {t(label, english)} · {items.length}
+                </summary>
+                {items.map((phrase, j) => (
+                  <div className="phrase" key={j}>
+                    <p lang="mr">{phrase}</p>
+                    <button
+                      className="secondary"
+                      data-start={featured}
+                      data-insert={english === "Verses" ? "verse" : "message"}
+                    >
+                      {t("पत्रिकेत वापरा", "Use on card")}
+                    </button>
+                  </div>
+                ))}
+              </details>
+            ))}
+          </section>
+        )}
         {!path && (
           <div
             role="group"
             className="quick wrap"
             aria-label={t("लग्नपत्रिकेचे प्रकार", "Wedding card styles")}
           >
-            {pages.map((p, i) => (
+            {pages.slice(0, 7).map((p, i) => (
               <a key={p.slug} href={href(p.slug, en)}>
                 {t(...shortcuts[i])}
               </a>
@@ -496,6 +528,14 @@ export function Home({ path, en }: { path: string; en: boolean }) {
               </article>
             ))}
           </div>
+          <button
+            className="secondary"
+            style={{ margin: "24px auto" }}
+            data-more=""
+            hidden
+          >
+            {t("आणखी डिझाइन्स पाहा", "Show more designs")}
+          </button>
           <p data-empty="" hidden>
             {t(
               "डिझाइनवरील हृदय दाबून ते आवडीच्या यादीत जतन करा.",

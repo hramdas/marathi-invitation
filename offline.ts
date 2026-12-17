@@ -3,7 +3,9 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 const files = readdirSync("dist", { recursive: true, encoding: "utf8" })
   .filter(
-    (file) => /\.(js|css|svg|webp|woff2|html)$/.test(file) && file !== "sw.js",
+    (file) =>
+      /\.(js|css|svg|webp|woff2|html|tflite|binarypb|wasm|data)$/.test(file) &&
+      file !== "sw.js",
   )
   .sort();
 const hash = createHash("sha256");

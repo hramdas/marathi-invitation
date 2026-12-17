@@ -55,7 +55,7 @@ export function info(path: string, en: boolean) {
       : !path
         ? t(
             description,
-            "Create Marathi wedding invitations online for free. Choose from 18 designs, add photos and download a PDF or image without a watermark.",
+            "Create Marathi wedding invitations online for free. Choose from 40 designs, add photos and download a PDF or image without a watermark.",
           )
         : path === "privacy"
           ? t(

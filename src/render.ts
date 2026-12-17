@@ -1,6 +1,6 @@
 import { prepareMarathiFonts, checkCanvasFace } from "./typography";
-import { base, Data, sizes, validMap, templates } from "./data";
-import { layout, paint, Assets } from "./draw";
+import { base, Data, validMap, templates } from "./data";
+import { dimensions, layout, paint, Assets } from "./draw";
 const cache = new Map<string, Promise<HTMLImageElement>>();
 function load(src: string) {
   if (!cache.has(src))
@@ -33,9 +33,29 @@ async function assets(d: Data) {
   await Promise.all([
     prepareMarathiFonts(),
     prepareTiro(),
+    d.paper &&
+      load(d.paper).then((img) => {
+        a.custom = img;
+        cache.delete(d.paper);
+      }),
+    d.font &&
+      document.fonts
+        .load("400 48px " + d.font, "लग्नपत्रिका")
+        .then(() =>
+          checkCanvasFace(
+            document.createElement("canvas").getContext("2d")!,
+            d.font,
+            "400",
+          ),
+        ),
     d.decor &&
       !templates[d.id].portrait &&
-      load(base + "art/" + d.id + ".webp").then((img) => (a.paper = img)),
+      load(
+        base +
+          (d.id >= 18
+            ? "samples/frame-" + d.id + ".svg"
+            : "art/" + d.id + ".webp"),
+      ).then((img) => (a.paper = img)),
     d.ganesh &&
       load(
         base +
@@ -55,7 +75,7 @@ async function assets(d: Data) {
   await document.fonts.ready;
   return a;
 }
-export async function render(d: Data, cover = d.cover) {
+export async function render(d: Data, cover = d.cover, width = 0) {
   const a = await assets(d);
   const plan = layout(
     document.createElement("canvas").getContext("2d")!,
@@ -65,8 +85,8 @@ export async function render(d: Data, cover = d.cover) {
   return plan.pages.map((_, i) => {
     const c = document.createElement("canvas");
     c.lang = "mr";
-    c.width = sizes[d.size][2];
-    c.height = sizes[d.size][3];
+    c.width = width || dimensions(d)[0];
+    c.height = Math.round((c.width * dimensions(d)[1]) / dimensions(d)[0]);
     paint(c.getContext("2d")!, d, a, plan, i, cover);
     return c;
   });

@@ -1,3 +1,4 @@
+import { collection } from "./collection";
 import { templates, type Data } from "./data";
 
 type Copy = [string, string];
@@ -45,7 +46,7 @@ export const pages: Landing[] = [
       "Line up the eyes in both portraits. Zoom out if the frame crops the turban or mundavalya. The fictional portraits are for previews only.",
     ],
     action: ["वधू-वरांचे फोटो जोडा", "Add your photos"],
-    designs: [13, 12, 14, 15, 16, 17, 11],
+    designs: [13, 12, 37, 38, 14, 15, 16, 17, 11],
     preset: {},
     example:
       "आमच्या आयुष्यातील या सुंदर क्षणाचे साक्षीदार व्हायला आणि आम्हाला आशीर्वाद द्यायला नक्की या!",
@@ -168,6 +169,154 @@ export const pages: Landing[] = [
     example:
       "या शुभप्रसंगी आपण सहपरिवार उपस्थित राहून सोहळ्याची शोभा वाढवावी व नवदांपत्यास आशीर्वाद द्यावेत.",
   },
+  {
+    slug: "marathi-wedding-invitation-message",
+    title: [
+      "मराठी लग्न निमंत्रण संदेश बनवा",
+      "Marathi wedding invitation message generator",
+    ],
+    intro: [
+      "पाहुण्यांसाठी वैयक्तिक संदेश तयार करा. नावे, तारीख, मुहूर्त, पत्ता व नकाशाची लिंक भरून मजकूर WhatsApp साठी कॉपी करा.",
+      "Write a personal Marathi WhatsApp invite. Add names, date, time, venue and a map link, then copy the finished message.",
+    ],
+    tip: [
+      "मित्रांसाठी आपुलकीचा तर ज्येष्ठांसाठी आदराचा मायना निवडा. शेअर करण्यापूर्वी नमुन्यातील पत्ता बदला.",
+      "Choose a friendly note for friends or a formal greeting for elders. Replace the sample address before sharing.",
+    ],
+    action: ["संदेश तयार करा", "Personalise a message"],
+    designs: [36, 18, 8],
+    preset: { size: 1, style: 4 },
+    example:
+      "आयुष्याच्या नव्या प्रवासाची सुरुवात तुमच्या सोबतीने व्हावी, म्हणून हे खास आमंत्रण. नक्की या!",
+  },
+  {
+    slug: "save-the-date-marathi",
+    title: ["लग्नाची तारीख राखून ठेवा", "Marathi save the date maker"],
+    intro: [
+      "लग्नाचे ठिकाण ठरायचे आहे? फक्त दोघांची नावे आणि लग्नाची तारीख असलेले पहिले आमंत्रण पाठवा.",
+      "Announce your date even before the hall is booked. Use your names, date and a personal note on a phone-sized card.",
+    ],
+    tip: [
+      "स्थळ ठरल्यावर याच मसुद्यातून पूर्ण लग्नपत्रिका तयार करता येईल.",
+      "Save a draft and switch to the full invitation once the venue is confirmed.",
+    ],
+    action: ["तारीख जाहीर करा", "Make a save the date"],
+    designs: [32, 18, 2, 13],
+    preset: {
+      product: "save",
+      size: 1,
+      heading: "हा दिवस आमच्यासाठी राखून ठेवा",
+      place: "",
+      address: "",
+    },
+    example: "सविस्तर निमंत्रण लवकरच पाठवू. तोपर्यंत ही तारीख नक्की लक्षात ठेवा!",
+  },
+  {
+    slug: "marathi-wedding-monogram",
+    title: ["वधू-वरांच्या आद्याक्षरांचा मोनोग्राम", "Marathi wedding monogram maker"],
+    intro: [
+      "दोघांच्या नावांतील पहिले अक्षर आणि लग्नाची तारीख वापरून चौकोनी चिन्ह तयार करा.",
+      "Turn the first Marathi letter of each name and the date into a square wedding monogram for favours and profile pictures.",
+    ],
+    tip: [
+      "उपपदे न लिहिता फक्त नावे भरा. जोडाक्षर कसे दिसते ते पूर्वावलोकनात तपासा.",
+      "Use first names without titles. Check conjuncts in the preview before saving your initials.",
+    ],
+    action: ["आद्याक्षरे जोडा", "Add initials"],
+    designs: [33, 18, 30, 39],
+    preset: { product: "monogram", heading: "शुभविवाह", size: 3 },
+    example: "",
+  },
+  {
+    slug: "marathi-wedding-banner",
+    title: ["लग्नाचे स्वागत बॅनर", "Marathi wedding welcome banner"],
+    intro: [
+      "स्वागतासाठी वधू-वरांची नावे आणि सभागृहाचा पत्ता असलेले आडवे बॅनर बनवा.",
+      "Make a 1920 × 1080 welcome banner with the couple’s names and hall address for a landscape display.",
+    ],
+    tip: [
+      "दूरून वाचता येण्यासाठी पत्ता छोटा ठेवा. सभागृहातील स्क्रीनवर पूर्ण चित्र दिसत आहे का ते तपासा.",
+      "Keep the venue line short and check the margins on the hall display before guests arrive.",
+    ],
+    action: ["बॅनर तयार करा", "Design a banner"],
+    designs: [20, 23, 33, 19],
+    preset: { product: "banner", heading: "सुस्वागतम्" },
+    example: "आमच्या विवाह सोहळ्यात आपले मनःपूर्वक स्वागत!",
+  },
+  {
+    slug: "marathi-wedding-countdown",
+    title: ["लग्नाला किती दिवस बाकी?", "Marathi wedding countdown poster"],
+    intro: [
+      "लग्नाची तारीख निवडा. आजपासून किती दिवस उरले हे आपोआप मोजून स्टोरीसाठी पोस्टर तयार करा.",
+      "Select your wedding date and calculate the days left from today. Save a Marathi countdown poster in story format.",
+    ],
+    tip: [
+      "दिवस तुमच्या उपकरणाच्या तारखेनुसार मोजले जातात. रोज नवीन फोटो डाउनलोड करा.",
+      "The number uses your device’s local date. Export a fresh poster each day to update the count.",
+    ],
+    action: ["दिवस मोजा", "Start the countdown"],
+    designs: [27, 36, 32],
+    preset: {
+      product: "countdown",
+      size: 2,
+      heading: "लग्नाची चाहूल",
+      place: "",
+      address: "",
+    },
+    example: "आता ओढ आपल्या भेटीची!",
+  },
+  {
+    slug: "marathi-wedding-thank-you-card",
+    title: ["लग्नानंतरचे आभार पत्र", "Marathi wedding thank you cards"],
+    intro: [
+      "विवाहाला उपस्थित राहिलेल्या पाहुण्यांसाठी फोटो आणि आभाराचा संदेश असलेले कार्ड तयार करा.",
+      "Thank your guests with a couple photo and a Marathi message. Personalise your note for family, friends or hosts.",
+    ],
+    tip: [
+      "खास आठवण किंवा त्यांनी केलेल्या मदतीचा उल्लेख केल्यास संदेश अधिक वैयक्तिक होतो.",
+      "Mention a favourite moment or a specific way your guests helped make the day special.",
+    ],
+    action: ["आभार माना", "Write a thank you"],
+    designs: [39, 37, 14, 32],
+    preset: { product: "thanks", size: 3, heading: "मनःपूर्वक आभार" },
+    example:
+      "तुमच्या उपस्थितीने आणि प्रेमळ शुभेच्छांनी आमचा विवाहसोहळा अविस्मरणीय झाला. तुमचे प्रेम सदैव असेच राहो!",
+  },
+  {
+    slug: "personalized-marathi-invitations",
+    title: [
+      "पाहुण्यांच्या नावासह लग्नपत्रिका",
+      "Personalised Marathi guest invitations",
+    ],
+    intro: [
+      "प्रत्येक पाहुण्याच्या नावाने वेगळी पत्रिका बनवा. CSV किंवा Excel यादी वाचा आणि सर्व फोटो ZIP मध्ये घ्या.",
+      "Personalise one card per guest. Import a CSV or Excel (.xlsx) file on your device and save a ZIP of the invitations.",
+    ],
+    tip: [
+      "पहिल्या स्तंभात एका ओळीत एक नाव ठेवा. नावे तपासा आणि एक नमुना पाहून मगच सगळ्या पत्रिका तयार करा.",
+      "Put one name per row in the first column. Review the list and preview one guest’s card before exporting.",
+    ],
+    action: ["पत्रिका तयार करा", "Set up guest invitations"],
+    designs: [18, 0, 4, 25],
+    preset: {},
+    example: "आपण सहपरिवार उपस्थित राहून नवदांपत्यास आशीर्वाद द्यावेत.",
+  },
+  {
+    slug: "marathi-wedding-invitation-kit",
+    title: ["एका मसुद्यातून संपूर्ण लग्न संच", "Marathi wedding invitation set"],
+    intro: [
+      "माहिती एकदाच भरा आणि त्याच नावांनी डिजिटल पत्रिका, PDF, स्टोरी, संदेश व पोस्टर तयार करा.",
+      "Enter the details once and make matching invitations, a print PDF, a story, a message and a countdown poster.",
+    ],
+    tip: [
+      "माहिती भरल्यावर संच तयार करा. फोटो नसल्यास कोणतीही काल्पनिक व्यक्ती तुमच्या पत्रिकेत दिसणार नाही.",
+      "Add your own photos before generating the set. Gallery sample portraits are excluded from exports.",
+    ],
+    action: ["लग्न संच तयार करा", "Make the set"],
+    designs: [25, 7, 4, 0],
+    preset: {},
+    example: "या मंगलप्रसंगी आपली उपस्थिती आम्हाला मोलाची आहे.",
+  },
 ];
 
 // Keep URLs independent of the display names and the order of the gallery.
@@ -263,6 +412,8 @@ const designs: [string, string, string][] = [
     "Centre each face in the lavender petals and check jewellery near the edges.",
   ],
 ];
+for (const [slug, , , , , , , mr, en] of collection)
+  designs.push([slug, mr, en]);
 export const templatePages = templates.map(({ id, mr, en }) => ({
   slug: "templates/" + designs[id][0],
   title: [mr + " · मराठी लग्नपत्रिका", en + " Marathi wedding card"] as Copy,

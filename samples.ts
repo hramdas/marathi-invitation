@@ -1,12 +1,21 @@
 import { previews, resize } from "./artwork";
+import { mkdirSync, copyFileSync } from "node:fs";
 import { readdirSync, existsSync, writeFileSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+const model = "node_modules/@mediapipe/selfie_segmentation";
+mkdirSync("public/segment", { recursive: true });
+for (const f of readdirSync(model))
+  if (f.startsWith("selfie_segmentation"))
+    copyFileSync(model + "/" + f, "public/segment/" + f);
 const hash = createHash("sha256");
 for (const p of [
   "artwork.ts",
+  "art.ts",
+  "src/collection.ts",
   "src/landing.ts",
   "public/art/hero.webp",
   "samples.ts",
+  "src/helpers.ts",
   "src/data.ts",
   "src/typography.ts",
   "src/draw.ts",

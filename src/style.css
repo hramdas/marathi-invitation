@@ -1111,3 +1111,34 @@ html[lang="en"] .copy h1 {
     margin-top: 15px;
   }
 }
+
+.phrase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid var(--edge);
+  padding: 16px 0;
+}
+.phrase p {
+  white-space: pre-line;
+}
+.phrase button {
+  flex-shrink: 0;
+  font-size: 15px;
+  padding: 9px 12px;
+}
+.copybook summary {
+  font-weight: 650;
+  color: var(--wine);
+}
+.thumb picture {
+  display: block;
+}
+@media (max-width: 600px) {
+  .phrase {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}

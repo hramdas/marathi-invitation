@@ -1,4 +1,4 @@
-import { draft } from "./storage";
+import { draft, hasDraft } from "./storage";
 import type { Data } from "./data";
 import { prepareMarathiFonts } from "./typography";
 
@@ -62,12 +62,20 @@ try {
 } catch {}
 const filters = all("[data-filter]"),
   cards = all("[data-id]");
-function filter(value: number) {
+const more = one<HTMLButtonElement>("[data-more]");
+function filter(value: number, limit = 12) {
+  let count = 0;
+  more.hidden = true;
   for (const b of filters)
     b.setAttribute("aria-pressed", String(Number(b.dataset.filter) === value));
   for (const card of cards) {
     const id = Number(card.dataset.id),
       group = Number(card.dataset.group);
+    if (value === 0 && ++count > limit) {
+      card.hidden = true;
+      more.hidden = false;
+      continue;
+    }
     card.hidden = !(
       value === 0 ||
       value === group ||
@@ -79,6 +87,12 @@ function filter(value: number) {
   }
   one("[data-empty]").hidden = cards.some((card) => !card.hidden);
 }
+more.onclick = () => {
+  const next = cards.find((card) => card.hidden);
+  filter(0, cards.filter((card) => !card.hidden).length + 12);
+  next?.querySelector("button")?.focus({ preventScroll: true });
+};
+filter(Number(one("[data-filter][aria-pressed=true]")?.dataset.filter || 0));
 for (const b of filters) b.onclick = () => filter(Number(b.dataset.filter));
 for (const b of all("[data-like]")) {
   const id = Number(b.dataset.like);
@@ -104,9 +118,9 @@ try {
   )
     filter(Number(state.filter));
 } catch {}
-let saved: Data | undefined;
+
 async function refresh() {
-  saved = await draft("get").catch(() => undefined);
+  const saved = await hasDraft().catch(() => false);
   for (const b of all("[data-restore]")) b.hidden = !saved;
 }
 void refresh();
@@ -150,8 +164,12 @@ async function open(button: HTMLElement, restore?: Data) {
   }
 }
 for (const button of all("[data-start],[data-restore]")) {
-  button.onclick = () =>
-    open(button, button.hasAttribute("data-restore") ? saved : undefined);
+  button.onclick = async () => {
+    if (!button.hasAttribute("data-restore")) return open(button);
+    const saved = await draft("get").catch(() => undefined);
+    if (saved) return open(button, saved);
+    await refresh();
+  };
 }
 window.addEventListener("popstate", () => closeEditor?.());
 if (import.meta.env.PROD && "serviceWorker" in navigator) {

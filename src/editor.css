@@ -512,3 +512,179 @@ small {
 .crop.print {
   border-radius: 0;
 }
+
+.studio-shortcuts,
+.formats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 10px 0 16px;
+}
+.studio-shortcuts button {
+  font-size: 14px;
+  color: var(--wine);
+  border: 1px solid #ead8c3;
+  background: #fff9ee;
+  line-height: 1.45;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 7px;
+  gap: 5px;
+  font-weight: 600;
+}
+.studio-shortcuts button:hover {
+  background: #f8e8d7;
+}
+.options-row,
+.swatches,
+.workshop .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+}
+.options-row small {
+  color: #476644;
+}
+.options-row .checkbox {
+  font-size: 14px;
+}
+.checks {
+  border-left: 3px solid #bf8431;
+  background: #fff4d9;
+  padding: 10px 14px;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.swatches button {
+  padding: 9px;
+  border: 1px solid;
+  border-radius: 8px;
+}
+.product {
+  padding: 15px;
+  border: 1px solid #ead7bf;
+  background: #fffdf7;
+  border-radius: 12px;
+}
+.product label,
+.product .secondary {
+  margin-top: 10px;
+}
+.studio .workshop {
+  width: min(94vw, 890px);
+  max-height: 92dvh;
+}
+.workshop .bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.workbody {
+  padding: 16px 24px 26px;
+}
+.workbody p {
+  margin: 8px 0;
+  white-space: pre-line;
+}
+.workshop .actions select {
+  max-width: 55%;
+}
+.workshop .actions button {
+  min-height: 39px;
+  padding: 8px 13px;
+}
+.compare {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.compare button {
+  display: grid;
+  gap: 10px;
+  font-size: 16px;
+  padding: 6px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+.compare button:hover {
+  border-color: var(--wine);
+  background: var(--cream);
+}
+.mini-proof canvas,
+.move-stage canvas {
+  width: 100%;
+  height: auto;
+}
+.guestproof {
+  width: min(48%, 240px);
+  margin: 12px auto;
+}
+.move-stage {
+  position: relative;
+  width: min(100%, 35dvh);
+  margin: 8px auto;
+}
+.studio .move-stage .hit {
+  position: absolute;
+  touch-action: none;
+  cursor: grab;
+  color: transparent;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.studio .move-stage .hit:focus,
+.studio .move-stage .hit:hover,
+.studio .move-stage .hit[aria-pressed="true"] {
+  background: #fab0252b;
+  outline: 2px dashed #cb7714;
+}
+.studio .move-stage .hit:active {
+  cursor: grabbing;
+  outline: 3px solid var(--wine);
+}
+.studio .workshop button[disabled] {
+  opacity: 0.55;
+}
+.desk > *,
+.studio .form,
+.workbody {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .studio-shortcuts button {
+    flex-direction: column;
+    line-height: 1.2;
+    font-size: 13px;
+  }
+  .workbody {
+    padding: 12px;
+  }
+  .compare {
+    gap: 5px;
+  }
+  .compare button {
+    font-size: 13px;
+    padding: 2px;
+  }
+  .formats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .formats button {
+    font-size: 15px;
+    padding: 7px 9px;
+  }
+  .options-row {
+    gap: 10px;
+  }
+  .options-row small {
+    font-size: 12px;
+  }
+  .swatches button {
+    font-size: 14px;
+  }
+}

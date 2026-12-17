@@ -18,6 +18,15 @@ assert.deepEqual(
     .filter((path) => path !== "privacy")
     .flatMap((path) => locales.map((en) => canonical(path, en))),
 );
+const images = index("image\\:loc")
+  .toArray()
+  .map((node) => index(node).text());
+assert.equal(images.length, listed.length);
+for (const image of images)
+  assert(
+    image.startsWith(host) && existsSync("dist/" + image.slice(host.length)),
+    image,
+  );
 assert(read("robots.txt").includes(host + "sitemap.xml"));
 assert(existsSync("dist/sw.js"));
 assert.equal(templates.length, templatePages.length);
@@ -90,7 +99,11 @@ for (const path of paths)
         $(".featuredCard img").attr("src"),
         base + image.slice(host.length),
       );
-      assert($(".example blockquote").text().includes("आदित्य"));
+      assert(
+        $(".example blockquote")
+          .text()
+          .includes(path === "marathi-wedding-monogram" ? "आ · सा" : "आदित्य"),
+      );
     }
     if (landing) {
       const preset = JSON.parse($("main").attr("data-preset")!);

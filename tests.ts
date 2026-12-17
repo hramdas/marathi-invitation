@@ -1,3 +1,7 @@
+import { audit, phonetic, remaining } from "./src/helpers";
+import { groups, optionsFor } from "./src/phrases";
+import { variant, formats, safeFile, message, guestRows } from "./src/batch";
+import { dimensions } from "./src/draw";
 import { joinsMarathi } from "./src/typography";
 import { strict as assert } from "node:assert";
 import { createCanvas } from "@napi-rs/canvas";
@@ -35,6 +39,62 @@ assert.match(timeText("19:00"), /संध्याकाळी 7/);
 assert(validMap("https://maps.app.goo.gl/example"));
 assert(!validMap("javascript:alert(1)"));
 assert(!validMap("https://www.google.com.example.org/"));
+assert.equal(templates.length, 40);
+assert.equal(new Set(templates.map((x) => x.mr)).size, templates.length);
+assert.equal(phonetic("Rahul Patil, लग्नपत्रिका!"), "राहुल पाटील, लग्नपत्रिका!");
+assert.equal(phonetic("lagnapatrika"), "लग्नपत्रिका");
+assert.equal(remaining("2028-03-01", "2028-02-28"), 2);
+const original = { ...sample(0, 19), date: "2099-03-01" };
+const translate = (_: string, en: string) => en;
+assert.deepEqual(audit(original, translate), []);
+assert(
+  audit({ ...original, date: "2027-02-29" }, translate).includes(
+    "Check the date.",
+  ),
+);
+assert(
+  audit({ ...original, date: "2001-02-28" }, translate).includes(
+    "The selected date has passed.",
+  ),
+);
+assert(
+  audit({ ...original, qr: true }, translate).includes("Check the map link."),
+);
+assert.deepEqual(
+  audit(
+    {
+      ...variant(original, "thanks"),
+      date: "",
+      time: "",
+      place: "",
+      address: "",
+    },
+    translate,
+  ),
+  [],
+);
+assert(groups.slice(0, 5).flatMap((group) => [...group[2]]).length >= 50);
+assert.equal(optionsFor("lagna-patrika-charolya")[0][2].length, 6);
+assert.equal(formats.length, 11);
+const mapUrl = "https://maps.google.com/?q=18.51,73.85";
+assert(message({ ...original, map: mapUrl }).endsWith(mapUrl));
+assert(!message({ ...original, map: mapUrl, hide: ["date"] }).includes(mapUrl));
+for (const [key] of formats) {
+  const card = variant(original, key);
+  assert.equal(card.groom, original.groom);
+  assert.equal(card.bride, original.bride);
+  assert.equal(card.date, original.date);
+  assert.equal(layout(ctx, card).pages.length, 1, key);
+  if (key === "banner") assert.deepEqual(dimensions(card), [1920, 1080]);
+  if (key === "pdf") assert.deepEqual(dimensions(card), [1748, 2480]);
+}
+assert.equal(safeFile("../../राम/श्याम"), "रामश्याम");
+const guests = await guestRows(
+  new File(['Name,Seats\n"राम, श्याम",3\nप्रियंका,1'], "list.csv"),
+);
+assert.deepEqual(guests, ["राम, श्याम", "प्रियंका"]);
+assert(rows({ ...original, guest: guests[0] })[0].text === guests[0]);
+assert(!message({ ...original, hide: ["bride"] }).includes(original.bride));
 let count = 0;
 const portraits = galleryPhotos("public/");
 const reverse = { bride: portraits.bride, groom: portraits.groom };
@@ -112,7 +172,7 @@ for (const { id } of templates) {
       qr: true,
       map: "https://maps.google.com/",
       address: "मुख्य रस्ता, श्री गणेश मंगल कार्यालय, पुणे ".repeat(
-        templates[id].portrait ? 95 : 40,
+        templates[id].portrait || id >= 18 ? 95 : 40,
       ),
       events: [
         { name: "हळद", date: "2027-02-13", time: "12:15", place: "कोथरूड" },

@@ -1,6 +1,11 @@
 import { galleryPhotos } from "./portraits";
 import React, { useState, useRef, useEffect } from "react";
 import {
+  Columns2,
+  FolderOpen,
+  PackageOpen,
+  Move,
+  ScrollText,
   ChevronLeft,
   Undo2,
   Redo2,
@@ -52,7 +57,11 @@ import { textOf } from "./draw";
 import { render, photoUrl, download, makePdf, imageBlob } from "./render";
 import "./editor.css";
 
+import { phonetic, audit } from "./helpers";
+const Workshop = React.lazy(() => import("./Workshop"));
 export default function Editor({
+  source,
+  inserted,
   initial,
   preview,
   t,
@@ -61,6 +70,8 @@ export default function Editor({
   close,
 }: {
   initial: Data;
+  source?: string;
+  inserted?: string;
   preview: boolean;
   t: T;
   en: boolean;
@@ -81,7 +92,13 @@ export default function Editor({
     [saved, savedSet] = useState<Data>(),
     [format, choose] = useState("png");
   const [panel, expand] = useState(
-      templates[initial.id].portrait ? "photos" : "groom",
+      inserted
+        ? inserted === "verse"
+          ? "start"
+          : "host"
+        : templates[initial.id].portrait || [37, 38].includes(initial.id)
+          ? "photos"
+          : "groom",
     ),
     [manual, showText] = useState(false);
   const overlay = useRef<HTMLDialogElement>(null),
@@ -90,7 +107,11 @@ export default function Editor({
   const current = templates[d.id],
     pair = d.cat < 4;
   const sampleMode = modal === "sample";
-  const demo = sampleMode && !!current.portrait && pair;
+  const demo =
+    sampleMode &&
+    (!!current.portrait || [37, 38].includes(d.id)) &&
+    pair &&
+    !Object.keys(d.photos).length;
   const latest = useRef(d);
   latest.current = d;
   const change = (changes: Partial<Data>) => {
@@ -133,7 +154,27 @@ export default function Editor({
     fail("");
     const h = setTimeout(
       () =>
-        render(demo ? { ...d, photos: galleryPhotos(base) } : d)
+        render(
+          demo
+            ? {
+                ...d,
+                photos: current.portrait
+                  ? galleryPhotos(base)
+                  : {
+                      couple: {
+                        url:
+                          base +
+                          "samples/" +
+                          (d.id === 38 ? "backdrop" : "couple") +
+                          ".webp",
+                        zoom: 1,
+                        x: 0.5,
+                        y: 0.5,
+                      },
+                    },
+              }
+            : d,
+        )
           .then((ps) => {
             if (active) {
               setPages(ps);
@@ -175,34 +216,139 @@ export default function Editor({
       document.body.style.overflow = "";
     };
   }, [modal]);
+  const [tool, setTool] = useState("");
+  const [typing, setTyping] = useState(false),
+    [removing, remove] = useState(""),
+    [auto, setAuto] = useState(() => {
+      try {
+        return localStorage.getItem("patrika-auto") !== "off";
+      } catch {
+        return false;
+      }
+    });
+  const [autoLabel, status] = useState("");
+  const persisted = useRef(initial);
+  const pending = useRef<number | undefined>(undefined);
+  const refresh = () =>
+    draft("get")
+      .then(savedSet)
+      .catch(() => {});
+  const clearPending = () => clearTimeout(pending.current);
+  function flush() {
+    clearPending();
+    const card = latest.current;
+    if (!auto || card === persisted.current || sampleMode) return;
+    persisted.current = card;
+    void draft("auto", card)
+      .then(() => {
+        status(t("जतन झाले", "Saved"));
+        savedSet(card);
+      })
+      .catch(() => {
+        status(storageError);
+        persisted.current = initial;
+      });
+  }
+  useEffect(() => {
+    if (!auto || sampleMode || d === persisted.current) return;
+    status(t("जतन करत आहे…", "Saving…"));
+    pending.current = window.setTimeout(flush, 700);
+    return clearPending;
+  }, [d, auto, sampleMode]);
+  const lastFlush = useRef(flush);
+  lastFlush.current = flush;
+  useEffect(() => {
+    const saveNow = () => lastFlush.current();
+    const background = () => {
+      if (document.visibilityState === "hidden") saveNow();
+    };
+    window.addEventListener("pagehide", saveNow);
+    document.addEventListener("visibilitychange", background);
+    return () => {
+      window.removeEventListener("pagehide", saveNow);
+      document.removeEventListener("visibilitychange", background);
+      saveNow();
+    };
+  }, []);
   const save = async () => {
+    clearPending();
     try {
-      if (
-        saved &&
-        !confirm(
-          t(
-            "आधीच्या मसुद्याऐवजी हा मसुदा जतन करायचा?",
-            "Replace the previously saved draft?",
-          ),
-        )
-      )
-        return;
       await draft("put", d);
+      persisted.current = d;
       savedSet(d);
+      status(t("जतन झाले", "Saved"));
       tell(t("मसुदा या ब्राउझरमध्ये जतन झाला.", "Draft saved in this browser."));
     } catch {
       tell(storageError);
     }
   };
   const erase = async () => {
-    if (confirm(t("जतन केलेला मसुदा हटवायचा?", "Delete the saved draft?")))
+    if (confirm(t("शेवटचा मसुदा हटवायचा?", "Delete the latest draft?"))) {
+      clearPending();
+      persisted.current = d;
       try {
         await draft("delete");
-        savedSet(undefined);
+        await refresh();
+        status("");
         tell(t("मसुदा हटवला.", "Draft deleted."));
       } catch {
         tell(storageError);
       }
+    }
+  };
+  const toolsList = [
+    ["compare", t("तुलना", "Compare"), Columns2],
+    ["wording", t("मजकूर", "Wording"), ScrollText],
+    ["drafts", t("माझ्या पत्रिका", "My invitations"), FolderOpen],
+    ["move", t("जागा बदला", "Move elements"), Move],
+    ["guests", t("पाहुणे", "Guest list"), Users],
+    ["kit", t("लग्न संच", "Wedding set"), PackageOpen],
+  ] as const;
+  const warnings = audit(d, t);
+  if (ready === d && pages.length > 1)
+    warnings.push(
+      t(
+        "मजकूर एका पानात बसत नाही. सर्व पाने PDF मध्ये मिळतील.",
+        "Content spans multiple pages. The PDF includes every page.",
+      ),
+    );
+  const proofWarnings = warnings.length > 0 && (
+    <div className="checks" role="status">
+      {warnings.map((w) => (
+        <p key={w}>{w}</p>
+      ))}
+    </div>
+  );
+  const convert = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>,
+    key: keyof Data,
+  ) => {
+    const value = e.target.value;
+    if (
+      typing &&
+      ["text", "textarea"].includes(e.target.type) &&
+      /[a-z]/i.test(value)
+    )
+      change({ [key]: phonetic(value) });
+  };
+  const typeWord = (value: string) =>
+    typing && /\s$/.test(value) ? phonetic(value) : value;
+  const localCut = async (key: string, p: Photo) => {
+    remove(key);
+    try {
+      const { cutout } = await import("./cutout");
+      const url = await cutout(p.url);
+      if (latest.current.photos[key]?.url === p.url) photo(key, { ...p, url });
+    } catch {
+      tell(
+        t(
+          "पार्श्वभूमी काढता आली नाही. WebGL असलेला ब्राउझर वापरा.",
+          "Could not remove the background. Try a browser with WebGL.",
+        ),
+      );
+    } finally {
+      remove("");
+    }
   };
   const print = () => {
     dialog("");
@@ -223,7 +369,10 @@ export default function Editor({
     working(true);
     try {
       if (type === "pdf")
-        download(await makePdf(pages, d.size === 4), "patrika.pdf");
+        download(
+          await makePdf(pages, d.size === 4 && d.product !== "banner"),
+          "patrika.pdf",
+        );
       else {
         const jpg = type === "jpg";
         const files = await Promise.all(
@@ -291,16 +440,20 @@ export default function Editor({
       {type === "area" ? (
         <textarea
           rows={3}
+          aria-label={t(mr, eng)}
           value={String(d[key])}
-          onChange={(e) => change({ [key]: e.target.value })}
+          onBlur={(e) => convert(e, key)}
+          onChange={(e) => change({ [key]: typeWord(e.target.value) })}
         />
       ) : (
         <input
           type={type}
           value={String(d[key])}
+          onBlur={(e) => convert(e, key)}
           onChange={(e) =>
             change({
-              [key]: e.target.value,
+              [key]:
+                type === "text" ? typeWord(e.target.value) : e.target.value,
               ...(key === "time" ? { period: period(e.target.value) } : {}),
             })
           }
@@ -408,10 +561,14 @@ export default function Editor({
   );
   const sizePicker = (
     <label className="wide">
-      {t("पत्रिकेचा आकार", "Invitation size")}
+      {d.product === "banner"
+        ? t("आडवे बॅनर · 1920 × 1080", "Landscape · 1920 × 1080")
+        : t("पत्रिकेचा आकार", "Invitation size")}
       <select
         value={d.size}
-        onChange={(e) => change({ size: +e.target.value })}
+        hidden={d.product === "banner"}
+        disabled={d.product === "banner"}
+        onChange={(e) => change({ size: +e.target.value, shifts: {} })}
       >
         {sizes.map(([a, b, w, h], i) => (
           <option key={b} value={i}>
@@ -600,6 +757,14 @@ export default function Editor({
                 <input
                   type={j === 1 || j === 2 ? k : "text"}
                   value={event[k]}
+                  onBlur={(e) => {
+                    if (typing && e.target.type === "text")
+                      events(
+                        d.events.map((o, n) =>
+                          n === i ? { ...o, [k]: phonetic(e.target.value) } : o,
+                        ),
+                      );
+                  }}
                   onChange={(e) =>
                     events(
                       d.events.map((o, n) =>
@@ -761,6 +926,15 @@ export default function Editor({
                       photo(key, { ...p, y }),
                     )}
                   </div>
+                  <button
+                    disabled={!!removing}
+                    className="secondary wide"
+                    onClick={() => localCut(key, p)}
+                  >
+                    {removing === key
+                      ? t("काम सुरू आहे…", "Processing…")
+                      : t("फोटोची पार्श्वभूमी काढा", "Remove photo background")}
+                  </button>
                   <button className="secondary wide" onClick={() => photo(key)}>
                     <Trash2 size={18} />
                     {t("फोटो हटवा", "Remove photo")}
@@ -784,7 +958,15 @@ export default function Editor({
             value={d.font}
             onChange={(e) => change({ font: e.target.value })}
           >
-            {["", "Tiro", "SerifDev", "SansDev"].map((f, i) => (
+            {[
+              "",
+              "Tiro",
+              "SerifDev",
+              "SansDev",
+              "Kalam",
+              "Rozha",
+              "YatraOne",
+            ].map((f, i) => (
               <option value={f} key={f}>
                 {
                   [
@@ -792,6 +974,9 @@ export default function Editor({
                     "Tiro Marathi",
                     "Noto Serif",
                     "Noto Sans",
+                    "Kalam",
+                    "Rozha One",
+                    "Yatra One",
                   ][i]
                 }
               </option>
@@ -814,6 +999,61 @@ export default function Editor({
             onChange={(e) => change({ bg: e.target.value })}
           />
         </label>
+        <div className="wide swatches">
+          {[
+            ["#fff8de", "#523422", "#972d33", t("केशरी", "Saffron")],
+            ["#fff1f4", "#503138", "#972858", t("गुलाब", "Rose")],
+            ["#122e36", "#fff7da", "#ffce7d", t("मोरपंखी", "Peacock")],
+            ["#eef5e8", "#293e26", "#59682b", t("हिरवा", "Sage")],
+            ["#292342", "#fff8ff", "#efbcfc", t("जांभळा", "Amethyst")],
+          ].map(([bg, color, accent, name]) => (
+            <button
+              key={name}
+              style={{ background: bg, color, borderColor: accent }}
+              onClick={() => change({ bg, color, accent })}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <label>
+          {t("नावांचा रंग", "Accent colour")}
+          <input
+            type="color"
+            value={d.accent || d.color || current.accent}
+            onChange={(e) => change({ accent: e.target.value })}
+          />
+        </label>
+        <label className="wide">
+          {t("स्वतःची पार्श्वभूमी", "Custom background")}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file)
+                try {
+                  change({ paper: await photoUrl(file) });
+                } catch {
+                  tell(t("प्रतिमा तपासा", "Check the image"));
+                }
+            }}
+          />
+        </label>
+        {(d.paper || d.id === 38) &&
+          range(
+            t("पार्श्वभूमीवरील छटा", "Background tint"),
+            d.wash ?? 0.7,
+            0,
+            1,
+            (wash) => change({ wash }),
+          )}
+        {d.paper && (
+          <button className="secondary" onClick={() => change({ paper: "" })}>
+            {t("पार्श्वभूमी हटवा", "Clear background")}
+          </button>
+        )}
         {range(t("अक्षरांचा आकार", "Text size"), d.scale, 0.75, 1.7, (scale) =>
           change({ scale }),
         )}
@@ -837,6 +1077,11 @@ export default function Editor({
           onClick={() =>
             change({
               color: "",
+              accent: "",
+              paper: "",
+              wash: 0.7,
+              shifts: {},
+              compact: false,
               bg: "",
               scale: 1,
               leading: 1,
@@ -952,12 +1197,124 @@ export default function Editor({
       <main className={"desk " + (view ? "view" : "")}>
         <div className="form">
           <h1>{t(categories[d.cat][1], categories[d.cat][2])}</h1>
-          <div className="modes">
+          {source === "personalized-marathi-invitations" && (
+            <p className="hint">
+              {t(
+                "आधी लग्नाचा तपशील भरा. त्यानंतर ‘पाहुणे’ निवडा आणि यादी जोडा.",
+                "Enter the wedding details first, then choose Guest list to personalise the cards.",
+              )}
+            </p>
+          )}
+          {source === "marathi-wedding-invitation-kit" && !d.product && (
+            <p className="hint">
+              {t(
+                "आधी नावे, तारीख आणि फोटो जोडा. त्यानंतर ‘लग्न संच’ निवडा.",
+                "Add names, a date and photos first, then choose Wedding set.",
+              )}
+            </p>
+          )}
+          <div className="studio-shortcuts">
+            {toolsList
+              .filter(
+                ([k]) =>
+                  (!d.product && d.cat === 0) ||
+                  !["kit", "wording"].includes(k),
+              )
+              .map(([key, label, Icon]) => (
+                <button
+                  key={key}
+                  onClick={() => {
+                    flush();
+                    setTool(key);
+                  }}
+                >
+                  <Icon size={17} />
+                  {label}
+                </button>
+              ))}
+          </div>
+          <div className="options-row">
+            {box(t("इंग्रजीतून मराठी", "Phonetic typing"), typing, setTyping)}
+            {box(t("आपोआप जतन", "Autosave"), auto, (v) => {
+              setAuto(v);
+              status("");
+              try {
+                localStorage.setItem("patrika-auto", v ? "on" : "off");
+              } catch {}
+            })}
+            {auto && (
+              <small>{autoLabel || t("या उपकरणावर", "On this device")}</small>
+            )}
+          </div>
+          {typing && (
+            <p className="hint">
+              {t(
+                "Rahul Patil लिहा व स्पेस द्या → राहुल पाटील. शुद्धलेखन तपासा.",
+                "Type Rahul Patil and press space → राहुल पाटील. Review names before export.",
+              )}
+            </p>
+          )}
+          {d.product && (
+            <div className="product">
+              <b>{d.heading || t("आद्याक्षरे", "Monogram")}</b>
+              {field("heading", "शीर्षक", "Heading")}
+              {field("groom", "वराचे नाव", "Groom name")}
+              {field("bride", "वधूचे नाव", "Bride name")}
+              {d.product !== "thanks" && field("date", "तारीख", "Date", "date")}
+              {!["thanks", "monogram"].includes(d.product) &&
+                field("place", "स्थळ", "Venue")}
+              {!["thanks", "monogram"].includes(d.product) &&
+                field("address", "पत्ता", "Address")}
+              {d.product !== "monogram" &&
+                field("message", "संदेश", "Message", "area")}
+              <button
+                className="secondary"
+                onClick={() =>
+                  change({
+                    product: "",
+                    cover: false,
+                    shifts: {},
+                    heading: categories[d.cat][3],
+                    message: categories[d.cat][6],
+                    size: 0,
+                  })
+                }
+              >
+                {t("पूर्ण पत्रिका बनवा", "Make full invitation")}
+              </button>
+            </div>
+          )}
+          {source === "marathi-wedding-invitation-message" && !d.product && (
+            <div className="product">
+              {field("message", "संदेश", "Message", "area")}
+              <button
+                className="secondary"
+                onClick={async () => {
+                  const { message } = await import("./batch");
+                  try {
+                    await navigator.clipboard.writeText(message(d));
+                    tell(t("संदेश कॉपी झाला", "Message copied"));
+                  } catch {
+                    await copy();
+                  }
+                }}
+              >
+                {t("संदेश कॉपी करा", "Copy message")}
+              </button>
+            </div>
+          )}
+          <div className="options-row">
+            {box(t("एका पानात बसवा", "Fit one page"), !!d.compact, (compact) =>
+              change({ compact, shifts: {} }),
+            )}
+          </div>
+          {proofWarnings}
+          <div hidden={!!d.product} className="modes">
             {[false, true].map((v, i) => (
               <button
                 key={i}
                 aria-pressed={v === d.cover}
-                onClick={() => change({ cover: v })}
+                onClick={() => change({ cover: v, shifts: {} })}
               >
                 {v
                   ? t("मुखपृष्ठ", "Short cover")
@@ -971,8 +1328,9 @@ export default function Editor({
               value={d.id}
               onChange={(e) => {
                 const id = +e.target.value;
-                change({ id });
-                if (templates[id].portrait) expand("photos");
+                change({ id, shifts: {} });
+                if (templates[id].portrait || [37, 38].includes(id))
+                  expand("photos");
               }}
             >
               {templates.map((a) => (
@@ -991,6 +1349,7 @@ export default function Editor({
             </p>
           )}
           {sections
+            .filter(([key]) => !d.product || ["design", "photos"].includes(key))
             .sort(([a], [b]) =>
               current.portrait
                 ? Number(b === "photos") - Number(a === "photos")
@@ -1034,7 +1393,11 @@ export default function Editor({
           <div className="tools controls">
             {saved && (
               <>
-                <button onClick={() => change(saved)}>
+                <button
+                  onClick={() =>
+                    change({ ...sample(saved.cat, saved.id), ...saved })
+                  }
+                >
                   <Save />
                   {t("मसुदा उघडा", "Restore draft")}
                 </button>
@@ -1106,6 +1469,7 @@ export default function Editor({
         </div>
         {modal === "download" ? (
           <div className="options">
+            {proofWarnings}
             {sizePicker}
             <div className="modes">
               {["png", "jpg"].map((f) => (
@@ -1215,6 +1579,18 @@ export default function Editor({
         )}
         {modal && notify}
       </dialog>
+      {tool && (
+        <React.Suspense
+          fallback={<p className="notice">{t("उघडत आहे…", "Opening…")}</p>}
+        >
+          <Workshop
+            {...{ tool, t, d, refresh }}
+            title={toolsList.find((x) => x[0] === tool)?.[1] || ""}
+            change={change}
+            close={() => setTool("")}
+          />
+        </React.Suspense>
+      )}
       {!modal && notify}
     </div>
   );

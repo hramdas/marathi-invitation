@@ -1,3 +1,4 @@
+import { newTemplates } from "./collection";
 import { portraitDesigns, type PortraitDesign } from "./portraits";
 export const base = (
   import.meta.env?.BASE_URL ||
@@ -277,6 +278,7 @@ export const templates = [
     width: 0.805,
     group: 5,
   })),
+  ...newTemplates,
 ];
 export const sizes = [
   ["उभी", "Portrait", 1080, 1620],
@@ -350,7 +352,7 @@ export type Extra = { name: string; date: string; time: string; place: string };
 export function sample(cat = 0, id = 0) {
   const c = categories[cat],
     pair = cat < 4,
-    simple = !!templates[id].portrait;
+    simple = !!templates[id].portrait || [36, 37, 38].includes(id);
   return {
     cat,
     id,
@@ -407,6 +409,29 @@ export function sample(cat = 0, id = 0) {
     size: 0,
     hide: [] as string[],
     style: 0,
+    paper: "",
+    wash: 0.7,
+    accent: "",
+    compact: false,
+    shifts: {} as Record<string, [number, number]>,
+    guest: "",
+    product: "",
+    ...(id >= 18 ? { ganesh: false, open: "" } : {}),
+    ...(id === 21 && cat === 0
+      ? { heading: "मंगल परिणय", together: "यांचा मंगल परिणय", open: "नमो बुद्धाय" }
+      : {}),
+    ...(id === 22 && cat === 0
+      ? {
+          heading: "निकाह",
+          together: "यांचा निकाह",
+          intro: "सप्रेम आमंत्रण",
+          message: "या आनंदाच्या प्रसंगी आपण सहकुटुंब उपस्थित राहावे, ही विनंती.",
+        }
+      : {}),
+    ...(id === 23 && cat === 0
+      ? { place: "सेंट मेरी चर्च", heading: "विवाह सोहळा" }
+      : {}),
+    ...(id === 24 && cat === 0 ? { heading: "आनंदवार्ता" } : {}),
     ...(simple
       ? {
           ganesh: id === 12,

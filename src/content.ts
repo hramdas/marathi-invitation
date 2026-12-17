@@ -7,9 +7,9 @@ export const faqs = [
   ],
   [
     "मोबाईलवर मराठी कसे लिहायचे?",
-    "फोनच्या कीबोर्डमध्ये मराठी भाषा जोडा. इंग्रजीतून मराठी लिहिण्यासाठी कीबोर्डचा मराठी लिप्यंतर पर्याय निवडा. तयार मजकूर थेट पेस्टही करता येतो.",
+    "इंग्रजीतून मराठी लिहिण्याचा पर्याय निवडा. Rahul लिहून स्पेस दिल्यास राहुल दिसेल. तयार मजकूर थेट पेस्टही करता येतो.",
     "How can I type Marathi?",
-    "Enable a Marathi or phonetic Marathi keyboard on your phone, or paste your wording directly.",
+    "Turn on phonetic typing and type Rahul in English. Press space or leave the field to get राहुल. Check spelling before you download.",
   ],
   [
     "माझे फोटो कुठे साठवले जातात?",
@@ -55,9 +55,9 @@ export const faqs = [
   ],
   [
     "पत्रिका पुन्हा संपादित करता येईल का?",
-    "मसुदा जतन करा. नंतर याच ब्राउझरमध्ये तो उघडा. ब्राउझरचा डेटा साफ केल्यास मसुदा जाईल. एका वेळी एकच मसुदा जतन होतो.",
+    "मसुदा जतन करा. नंतर याच ब्राउझरमध्ये तो उघडा. ब्राउझरचा डेटा साफ केल्यास मसुदा जाईल. शेवटचे बदल आपोआप जतन होतात. वेगवेगळ्या पत्रिकांसाठी स्वतंत्र प्रती जतन करा.",
     "Can I return later?",
-    "Save one draft and reopen it in this browser. Clearing browser data removes the draft.",
+    "The latest edit autosaves by default. Use Save draft to keep separate copies in My invitations. Clearing browser data removes the draft.",
   ],
   [
     "हळद आणि मेहंदी वेगवेगळ्या ठिकाणी असल्यास काय करावे?",
