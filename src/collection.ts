@@ -1,3 +1,4 @@
+import { animated } from "./animated";
 import { maharashtra } from "./maharashtra";
 import { portraitDesigns } from "./portraits";
 // Stable IDs follow the original 18 designs. Artwork is generated at build time.
@@ -245,6 +246,7 @@ export const collection = [
     "Write a note of thanks between two olive vines.",
   ],
   ...maharashtra,
+  ...animated,
 ] as const;
 // Vertical margins for the illustrations at the head and foot of each card.
 const margins: Partial<
@@ -262,6 +264,10 @@ const margins: Partial<
   "puneri-pagdi": [0.172, 0.185],
   "kolhapuri-saaj": [0.17, 0.16],
   "khan-kath": [0.14, 0.14],
+  "rose-shower": [0.14, 0.115],
+  "diya-glow": [0.14, 0.17],
+  "fort-fireworks": [0.17, 0.252],
+  "marigold-portraits": [0.154, 0.105],
 };
 export const newTemplates = collection.map(
   ([slug, mr, en, group, bg, ink, accent], i) => ({
@@ -283,7 +289,7 @@ export const newTemplates = collection.map(
     bottom: margins[slug]?.[1] ?? 0.19,
     width: 0.78,
     portrait:
-      slug === "kolhapuri-saaj"
+      slug === "kolhapuri-saaj" || slug === "marigold-portraits"
         ? portraitDesigns[0]
         : slug === "khan-kath"
           ? portraitDesigns[1]

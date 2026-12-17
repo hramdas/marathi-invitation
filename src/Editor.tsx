@@ -1,5 +1,10 @@
+import { animatedIds } from "./animated";
+import { play, seconds } from "./motion";
 import React, { useState, useRef, useEffect } from "react";
 import {
+  Play,
+  Pause,
+  Film,
   Columns2,
   FolderOpen,
   PackageOpen,
@@ -113,7 +118,15 @@ export default function Editor({
     backup = useRef<HTMLTextAreaElement>(null);
   const current = templates[d.id],
     pair = d.cat < 4;
+  const [tool, setTool] = useState("");
   const sampleMode = modal === "sample";
+  const animated = animatedIds.includes(d.id) && !d.product;
+  const [playing, setPlaying] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [progress, setProgress] = useState<number | null>(null);
+  const job = useRef<AbortController | null>(null);
+  useEffect(() => () => job.current?.abort(), []);
   const samples = React.useMemo(() => samplePhotosFor(d), [d]);
   const demo =
     samples && d.showSamples && !d.hide.includes("photos")
@@ -198,17 +211,35 @@ export default function Editor({
   const visiblePages =
     demo && examples.length && modal !== "download" ? examples : pages;
   useEffect(() => {
-    const showPreview = () => pageRef.current?.replaceChildren(...visiblePages);
-    const showOutput = () => pageRef.current?.replaceChildren(...pages);
+    const host = pageRef.current;
+    if (!host) return;
+    const stops: Array<() => void> = [];
+    const loop = animated && playing && modal !== "download" && !tool;
+    const proof = loop
+      ? visiblePages.map((page) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 720;
+          canvas.height = Math.round((page.height * 720) / page.width);
+          canvas
+            .getContext("2d")!
+            .drawImage(page, 0, 0, canvas.width, canvas.height);
+          stops.push(play(canvas, d.id, page));
+          return canvas;
+        })
+      : visiblePages;
+    const showPreview = () => host.replaceChildren(...proof);
+    const showOutput = () => host.replaceChildren(...pages);
     showPreview();
     window.addEventListener("beforeprint", showOutput);
     window.addEventListener("afterprint", showPreview);
     return () => {
+      stops.forEach((stop) => stop());
       window.removeEventListener("beforeprint", showOutput);
       window.removeEventListener("afterprint", showPreview);
     };
-  }, [pages, visiblePages, modal, view]);
+  }, [pages, visiblePages, modal, view, animated, playing, d.id, tool]);
   const dismiss = () => {
+    job.current?.abort();
     if (modal === "sample") close();
     dialog("");
     zoom(1);
@@ -224,7 +255,6 @@ export default function Editor({
       document.body.style.overflow = "";
     };
   }, [modal]);
-  const [tool, setTool] = useState("");
   const [typing, setTyping] = useState(false),
     [removing, remove] = useState(""),
     [auto, setAuto] = useState(() => {
@@ -370,6 +400,36 @@ export default function Editor({
       dialog("download");
       showText(true);
       setTimeout(() => backup.current?.select(), 80);
+    }
+  };
+  const exportMotion = async (type: "mp4" | "gif") => {
+    if (ready !== d || busy) return;
+    const controller = new AbortController();
+    job.current = controller;
+    setProgress(0);
+    working(true);
+    try {
+      const { encodeAnimation } = await import("./animation-export");
+      const file = await encodeAnimation(
+        pages,
+        d.id,
+        type,
+        controller.signal,
+        setProgress,
+      );
+      if (!controller.signal.aborted) download(file, "patrika." + type);
+    } catch {
+      if (!controller.signal.aborted)
+        tell(
+          t(
+            "अ‍ॅनिमेशन जतन झाले नाही. दुसरा प्रकार निवडा किंवा पुन्हा प्रयत्न करा.",
+            "Animation export failed. Try another format or retry.",
+          ),
+        );
+    } finally {
+      job.current = null;
+      working(false);
+      setProgress(null);
     }
   };
   const exportFile = async (type: string) => {
@@ -1181,6 +1241,19 @@ export default function Editor({
       >
         <Plus size={18} />
       </button>
+      {animated && (
+        <button
+          className="play-motion"
+          aria-label={
+            playing
+              ? t("अ‍ॅनिमेशन थांबवा", "Pause animation")
+              : t("अ‍ॅनिमेशन सुरू करा", "Play animation")
+          }
+          onClick={() => setPlaying(!playing)}
+        >
+          {playing ? <Pause size={18} /> : <Play size={18} />}
+        </button>
+      )}
       {demo && (
         <small className="sample-tag">
           {t("नमुन्यातील फोटो", "Sample photos")}
@@ -1403,6 +1476,15 @@ export default function Editor({
               ))}
             </select>
           </label>
+          {animated && (
+            <div className="motion-hint">
+              <Film size={20} />
+              {t(
+                "पूर्वावलोकनात अ‍ॅनिमेशन पाहा. डाउनलोडमध्ये MP4 किंवा GIF निवडा.",
+                "Preview the animation, then choose MP4 or GIF under Download.",
+              )}
+            </div>
+          )}
           {d.cover && (
             <p className="hint">
               {t(
@@ -1534,18 +1616,69 @@ export default function Editor({
           <div className="options">
             {demo && <p className="checks">{sampleHint}</p>}
             {proofWarnings}
-            {sizePicker}
-            <div className="modes">
-              {["png", "jpg"].map((f) => (
-                <button
-                  key={f}
-                  aria-pressed={format === f}
-                  onClick={() => choose(f)}
-                >
-                  {f.toUpperCase()}
-                </button>
-              ))}
-            </div>
+            {animated && (
+              <div className="motion-options">
+                <strong>
+                  <Film size={19} />
+                  {t("अ‍ॅनिमेशन", "Animation")}
+                </strong>
+                <p>
+                  {t(
+                    "प्रत्येक पानासाठी " +
+                      digits(String(seconds), false) +
+                      " सेकंद · आवाजाशिवाय",
+                    seconds + " seconds per page · Silent",
+                  )}
+                </p>
+                <small>{t("रुंदी", "Width")} · MP4 720 px · GIF 480 px</small>
+                {progress !== null ? (
+                  <div className="encoding">
+                    <progress
+                      value={progress}
+                      max="100"
+                      aria-label={t("प्रगती", "Export progress")}
+                    />
+                    <span>{progress}%</span>
+                    <button onClick={() => job.current?.abort()}>
+                      {t("रद्द करा", "Cancel")}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="motion-buttons">
+                    <button
+                      className="primary"
+                      disabled={busy || ready !== d}
+                      onClick={() => exportMotion("mp4")}
+                    >
+                      <Download size={17} />
+                      {t("MP4 व्हिडिओ", "MP4 video")}
+                    </button>
+                    <button
+                      className="secondary"
+                      disabled={busy || ready !== d}
+                      onClick={() => exportMotion("gif")}
+                    >
+                      <Download size={17} />
+                      GIF
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            <fieldset disabled={busy}>
+              {sizePicker}
+              <div className="modes">
+                {["png", "jpg"].map((f) => (
+                  <button
+                    key={f}
+                    aria-pressed={format === f}
+                    onClick={() => choose(f)}
+                  >
+                    {f.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             {error && <p>{error}</p>}
             <fieldset disabled={busy || ready !== d}>
               {" "}
@@ -1588,7 +1721,9 @@ export default function Editor({
                 onClick={() => exportFile("share")}
               >
                 <MessageCircle size={19} />
-                {t("WhatsApp वर शेअर करा", "Share on WhatsApp")}
+                {animated
+                  ? t("WhatsApp वर फोटो पाठवा", "Share image on WhatsApp")
+                  : t("WhatsApp वर शेअर करा", "Share on WhatsApp")}
               </button>
               <div className="tools">
                 <button onClick={copy}>

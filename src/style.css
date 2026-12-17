@@ -1274,3 +1274,41 @@ html[lang="en"] .copy h1 {
     gap: 8px;
   }
 }
+.thumb,
+.featuredCard {
+  position: relative;
+}
+.motion-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.motion-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 30px;
+  color: white;
+  background: #49192aeb;
+  border: 1px solid #ffdfa69c;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 2px 7px #3e14272b;
+}
+.motion-badge svg {
+  color: #ffdb96;
+}
+@media (max-width: 540px) {
+  .motion-badge {
+    font-size: 12px;
+    padding: 3px 8px;
+    bottom: 6px;
+    left: 6px;
+  }
+}

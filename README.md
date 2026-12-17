@@ -38,7 +38,7 @@ Open `http://localhost:8787/invitation/` and test a nested page such as `/invita
 
 ## Static pages and search
 
-Astro builds 86 routes in Marathi and another 86 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
+Astro builds 91 routes in Marathi and another 91 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
 
 The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editable sample and selected designs. Their URLs are relative to the deployment path.
 
@@ -55,11 +55,17 @@ The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editabl
 - `personalized-marathi-invitations/` and `marathi-wedding-invitation-kit/` start with a card you can personalise before exporting.
 - The wording guides `lagna-patrika-majkur/`, `lagna-patrika-mayna/` and `lagna-patrika-charolya/` link Marathi messages and verses directly to the editor.
 
-All 52 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 170 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
+All 56 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 180 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
+
+## Animated invitations
+
+Select **अ‍ॅनिमेटेड** or **Animated** in the gallery, or open `animated-marathi-lagna-patrika/` in either language. Rose shower, Diya glow, Fort fireworks and Marigold portraits use the same canvas motion effects in the gallery, editor and exports. The editor has a pause control. Reduced motion preferences disable autoplay.
+
+Under **Download**, select **MP4 video** (H.264, 720 px wide, 20 fps) or **GIF** (looping, 480 px wide, 10 fps). Each page lasts six seconds without sound. All pages are included in order. The encoders load on demand and run locally. Cancel stops the export. To share a video on WhatsApp, attach the downloaded MP4. PNG, JPG and PDF remain static, and preview-only portraits stay out of all exports.
 
 ## Photo invitations
 
-Select **फोटोसह** to see 11 photo designs, including the single couple portrait and full-photo designs. The editor shows the same fictional portraits as the gallery. Clear **Show sample photos** or upload a photo to hide them. Sample images stay out of drafts, downloads, prints and shared files. Add the groom and bride separately, in either order. The groom stays on the left and the bride on the right. A shared couple photo can be used on its own or between them. Photo crops stay with the draft when the design changes.
+Select **फोटोसह** to see 12 photo designs, including the single couple portrait and full-photo designs. The editor shows the same fictional portraits as the gallery. Clear **Show sample photos** or upload a photo to hide them. Sample images stay out of drafts, downloads, prints and shared files. Add the groom and bride separately, in either order. The groom stays on the left and the bride on the right. A shared couple photo can be used on its own or between them. Photo crops stay with the draft when the design changes.
 
 Under **Opening text → Ganesha icon**, choose **Upload custom image** to replace the emblem. The editor fits JPG, PNG or WebP images into the icon space, preserving transparency. **Restore default Ganesha** brings back the design’s original emblem. Custom images stay on your device.
 

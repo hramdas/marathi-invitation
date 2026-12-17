@@ -1,3 +1,4 @@
+import { animatedIds } from "./src/animated";
 import { strict as assert } from "node:assert";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { load } from "cheerio";
@@ -69,6 +70,17 @@ for (const path of paths)
     );
     assert.equal($("h1").length, 1, dir);
     assert.equal($(".tile").length, templates.length, dir);
+    assert.equal($("[data-filter='8']").length, 1);
+    assert.equal(
+      $(".tile[data-animated] .motion-overlay").length,
+      animatedIds.length,
+    );
+    for (const id of animatedIds)
+      assert.equal(
+        $(`.tile[data-id="${id}"] canvas[data-motion="${id}"]`).length,
+        1,
+      );
+    assert.equal($("script[src*='h264-mp4']").length, 0);
     assert.equal($(".tile[data-maharashtrian]").length, maharashtraIds.length);
     for (const id of maharashtraIds) {
       assert.equal($(`.tile[data-maharashtrian][data-id="${id}"]`).length, 1);

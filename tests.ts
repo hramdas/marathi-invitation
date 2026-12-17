@@ -1,3 +1,5 @@
+import { animatedIds } from "./src/animated";
+import { motion } from "./src/motion";
 import { audit, phonetic, remaining } from "./src/helpers";
 import { groups, optionsFor } from "./src/phrases";
 import { variant, formats, safeFile, message, guestRows } from "./src/batch";
@@ -43,7 +45,17 @@ assert.match(timeText("19:00"), /संध्याकाळी 7/);
 assert(validMap("https://maps.app.goo.gl/example"));
 assert(!validMap("javascript:alert(1)"));
 assert(!validMap("https://www.google.com.example.org/"));
-assert.equal(templates.length, 52);
+assert.equal(templates.length, 56);
+for (const id of animatedIds) {
+  assert(!/NaN|undefined|<script/.test(stationery(id)));
+  const frame = (t: number) => {
+    const c = createCanvas(240, 360);
+    motion(c.getContext("2d") as unknown as CanvasRenderingContext2D, id, t);
+    return c.toBuffer("image/png");
+  };
+  assert(!frame(0).equals(frame(0.37)), "Artwork must move on design " + id);
+  assert(frame(0).equals(frame(1)), "Animation must loop on design " + id);
+}
 const frames = new Set<string>();
 for (const [i, id] of maharashtraIds.entries()) {
   assert.equal(templates[id].mr, maharashtra[i][1]);
@@ -208,7 +220,7 @@ for (const { id } of templates) {
   for (let size = 0; size < sizes.length; size++) {
     const data = { ...sample(0, id), size };
     const plan = layout(ctx, data);
-    if (!size || maharashtraIds.includes(id))
+    if (!size || maharashtraIds.includes(id) || animatedIds.includes(id))
       assert.equal(plan.pages.length, 1, "default " + id + " size " + size);
     const long = {
       ...data,

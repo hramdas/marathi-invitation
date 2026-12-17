@@ -721,3 +721,71 @@ small {
   background: #f6ecde;
   color: var(--wine);
 }
+.motion-hint,
+.motion-options {
+  padding: 14px;
+  border: 1px solid #ecd2b2;
+  color: #731b30;
+  background: linear-gradient(125deg, #fff0e8, #fff9e8);
+  border-radius: 14px;
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+.motion-hint,
+.motion-options strong,
+.motion-buttons,
+.encoding {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.motion-hint svg {
+  flex: none;
+}
+.motion-options strong {
+  font-size: 18px;
+}
+.motion-options small {
+  display: block;
+  margin-bottom: 12px;
+}
+.motion-options p {
+  margin: 4px 0;
+  color: #613f31;
+  font-size: 14px;
+}
+.motion-buttons button {
+  flex: auto;
+  padding: 10px;
+  gap: 6px;
+  font-size: 16px;
+}
+.encoding progress {
+  min-width: 0;
+  flex: 1;
+}
+.encoding button {
+  font-weight: 600;
+  text-decoration: underline;
+  min-height: 42px;
+}
+.studio .zoom .play-motion {
+  border-radius: 50%;
+  color: white;
+  background: var(--wine);
+  border-color: var(--wine);
+}
+.studio .zoom .play-motion:hover {
+  background: #71142a;
+}
+@media (max-width: 420px) {
+  .zoom {
+    gap: 5px;
+  }
+  .zoom .sample-tag {
+    font-size: 12px;
+  }
+  .motion-buttons button {
+    font-size: 14px;
+  }
+}

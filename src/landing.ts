@@ -1,3 +1,4 @@
+import { animatedIds, animatedSlug } from "./animated";
 import { maharashtraIds } from "./maharashtra";
 import { collection } from "./collection";
 import { templates, type Data } from "./data";
@@ -47,7 +48,7 @@ export const pages: Landing[] = [
       "Line up the eyes in both portraits. Zoom out if the frame crops the turban or mundavalya. The fictional portraits are for previews only.",
     ],
     action: ["वधू-वरांचे फोटो जोडा", "Add your photos"],
-    designs: [13, 50, 51, 12, 37, 38, 14, 15, 16, 17, 11],
+    designs: [13, 50, 51, 55, 12, 37, 38, 14, 15, 16, 17, 11],
     preset: {},
     example:
       "आमच्या आयुष्यातील या सुंदर क्षणाचे साक्षीदार व्हायला आणि आम्हाला आशीर्वाद द्यायला नक्की या!",
@@ -317,6 +318,22 @@ export const pages: Landing[] = [
     designs: [25, 7, 4, 0],
     preset: {},
     example: "या मंगलप्रसंगी आपली उपस्थिती आम्हाला मोलाची आहे.",
+  },
+  {
+    slug: animatedSlug,
+    title: ["अ‍ॅनिमेटेड मराठी लग्नपत्रिका", "Animated Marathi wedding invitations"],
+    intro: [
+      "गुलाबाच्या पाकळ्या, पणत्यांचा उजेड, आतषबाजी किंवा झेंडूची फुले निवडा. नावे, फोटो आणि विवाहाचा मुहूर्त घालून लग्नपत्रिकेचा व्हिडिओ मोफत बनवा.",
+      "Make a Marathi wedding video with falling petals, glowing lamps, fireworks or marigolds. Add your names, photos and wedding details, then download an MP4 or looping GIF.",
+    ],
+    tip: [
+      "डिझाइन उघडून अ‍ॅनिमेशन पाहा. WhatsApp वर पाठवण्यासाठी डाउनलोडमध्ये MP4 निवडा. छपाईसाठी PDF वापरा.",
+      "Open a design to preview the animation. Choose MP4 under Download for WhatsApp, or use PDF for printing.",
+    ],
+    action: ["व्हिडिओ बनवा", "Create video invitation"],
+    designs: animatedIds,
+    preset: {},
+    example: "या आनंदाच्या क्षणी आपली उपस्थिती आणि शुभाशीर्वाद लाभावेत, ही नम्र विनंती.",
   },
   {
     slug: "maharashtrian-lagna-patrika",

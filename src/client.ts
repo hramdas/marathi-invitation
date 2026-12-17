@@ -83,6 +83,7 @@ function filter(value: number, limit = 12) {
       (value === 4 && group === 5) ||
       (value === 6 && likes.has(id)) ||
       (value === 7 && card.hasAttribute("data-maharashtrian")) ||
+      (value === 8 && card.hasAttribute("data-animated")) ||
       (value === -1 && card.hasAttribute("data-selected"))
     );
   }
@@ -200,4 +201,24 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
       };
     } catch {}
   });
+}
+
+// Load the small motion renderer only when an animated design comes into view.
+if (
+  "IntersectionObserver" in window &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const motionCards = new IntersectionObserver((entries) => {
+    for (const entry of entries)
+      if (entry.isIntersecting) {
+        const canvas = entry.target as HTMLCanvasElement;
+        motionCards.unobserve(canvas);
+        void import("./motion")
+          .then(({ play }) => play(canvas, Number(canvas.dataset.motion)))
+          .catch(() => {
+            /* Keep the static poster when offline. */
+          });
+      }
+  });
+  for (const card of all("canvas[data-motion]")) motionCards.observe(card);
 }

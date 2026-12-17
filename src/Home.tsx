@@ -1,5 +1,7 @@
 import {
   ArrowRight,
+  Clapperboard,
+  Play,
   FileUser,
   Landmark,
   BadgeCheck,
@@ -25,6 +27,7 @@ import {
   Check,
 } from "lucide-react";
 import { base, categories, templates, sample, type T } from "./data";
+import { animatedIds, animatedSlug } from "./animated";
 import { maharashtraIds } from "./maharashtra";
 import { optionsFor } from "./phrases";
 import { faqs, readings } from "./content";
@@ -40,6 +43,23 @@ const shortcuts: [string, string][] = [
   ["WhatsApp", "WhatsApp"],
   ["मांडणी", "Wording format"],
 ];
+function MotionBadge({ id, t }: { id: number; t: T }) {
+  return (
+    <>
+      <canvas
+        className="motion-overlay"
+        data-motion={id}
+        width={320}
+        height={480}
+        aria-hidden="true"
+      />
+      <span className="motion-badge">
+        <Play size={13} fill="currentColor" />
+        {t("व्हिडिओ", "Video")}
+      </span>
+    </>
+  );
+}
 function Logo({ en }: { en: boolean }) {
   return (
     <a className="brand" href={href("", en)}>
@@ -211,6 +231,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
     t("फोटोसह", "Photo"),
     t("आवडते", "Favourites"),
     t("महाराष्ट्रीय", "Maharashtrian"),
+    t("अ‍ॅनिमेटेड", "Animated"),
   ];
   const icons = [
     LayoutGrid,
@@ -221,9 +242,10 @@ export function Home({ path, en }: { path: string; en: boolean }) {
     Camera,
     Heart,
     Landmark,
+    Clapperboard,
   ];
   // Put portrait designs within reach on narrow screens too.
-  const filters = [0, 7, 5, 1, 2, 3, 4, 6];
+  const filters = [0, 8, 7, 5, 1, 2, 3, 4, 6];
   const order =
     cat >= 4
       ? [8, 9, 5, 11, 4, 3, 10, 2, 6, 1, 7, 0]
@@ -237,6 +259,8 @@ export function Home({ path, en }: { path: string; en: boolean }) {
   galleryOrder.splice(4, 0, ...templates.slice(18, 22).map((d) => d.id));
   galleryOrder.splice(1, 0, 40, 50);
   galleryOrder.splice(6, 0, 42, 41);
+  galleryOrder.splice(2, 0, 52);
+  galleryOrder.splice(8, 0, 54);
   galleryOrder.push(
     ...templates
       .slice(22)
@@ -333,6 +357,9 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                   )}
                   fetchPriority="high"
                 />
+                {animatedIds.includes(featured) && (
+                  <MotionBadge id={featured} t={t} />
+                )}
               </button>
             </section>
             {landing && (
@@ -499,6 +526,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
             <a href={href("maharashtrian-lagna-patrika", en)}>
               {t("महाराष्ट्रीय", "Maharashtrian")}
             </a>
+            <a href={href(animatedSlug, en)}>{names[8]}</a>
             {pages.slice(0, 7).map((p, i) => (
               <a key={p.slug} href={href(p.slug, en)}>
                 {t(...shortcuts[i])}
@@ -543,6 +571,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                 key={id}
                 data-id={id}
                 data-group={templates[id].group}
+                data-animated={animatedIds.includes(id) ? "" : undefined}
                 data-maharashtrian={
                   maharashtraIds.includes(id) ? "" : undefined
                 }
@@ -566,6 +595,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                       alt={t(mr, english) + " · " + t(c[1], c[2])}
                     />
                   </picture>
+                  {animatedIds.includes(id) && <MotionBadge id={id} t={t} />}
                 </button>
                 <button
                   className="fav"
