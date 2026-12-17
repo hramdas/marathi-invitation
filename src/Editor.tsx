@@ -28,7 +28,6 @@ import {
   Palette,
   ChevronUp,
   ChevronDown,
-  Check,
   Languages,
 } from "lucide-react";
 import {

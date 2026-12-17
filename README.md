@@ -4,21 +4,37 @@ A Marathi-first invitation maker for ten occasions. All edits and exports run in
 
 ## Run locally
 
-Use Node 22.12+ or 24 and npm.
+Use Node 24 and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-The first run builds gallery images locally with Skia. Wait for the Vite URL. Later runs reuse matching artwork. Run `npm run check` to exercise Marathi layout, date formatting, pagination, map validation, templates and sizes.
+The first run builds gallery images locally with Skia. Wait for the Astro URL. Later runs reuse matching artwork. Astro and TypeScript checks run before the layout tests. Run `npm run check` to exercise Marathi layout, date formatting, pagination, map validation, templates and sizes.
 
 ## Static hosting
 
-- For the root of a Cloudflare Pages site run `npm run build` and use `dist` as the output directory.
+- For a root deployment run `SITE_URL=https://example.com/ npm run build` with your actual canonical URL and use `dist` as the output directory.
 - For https://marathit.in/invitation/ run `npm run build:invitation`. Mount **the contents** of `dist` at `/invitation/` on the existing host. Keep its directory structure and serve index.html for directory requests. Leave the existing domain root and other paths intact.
-- Canonicals, structured metadata, social image URLs and the sitemap target the supplied final URL. Change the host in `prerender.tsx` before deploying to a different domain. Reference the invitation sitemap from the domain's root robots.txt or submit it in Search Console after deployment.
-- Use HTTPS for clipboard, native share and service worker support. The offline cache includes the main wedding gallery and editor assets. Visit other pages before relying on them offline.
+- Canonicals, structured metadata, social image URLs and the sitemap target the supplied final URL. The default is `https://marathit.in/invitation/`. Set `SITE_URL` to the full public URL including the path to override it. Reference the invitation sitemap from the domain's root robots.txt or submit it in Search Console after deployment.
+- Use HTTPS for clipboard, native share and service worker support. Select **Save for offline use** at the bottom of a page to cache that page, its gallery, the wedding homepage and the editor including PDF and QR code tools. Wait for the confirmation before disconnecting.
+
+## Static pages and search
+
+Astro builds 43 routes in Marathi and another 43 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
+
+The seven dedicated pages are defined in `src/landing.ts`. Each includes an editable sample and selected designs. Their URLs are relative to the deployment path.
+
+- `marathi-wedding-invitation-card/` compares styles and includes joint family wording.
+- `photo-lagna-patrika/` opens the portrait controls.
+- `simple-lagna-patrika/` uses a short invitation.
+- `traditional-marathi-lagna-patrika/` starts with a blessing.
+- `marathi-wedding-invitation-pdf/` selects A5 print.
+- `marathi-wedding-invitation-whatsapp/` selects 1080 × 1350.
+- `lagna-patrika-format-in-marathi/` shows the complete invitation and section order.
+
+All 18 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 84 URLs, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
 
 ## Photo invitations
 
@@ -26,7 +42,7 @@ Select **फोटोसह** to see the six minimal portrait layouts alongside 
 
 ## How it works
 
-- `src/data.ts` holds occasion defaults and design-specific typography, colours and safe areas. `src/content.ts` supplies routes, guides and FAQs. The build writes static HTML for each route.
+- `src/data.ts` holds occasion defaults and design-specific typography, colours and safe areas. `src/content.ts` supplies guides and FAQs. `src/site.ts` provides routing and metadata. The build writes static HTML for each route.
 - `src/draw.ts` wraps Marathi text, calculates page breaks and paints cards. Preview and export use the same canvas. The PDF embeds PNGs, preserving glyph shaping. Text in these PDFs is rasterized. A5 is 1748 × 2480 pixels at 148 × 210 mm.
 - `src/Editor.tsx` provides a short cover and a full invitation. Choose full for events, time, hosts and QR codes. Personal details are stored only on explicit draft save, in IndexedDB. One draft is retained per browser origin. Preferences use localStorage.
 - The share button opens the device share menu where supported. Choose WhatsApp as the destination. Otherwise download the images and attach them manually. Google Maps links are encoded locally.

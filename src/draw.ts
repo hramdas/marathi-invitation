@@ -337,7 +337,7 @@ export function paint(
   a: Assets,
   plan: ReturnType<typeof layout>,
   index = 0,
-  cover = false,
+  _cover = false,
 ) {
   const t = templates[d.id],
     { height, ratio, pages, maxH, top, maxW } = plan;

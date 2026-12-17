@@ -1,4 +1,3 @@
-import { categories } from "./data";
 export const faqs = [
   [
     "लग्नपत्रिका बनवण्यासाठी पैसे द्यावे लागतात का?",
@@ -121,35 +120,3 @@ export const title =
   "मराठी लग्नपत्रिका बनवा मोफत | Marathi Wedding Invitation Maker";
 export const description =
   "मोफत मराठी लग्नपत्रिका ऑनलाइन बनवा. सुंदर पारंपरिक आणि आधुनिक डिझाइन्स निवडा व लग्नपत्रिका फोटो किंवा PDF स्वरूपात डाउनलोड करा.";
-export const routes = [
-  "",
-  ...categories.map((c) => c[0]),
-  ...readings.map((c) => c[0]),
-  "privacy",
-];
-export function routeInfo(path: string) {
-  const index = categories.findIndex((c) => c[0] === path),
-    cat = Math.max(index, 0),
-    r = readings.find((a) => a[0] === path),
-    c = categories[cat];
-  const name = r?.[1] || (path === "privacy" ? "गोपनीयता धोरण" : c[1]);
-  const heading =
-    path === "privacy"
-      ? "गोपनीयता धोरण | Marathit.in"
-      : r
-        ? name + " | Marathit.in"
-        : !path
-          ? title
-          : name + " ऑनलाइन बनवा | Marathi " + c[2] + " Invitation";
-  const summary =
-    r?.[3] ||
-    (path === "privacy"
-      ? "फोटो, मसुदे आणि वैयक्तिक माहिती तुमच्या ब्राउझरमध्ये कशी हाताळली जाते ते वाचा."
-      : !path
-        ? description
-        : c[1] +
-          " निमंत्रणासाठी सुंदर मराठी डिझाइन निवडा. " +
-          c[6] +
-          " फोटो आणि PDF मोफत डाउनलोड करा.");
-  return { heading, summary, cat, r, name };
-}

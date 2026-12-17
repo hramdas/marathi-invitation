@@ -1,5 +1,9 @@
 import { portraitDesigns, type PortraitDesign } from "./portraits";
-export const base = import.meta.env?.BASE_URL || process.env.BASE_PATH || "/";
+export const base = (
+  import.meta.env?.BASE_URL ||
+  process.env.BASE_PATH ||
+  "/"
+).replace(/\/?$/, "/");
 export type T = (mr: string, en: string) => string;
 export const categories = [
   [

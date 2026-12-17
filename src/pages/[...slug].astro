@@ -1,0 +1,75 @@
+---
+import { paths, locales, route, canonical, metadata } from "../site";
+import { base } from "../data";
+import { Home } from "../Home";
+import "../fonts.css";
+import "../style.css";
+import sans from "@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2?url";
+import serif from "@fontsource-variable/noto-serif-devanagari/files/noto-serif-devanagari-devanagari-wght-normal.woff2?url";
+export function getStaticPaths() {
+  return paths.flatMap((path) =>
+    locales.map((en) => ({
+      params: { slug: route(path, en).slice(0, -1) || undefined },
+      props: { path, en },
+    })),
+  );
+}
+const { path, en } = Astro.props;
+const { heading, summary, url, image, language, json } = metadata(path, en);
+---
+
+<!doctype html>
+<html lang={en ? "en" : "mr"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#801d32" />
+    <title>{heading}</title>
+    <meta name="description" content={summary} />
+    <link rel="canonical" href={url} />
+    {locales.map((english) => (
+      <link
+        rel="alternate"
+        hreflang={english ? "en-IN" : "mr-IN"}
+        href={canonical(path, english)}
+      />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={canonical(path, false)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={language.replace("-", "_")} />
+    <meta property="og:locale:alternate" content={en ? "mr_IN" : "en_IN"} />
+    <meta property="og:site_name" content="Marathit.in" />
+    <meta property="og:title" content={heading} />
+    <meta property="og:description" content={summary} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={heading} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:title" content={heading} />
+    <meta name="twitter:description" content={summary} />
+    <link rel="icon" type="image/svg+xml" href={base + "lotus.svg"} />
+    {!en &&
+      [sans, serif].map((font) => (
+        <link
+          rel="preload"
+          as="font"
+          href={font}
+          type="font/woff2"
+          crossorigin="anonymous"
+        />
+      ))}
+    <script is:inline type="application/ld+json" set:html={json} />
+  </head>
+  <body
+    style={`--hero-desktop:url("${base}art/hero.webp");--hero-mobile:url("${base}samples/mobile-hero.webp")`}
+  >
+    <div id="site">
+      <Home path={path} en={en} />
+    </div>
+    <div id="editor-root"></div>
+    <script>
+      import "../client";
+    </script>
+  </body>
+</html>

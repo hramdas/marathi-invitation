@@ -1,9 +1,12 @@
-import { previews } from "./artwork";
-import { existsSync, writeFileSync, readFileSync } from "node:fs";
+import { previews, resize } from "./artwork";
+import { readdirSync, existsSync, writeFileSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 const hash = createHash("sha256");
 for (const p of [
   "artwork.ts",
+  "src/landing.ts",
+  "public/art/hero.webp",
+  "samples.ts",
   "src/data.ts",
   "src/typography.ts",
   "src/draw.ts",
@@ -23,5 +26,18 @@ if (
   readFileSync(flag, "utf8") !== id
 ) {
   await previews("public/samples");
+  for (const name of readdirSync("public/samples").filter(
+    (name) =>
+      name.endsWith(".webp") &&
+      !name.startsWith("s-") &&
+      name !== "mobile-hero.webp",
+  )) {
+    await resize(
+      "public/samples/" + name,
+      "public/samples/s-" + name,
+      name.startsWith("cover") ? 360 : 288,
+    );
+  }
+  await resize("public/art/hero.webp", "public/samples/mobile-hero.webp", 760);
   writeFileSync(flag, id);
 }
