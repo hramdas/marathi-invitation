@@ -6,4 +6,5 @@ dist/
 public/samples/
 .env*
 .astro/
+.wrangler/
 public/segment/

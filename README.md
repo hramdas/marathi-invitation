@@ -13,6 +13,22 @@ npm run dev
 
 The first run builds gallery images locally with Skia. Wait for the Astro URL. Later runs reuse matching artwork. Astro and TypeScript checks run before the layout tests. Run `npm run check` to exercise Marathi layout, date formatting, pagination, map validation, templates and sizes.
 
+## Cloudflare Workers deployment
+
+Connect this repository to Cloudflare Workers Builds and set the production branch to `master`. Use the repository root, Worker name `marathi-invitation`, build command `npm run build:invitation` and deploy command `npx wrangler deploy`. The build reads Node 24 from `.node-version` and defaults to the canonical URL `https://marathit.in/invitation/`.
+
+`wrangler.jsonc` serves the contents of `dist` under `/invitation/` and handles the exact `/invitation` path for the trailing slash redirect. The apex DNS record for `marathit.in` must be proxied by Cloudflare. Other paths on the domain keep their existing routing.
+
+To verify locally without publishing, run the following after `npm ci`.
+
+```sh
+npm run build:invitation
+npx wrangler deploy --dry-run
+npx wrangler dev --local
+```
+
+Open `http://localhost:8787/invitation/` and test a nested page such as `/invitation/photo-lagna-patrika/`.
+
 ## Static hosting
 
 - For a root deployment run `SITE_URL=https://example.com/ npm run build` with your actual canonical URL and use `dist` as the output directory.

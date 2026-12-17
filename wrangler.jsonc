@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "marathi-invitation",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "marathit.in/invitation", "zone_name": "marathit.in" },
+    { "pattern": "marathit.in/invitation/*", "zone_name": "marathit.in" }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "base_path": "/invitation"
+  }
+}
