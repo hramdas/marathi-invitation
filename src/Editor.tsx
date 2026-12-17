@@ -1,3 +1,4 @@
+import { companion } from "./sets";
 import { animatedIds } from "./animated";
 import { play, seconds } from "./motion";
 import React, { useState, useRef, useEffect } from "react";
@@ -5,6 +6,7 @@ import {
   Play,
   Pause,
   Film,
+  Image as ImageIcon,
   Columns2,
   FolderOpen,
   PackageOpen,
@@ -120,6 +122,7 @@ export default function Editor({
     pair = d.cat < 4;
   const [tool, setTool] = useState("");
   const sampleMode = modal === "sample";
+  const pairedId = companion(d.id);
   const animated = animatedIds.includes(d.id) && !d.product;
   const [playing, setPlaying] = useState(
     () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -1476,6 +1479,27 @@ export default function Editor({
               ))}
             </select>
           </label>
+          {pairedId !== undefined && !d.product && (
+            <div
+              className="modes paired"
+              role="group"
+              aria-label={t("पत्रिका आणि व्हिडिओ", "Card and video pair")}
+            >
+              {[false, true].map((video) => (
+                <button
+                  key={String(video)}
+                  aria-pressed={video === animated}
+                  onClick={() => {
+                    if (video !== animated)
+                      change({ id: pairedId, shifts: {} });
+                  }}
+                >
+                  {video ? <Film size={17} /> : <ImageIcon size={17} />}
+                  {video ? t("व्हिडिओ", "Video") : t("पत्रिका", "Image")}
+                </button>
+              ))}
+            </div>
+          )}
           {animated && (
             <div className="motion-hint">
               <Film size={20} />

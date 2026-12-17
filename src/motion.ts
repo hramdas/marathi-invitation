@@ -143,6 +143,242 @@ function fireworks(c: Context, t: number) {
     c.fill();
   }
 }
+// The moving artwork uses the same inset bands as the SVG frames.
+function glint(c: Context, x: number, y: number, r: number) {
+  light(c, x, y, 2 * r, "#ffce6899");
+  c.fillStyle = "#fffbe2";
+  c.beginPath();
+  c.moveTo(x - r, y);
+  c.quadraticCurveTo(x, y, x, y - r * 1.45);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.quadraticCurveTo(x, y, x, y + r * 1.45);
+  c.quadraticCurveTo(x, y, x - r, y);
+  c.fill();
+}
+function zari(c: Context, t: number) {
+  for (let i = 0; i < 18; i++) {
+    const u = unit(2 * t - i / 18);
+    const k = Math.max(0, 1 - u * 4);
+    if (k > 0) glint(c, 45 + i * 58.2, 1547, 24 * k);
+  }
+  for (let i = 0; i < 32; i++) {
+    const y = 1260 + seed(i) * 205;
+    const x = 68 + seed(i + 2) * 943;
+    const r = (1 + Math.sin(t * 3 * tau + 13 * i)) * 7;
+    if (r > 1) glint(c, x, y, r);
+  }
+}
+function diamonds(c: Context, t: number) {
+  for (let side = 0; side < 2; side++) {
+    const x = 495 + side * 90;
+    for (let n = 0; n < 28; n++) {
+      const a = (2 * t - n / 114) * (side ? -tau : tau) - 1.57;
+      const dx = x + 75 * Math.cos(a),
+        dy = 153 + 75 * Math.sin(a);
+      if (n === 0) glint(c, dx, dy, 19);
+      else {
+        c.fillStyle = "#fff0b9";
+        c.beginPath();
+        c.arc(dx, dy, 6 - n * 0.2, 0, tau);
+        c.fill();
+      }
+    }
+    for (let i = 0; i < 16; i++) {
+      const u = unit(t + seed(i));
+      glint(
+        c,
+        side ? 1007 : 73,
+        1450 - u * 1090,
+        2 + 11 * Math.sin(u * Math.PI),
+      );
+    }
+  }
+}
+function butterflies(c: Context, t: number) {
+  for (let i = 0; i < 6; i++) {
+    const u = tau * (t + i * 0.186);
+    const top = i < 2;
+    const x = top
+      ? 540 + 381 * Math.cos(u + i * 2)
+      : (i % 2 ? 1006 : 74) + 26 * Math.cos(2 * u);
+    const y = top ? 148 + 41 * Math.sin(3 * u) : 790 + 524 * Math.sin(u);
+    c.save();
+    c.translate(x, y);
+    c.rotate(Math.sin(u * 3) * 0.71);
+    c.scale(0.3 + Math.abs(Math.sin(16 * u)) * 0.62, 0.93);
+    c.fillStyle = "#3b271a";
+    c.beginPath();
+    c.ellipse(0, 0, 3, 19, 0, 0, tau);
+    c.fill();
+    for (let side = 0; side < 2; side++) {
+      c.scale(-1, 1);
+      c.fillStyle = i % 2 ? "#ff9c10" : "#e85826";
+      c.strokeStyle = "#582e29";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(2, -3);
+      c.bezierCurveTo(42, -67, 52, -4, 22, 2);
+      c.bezierCurveTo(55, 38, 1, 42, 2, -3);
+      c.fill();
+      c.stroke();
+      c.fillStyle = "#fff4aa";
+      c.beginPath();
+      c.arc(28, -15, 6, 0, tau);
+      c.fill();
+      c.beginPath();
+      c.moveTo(0, -10);
+      c.lineTo(10, -27);
+      c.stroke();
+    }
+    c.restore();
+  }
+}
+function mandala(c: Context, t: number) {
+  for (const edge of [0, 1620]) {
+    c.save();
+    c.translate(540, edge);
+    c.rotate(((edge ? 1 : -1) * tau * t) / 3);
+    for (let n = 0; n < 24; n++) {
+      c.rotate(tau / 24);
+      c.strokeStyle = "#ffd98b";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(0, 101);
+      c.quadraticCurveTo(36, 152, 0, 204);
+      c.quadraticCurveTo(-36, 152, 0, 101);
+      c.stroke();
+      if (n % 2 === 0) glint(c, 0, 208, 10 + 6 * Math.sin(tau * t * 3 + n));
+      c.fillStyle = "#ffe0a1";
+      c.beginPath();
+      c.arc(0, 173, 5, 0, tau);
+      c.fill();
+    }
+    c.restore();
+  }
+}
+function lanterns(c: Context, t: number) {
+  for (const edge of [0, 1080])
+    for (let i = 0; i < 3; i++) {
+      const a = t * tau * 2 + i + edge;
+      c.save();
+      c.translate(edge + (edge ? -1 : 1) * (88 + 109 * i), 24);
+      c.rotate(0.14 * Math.sin(a));
+      const h = i === 0 ? 239 : 107 - i * 13;
+      c.strokeStyle = "#ffcf79";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(0, h);
+      c.stroke();
+      c.translate(0, h);
+      c.scale(1 - i * 0.13, 1 - i * 0.13);
+      light(c, 0, 21, 102, "#ffb24cb0");
+      c.fillStyle = i === 1 ? "#bb2f60" : "#e46023";
+      c.beginPath();
+      c.moveTo(-20, -21);
+      c.lineTo(-45, 16);
+      c.lineTo(-24, 60);
+      c.lineTo(24, 60);
+      c.lineTo(45, 16);
+      c.lineTo(20, -21);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.fillStyle = "#ffd463";
+      c.beginPath();
+      c.moveTo(0, -20);
+      c.lineTo(-27, 16);
+      c.lineTo(0, 58);
+      c.lineTo(27, 16);
+      c.closePath();
+      c.fill();
+      glint(c, 0, 15, 13 + 4 * Math.sin(a));
+      for (let j = -3; j <= 3; j++) {
+        c.beginPath();
+        c.moveTo(j * 7, 60);
+        c.quadraticCurveTo(
+          j * 8,
+          80,
+          j * 9 + 12 * Math.sin(a - 1),
+          119 - 9 * Math.abs(j),
+        );
+        c.stroke();
+      }
+      c.restore();
+    }
+}
+function fish(c: Context, t: number) {
+  for (let i = 0; i < 2; i++) {
+    const a = t * tau + i * Math.PI;
+    c.save();
+    c.translate(540 + 215 * Math.cos(a), 1493 + 52 * Math.sin(a));
+    c.rotate(Math.atan2(52 * Math.cos(a), -215 * Math.sin(a)));
+    c.fillStyle = i ? "#ff8c47" : "#ffd470";
+    const wag = 17 * Math.sin(9 * a);
+    c.beginPath();
+    c.moveTo(-32, 0);
+    c.quadraticCurveTo(-49, 0, -74, -18 + wag);
+    c.lineTo(-64, wag);
+    c.lineTo(-74, 18 + wag);
+    c.closePath();
+    c.fill();
+    c.beginPath();
+    c.moveTo(-42, 0);
+    c.bezierCurveTo(55, -49, 59, 47, -42, 0);
+    c.fill();
+    c.fillStyle = "#fff3c6";
+    c.beginPath();
+    c.ellipse(3, 0, 7, 14, 0.25, 0, tau);
+    c.fill();
+    c.fillStyle = "#3b2637";
+    for (const y of [-7, 7]) {
+      c.beginPath();
+      c.arc(24, y, 2.6, 0, tau);
+      c.fill();
+    }
+    c.restore();
+    const u = unit(t * 3 + 0.5 * i);
+    c.strokeStyle = "rgba(179,234,255," + 0.8 * (1 - u) + ")";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.ellipse(431 + i * 218, 1486, 94 * u + 2, 33 * u + 1, 0, 0, tau);
+    c.stroke();
+  }
+}
+function matchingMotion(
+  c: Context,
+  id: number,
+  t: number,
+  h: number,
+  w: number,
+) {
+  const k = Math.min(1, (1.5 * w) / h);
+  if (id === 62 || id === 67) {
+    c.translate(0, 1620 * (1 - k));
+    c.scale(1, k);
+  } else if (id === 63 || id === 66) c.scale(1, k);
+  switch (id) {
+    case 62:
+      zari(c, t);
+      break;
+    case 63:
+      diamonds(c, t);
+      break;
+    case 64:
+      butterflies(c, t);
+      break;
+    case 65:
+      mandala(c, t);
+      break;
+    case 66:
+      lanterns(c, t);
+      break;
+    case 67:
+      fish(c, t);
+      break;
+  }
+}
+
 export function motion(c: Context, id: number, t: number) {
   c.save();
   const w = c.canvas.width,
@@ -154,7 +390,8 @@ export function motion(c: Context, id: number, t: number) {
     c.translate(0, 1620 * (1 - k));
     c.scale(1, k);
   }
-  if (id === 53) diya(c, unit(t));
+  if (id >= 62) matchingMotion(c, id, unit(t), h, w);
+  else if (id === 53) diya(c, unit(t));
   else if (id === 54) fireworks(c, unit(t));
   else if (id === 52 || id === 55) flowers(c, unit(t), id === 55);
   c.restore();

@@ -1,3 +1,4 @@
+import { setIds } from "./src/sets";
 import { animatedIds } from "./src/animated";
 import { strict as assert } from "node:assert";
 import { readFileSync, existsSync, statSync } from "node:fs";
@@ -71,6 +72,10 @@ for (const path of paths)
     assert.equal($("h1").length, 1, dir);
     assert.equal($(".tile").length, templates.length, dir);
     assert.equal($("[data-filter='8']").length, 1);
+    assert.equal($("[data-filter='9']").length, 1);
+    assert.equal($(".tile[data-pair]").length, setIds.length);
+    for (const id of setIds)
+      assert.equal($(`.tile[data-id="${id}"][data-pair]`).length, 1);
     assert.equal(
       $(".tile[data-animated] .motion-overlay").length,
       animatedIds.length,

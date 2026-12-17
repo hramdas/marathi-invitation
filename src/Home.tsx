@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Clapperboard,
+  Layers,
   Play,
   FileUser,
   Landmark,
@@ -27,6 +28,7 @@ import {
   Check,
 } from "lucide-react";
 import { base, categories, templates, sample, type T } from "./data";
+import { setIds, setsSlug, companion } from "./sets";
 import { animatedIds, animatedSlug } from "./animated";
 import { maharashtraIds } from "./maharashtra";
 import { optionsFor } from "./phrases";
@@ -232,6 +234,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
     t("आवडते", "Favourites"),
     t("महाराष्ट्रीय", "Maharashtrian"),
     t("अ‍ॅनिमेटेड", "Animated"),
+    t("पत्रिका + व्हिडिओ", "Card + video"),
   ];
   const icons = [
     LayoutGrid,
@@ -243,9 +246,10 @@ export function Home({ path, en }: { path: string; en: boolean }) {
     Heart,
     Landmark,
     Clapperboard,
+    Layers,
   ];
   // Put portrait designs within reach on narrow screens too.
-  const filters = [0, 8, 7, 5, 1, 2, 3, 4, 6];
+  const filters = [0, 8, 9, 7, 5, 1, 2, 3, 4, 6];
   const order =
     cat >= 4
       ? [8, 9, 5, 11, 4, 3, 10, 2, 6, 1, 7, 0]
@@ -261,24 +265,37 @@ export function Home({ path, en }: { path: string; en: boolean }) {
   galleryOrder.splice(6, 0, 42, 41);
   galleryOrder.splice(2, 0, 52);
   galleryOrder.splice(8, 0, 54);
+  // Surface a relevant pair in the first gallery row for each ceremony.
+  const firstSet = cat === 1 ? 57 : cat === 2 ? 58 : cat === 3 ? 61 : 56;
+  const orderedSets = [
+    firstSet,
+    companion(firstSet)!,
+    ...setIds.filter((id) => id !== firstSet && id !== companion(firstSet)),
+  ];
+  galleryOrder.splice(1, 0, ...orderedSets.slice(0, 2));
+  galleryOrder.splice(7, 0, ...orderedSets.slice(2, 4));
+  galleryOrder.splice(14, 0, ...orderedSets.slice(4));
   galleryOrder.push(
     ...templates
       .slice(22)
       .filter((d) => !galleryOrder.includes(d.id))
       .map((d) => d.id),
   );
+  const matchingDesign = design && companion(design.id);
   const selected =
     landing?.designs ??
     (design
       ? [
           design.id,
+          ...(matchingDesign === undefined ? [] : [matchingDesign]),
           ...galleryOrder
             .filter(
               (id) =>
                 templates[id].group === templates[design.id].group &&
-                id !== design.id,
+                id !== design.id &&
+                id !== matchingDesign,
             )
-            .slice(0, 3),
+            .slice(0, matchingDesign === undefined ? 3 : 2),
         ]
       : []);
   const visible = [...new Set([...selected, ...galleryOrder])].map(
@@ -526,6 +543,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
             <a href={href("maharashtrian-lagna-patrika", en)}>
               {t("महाराष्ट्रीय", "Maharashtrian")}
             </a>
+            <a href={href(setsSlug, en)}>{names[9]}</a>
             <a href={href(animatedSlug, en)}>{names[8]}</a>
             {pages.slice(0, 7).map((p, i) => (
               <a key={p.slug} href={href(p.slug, en)}>
@@ -571,6 +589,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                 key={id}
                 data-id={id}
                 data-group={templates[id].group}
+                data-pair={setIds.includes(id) ? "" : undefined}
                 data-animated={animatedIds.includes(id) ? "" : undefined}
                 data-maharashtrian={
                   maharashtraIds.includes(id) ? "" : undefined

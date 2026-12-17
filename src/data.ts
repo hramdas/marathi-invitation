@@ -1,3 +1,4 @@
+import { setIds, sets } from "./sets";
 import { newTemplates } from "./collection";
 import {
   galleryPhotos,
@@ -354,10 +355,17 @@ export function timeText(time: string, p = period(time)) {
 export type Photo = { url: string; x: number; y: number; zoom: number };
 export type Extra = { name: string; date: string; time: string; place: string };
 export function sample(cat = 0, id = 0) {
-  const c = categories[cat],
+  const theme =
+    cat === 0
+      ? sets.findIndex(([card, video]) => id === card || id === video)
+      : -1;
+  const occasion = theme === 1 ? 1 : theme === 2 ? 2 : theme === 5 ? 3 : cat;
+  const c = categories[occasion],
     pair = cat < 4,
     simple =
-      !!templates[id].portrait || [36, 37, 38, 42, 43, 46, 49].includes(id);
+      setIds.includes(id) ||
+      !!templates[id].portrait ||
+      [36, 37, 38, 42, 43, 46, 49].includes(id);
   return {
     cat,
     id,
@@ -459,9 +467,23 @@ export function sample(cat = 0, id = 0) {
           ending: "",
           placeTitle: "",
           message:
-            cat === 0 ? "आपण सहकुटुंब उपस्थित राहून आम्हाला आशीर्वाद द्यावेत." : c[6],
+            occasion === 0
+              ? "आपण सहकुटुंब उपस्थित राहून आम्हाला आशीर्वाद द्यावेत."
+              : c[6],
           from: "",
           style: cat === 0 ? 2 : 0,
+        }
+      : {}),
+    ...(theme === 3
+      ? {
+          heading: "मेहंदी सोहळा",
+          message: "मेहंदीच्या रंगात रंगायला आणि आमचा आनंद द्विगुणित करायला नक्की या!",
+        }
+      : {}),
+    ...(theme === 4
+      ? {
+          heading: "संगीत संध्या",
+          message: "गाणी, नृत्य आणि गप्पांनी रंगणाऱ्या या मैफलीत आपले सहर्ष स्वागत आहे.",
         }
       : {}),
   };

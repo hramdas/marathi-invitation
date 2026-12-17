@@ -1,3 +1,4 @@
+import { setIds } from "./sets";
 import { animatedIds } from "./animated";
 import { maharashtraIds } from "./maharashtra";
 import { remaining } from "./helpers";
@@ -281,7 +282,10 @@ export function layout(ctx: C, d: Data, cover = false) {
   const t = templates[d.id],
     height = (dimensions(d)[1] * 1080) / dimensions(d)[0];
   // Preserve the proportions of the illustrated header and foot on tall paper.
-  const regional = maharashtraIds.includes(t.id) || animatedIds.includes(t.id);
+  const regional =
+    maharashtraIds.includes(t.id) ||
+    animatedIds.includes(t.id) ||
+    setIds.includes(t.id);
   const ratio = regional
     ? Math.min(1, 1620 / height)
     : cover || t.portrait

@@ -1,3 +1,5 @@
+import { setFrame } from "./set-art";
+import { setIds } from "./src/sets";
 import { animatedFrame } from "./animated-art";
 import { animatedIds } from "./src/animated";
 import { regionalFrame } from "./maharashtra-art";
@@ -7,6 +9,7 @@ const repeat = (n: number, fn: (i: number) => string) =>
   Array.from({ length: n }, (_, i) => fn(i)).join("");
 export function stationery(id: number) {
   const { bg, ink, accent: a, slug } = newTemplates[id - 18];
+  if (setIds.includes(id)) return setFrame(id, bg);
   const animation = animatedIds.indexOf(id);
   if (animation >= 0) return animatedFrame(animation);
   const regional = maharashtra.find(([key]) => key === slug);

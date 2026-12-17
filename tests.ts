@@ -1,3 +1,4 @@
+import { sets, setIds, companion } from "./src/sets";
 import { animatedIds } from "./src/animated";
 import { motion } from "./src/motion";
 import { audit, phonetic, remaining } from "./src/helpers";
@@ -45,7 +46,25 @@ assert.match(timeText("19:00"), /संध्याकाळी 7/);
 assert(validMap("https://maps.app.goo.gl/example"));
 assert(!validMap("javascript:alert(1)"));
 assert(!validMap("https://www.google.com.example.org/"));
-assert.equal(templates.length, 56);
+assert.equal(templates.length, 68);
+assert.equal(new Set(setIds).size, 12);
+assert.equal(animatedIds.length, 10);
+for (const [image, video] of sets) {
+  assert.equal(companion(image), video);
+  assert.equal(companion(video), image);
+  assert(!animatedIds.includes(image) && animatedIds.includes(video));
+  assert.equal(
+    templates[image].portrait?.frame,
+    templates[video].portrait?.frame,
+  );
+  assert.equal(sample(0, image).heading, sample(0, video).heading);
+  assert.notEqual(stationery(image), stationery(video));
+  for (const id of [image, video]) {
+    assert(!/NaN|undefined|<script|href="(?!#)/.test(stationery(id)));
+    for (let size = 0; size < sizes.length; size++)
+      assert.equal(layout(ctx, { ...sample(0, id), size }).pages.length, 1);
+  }
+}
 for (const id of animatedIds) {
   assert(!/NaN|undefined|<script/.test(stationery(id)));
   const frame = (t: number) => {

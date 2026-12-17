@@ -31,7 +31,10 @@ function prepareTiro() {
 export function ganeshSource(d: Data) {
   return (
     d.ganeshImage ||
-    base + ([1, 3, 6, 7].includes(d.id) && d.decor ? "gold.svg" : "ganesh.svg")
+    base +
+      ([1, 3, 6, 7, 56, 60, 62, 63, 65, 66, 67].includes(d.id) && d.decor
+        ? "gold.svg"
+        : "ganesh.svg")
   );
 }
 async function assets(d: Data) {

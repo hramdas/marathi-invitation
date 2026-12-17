@@ -69,7 +69,11 @@ export async function previews(out: string) {
                 : "public/art/" + t.id + ".webp",
             ),
       ganesh = await loadImage(
-        "public/" + ([1, 3, 6, 7].includes(t.id) ? "gold" : "ganesh") + ".svg",
+        "public/" +
+          ([1, 3, 6, 7, 56, 60, 62, 63, 65, 66, 67].includes(t.id)
+            ? "gold"
+            : "ganesh") +
+          ".svg",
       );
     const variants = [
       ...Array.from({ length: t.id > 2 ? 10 : 11 }, (_, i) => ({

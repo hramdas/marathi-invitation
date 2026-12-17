@@ -38,7 +38,7 @@ Open `http://localhost:8787/invitation/` and test a nested page such as `/invita
 
 ## Static pages and search
 
-Astro builds 91 routes in Marathi and another 91 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
+Astro builds 104 routes in Marathi and another 104 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
 
 The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editable sample and selected designs. Their URLs are relative to the deployment path.
 
@@ -55,17 +55,32 @@ The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editabl
 - `personalized-marathi-invitations/` and `marathi-wedding-invitation-kit/` start with a card you can personalise before exporting.
 - The wording guides `lagna-patrika-majkur/`, `lagna-patrika-mayna/` and `lagna-patrika-charolya/` link Marathi messages and verses directly to the editor.
 
-All 56 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 180 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
+All 68 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 206 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
+
+## Matching cards and videos
+
+Choose **पत्रिका + व्हिडिओ** or **Card + video** in the gallery, or visit `marathi-wedding-card-video-sets/` in Marathi or English. Choose **Image** or **Video** below the design picker. Switching between the two resets manual element offsets for the new frame and keeps wording, colours, event details and photo crops.
+
+| Occasion | Image | Video |
+| --- | --- | --- |
+| Wedding | Ruby heirloom | Zari shimmer |
+| Engagement | Engagement rings | Diamond orbit |
+| Haldi | Haldi courtyard | Champa butterflies |
+| Mehendi | Henna paisley | Mehendi mandalas |
+| Sangeet | Dholki evening | Lantern concert |
+| Reception | Lotus lake | Moonlit pond |
+
+The wedding and reception pairs support two portrait frames. The SVG illustrations are generated locally by `set-art.ts`. The animation uses Canvas paths drawn in `src/motion.ts`. Keep the IDs in `src/sets.ts` stable for existing drafts.
 
 ## Animated invitations
 
-Select **अ‍ॅनिमेटेड** or **Animated** in the gallery, or open `animated-marathi-lagna-patrika/` in either language. Rose shower, Diya glow, Fort fireworks and Marigold portraits use the same canvas motion effects in the gallery, editor and exports. The editor has a pause control. Reduced motion preferences disable autoplay.
+Select **अ‍ॅनिमेटेड** or **Animated** in the gallery, or open `animated-marathi-lagna-patrika/` in either language. All ten video designs use the same canvas motion effects in the gallery, editor and exports. The editor has a pause control. Reduced motion preferences disable autoplay.
 
 Under **Download**, select **MP4 video** (H.264, 720 px wide, 20 fps) or **GIF** (looping, 480 px wide, 10 fps). Each page lasts six seconds without sound. All pages are included in order. The encoders load on demand and run locally. Cancel stops the export. To share a video on WhatsApp, attach the downloaded MP4. PNG, JPG and PDF remain static, and preview-only portraits stay out of all exports.
 
 ## Photo invitations
 
-Select **फोटोसह** to see 12 photo designs, including the single couple portrait and full-photo designs. The editor shows the same fictional portraits as the gallery. Clear **Show sample photos** or upload a photo to hide them. Sample images stay out of drafts, downloads, prints and shared files. Add the groom and bride separately, in either order. The groom stays on the left and the bride on the right. A shared couple photo can be used on its own or between them. Photo crops stay with the draft when the design changes.
+Select **फोटोसह** to see 16 photo designs, including the single couple portrait and full-photo designs. The editor shows the same fictional portraits as the gallery. Clear **Show sample photos** or upload a photo to hide them. Sample images stay out of drafts, downloads, prints and shared files. Add the groom and bride separately, in either order. The groom stays on the left and the bride on the right. A shared couple photo can be used on its own or between them. Photo crops stay with the draft when the design changes.
 
 Under **Opening text → Ganesha icon**, choose **Upload custom image** to replace the emblem. The editor fits JPG, PNG or WebP images into the icon space, preserving transparency. **Restore default Ganesha** brings back the design’s original emblem. Custom images stay on your device.
 

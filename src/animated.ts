@@ -1,3 +1,4 @@
+import { sets } from "./sets";
 // Template IDs are stored in browser drafts. Append new designs after these.
 export const animated = [
   [
@@ -45,5 +46,8 @@ export const animated = [
     "Marigolds spin beneath mango-leaf torans. Upload both portraits and check the crop before saving the video.",
   ],
 ] as const;
-export const animatedIds = animated.map((_, i) => 52 + i);
+export const animatedIds = [
+  ...animated.map((_, i) => 52 + i),
+  ...sets.map(([, video]) => video),
+];
 export const animatedSlug = "animated-marathi-lagna-patrika";

@@ -10,6 +10,8 @@ for (const f of readdirSync(model))
 const hash = createHash("sha256");
 for (const p of [
   "artwork.ts",
+  "set-art.ts",
+  "src/sets.ts",
   "animated-art.ts",
   "src/animated.ts",
   "art.ts",
