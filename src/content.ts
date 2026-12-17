@@ -1,4 +1,3 @@
-import { categories } from "./data";
 export const faqs = [
   [
     "लग्नपत्रिका बनवण्यासाठी पैसे द्यावे लागतात का?",
@@ -8,9 +7,9 @@ export const faqs = [
   ],
   [
     "मोबाईलवर मराठी कसे लिहायचे?",
-    "फोनच्या कीबोर्डमध्ये मराठी भाषा जोडा. इंग्रजीतून मराठी लिहिण्यासाठी कीबोर्डचा मराठी लिप्यंतर पर्याय निवडा. तयार मजकूर थेट पेस्टही करता येतो.",
+    "इंग्रजीतून मराठी लिहिण्याचा पर्याय निवडा. Rahul लिहून स्पेस दिल्यास राहुल दिसेल. तयार मजकूर थेट पेस्टही करता येतो.",
     "How can I type Marathi?",
-    "Enable a Marathi or phonetic Marathi keyboard on your phone, or paste your wording directly.",
+    "Turn on phonetic typing and type Rahul in English. Press space or leave the field to get राहुल. Check spelling before you download.",
   ],
   [
     "माझे फोटो कुठे साठवले जातात?",
@@ -56,9 +55,9 @@ export const faqs = [
   ],
   [
     "पत्रिका पुन्हा संपादित करता येईल का?",
-    "मसुदा जतन करा. नंतर याच ब्राउझरमध्ये तो उघडा. ब्राउझरचा डेटा साफ केल्यास मसुदा जाईल. एका वेळी एकच मसुदा जतन होतो.",
+    "मसुदा जतन करा. नंतर याच ब्राउझरमध्ये तो उघडा. ब्राउझरचा डेटा साफ केल्यास मसुदा जाईल. शेवटचे बदल आपोआप जतन होतात. वेगवेगळ्या पत्रिकांसाठी स्वतंत्र प्रती जतन करा.",
     "Can I return later?",
-    "Save one draft and reopen it in this browser. Clearing browser data removes the draft.",
+    "The latest edit autosaves by default. Use Save draft to keep separate copies in My invitations. Clearing browser data removes the draft.",
   ],
   [
     "हळद आणि मेहंदी वेगवेगळ्या ठिकाणी असल्यास काय करावे?",
@@ -121,35 +120,3 @@ export const title =
   "मराठी लग्नपत्रिका बनवा मोफत | Marathi Wedding Invitation Maker";
 export const description =
   "मोफत मराठी लग्नपत्रिका ऑनलाइन बनवा. सुंदर पारंपरिक आणि आधुनिक डिझाइन्स निवडा व लग्नपत्रिका फोटो किंवा PDF स्वरूपात डाउनलोड करा.";
-export const routes = [
-  "",
-  ...categories.map((c) => c[0]),
-  ...readings.map((c) => c[0]),
-  "privacy",
-];
-export function routeInfo(path: string) {
-  const index = categories.findIndex((c) => c[0] === path),
-    cat = Math.max(index, 0),
-    r = readings.find((a) => a[0] === path),
-    c = categories[cat];
-  const name = r?.[1] || (path === "privacy" ? "गोपनीयता धोरण" : c[1]);
-  const heading =
-    path === "privacy"
-      ? "गोपनीयता धोरण | Marathit.in"
-      : r
-        ? name + " | Marathit.in"
-        : !path
-          ? title
-          : name + " ऑनलाइन बनवा | Marathi " + c[2] + " Invitation";
-  const summary =
-    r?.[3] ||
-    (path === "privacy"
-      ? "फोटो, मसुदे आणि वैयक्तिक माहिती तुमच्या ब्राउझरमध्ये कशी हाताळली जाते ते वाचा."
-      : !path
-        ? description
-        : c[1] +
-          " निमंत्रणासाठी सुंदर मराठी डिझाइन निवडा. " +
-          c[6] +
-          " फोटो आणि PDF मोफत डाउनलोड करा.");
-  return { heading, summary, cat, r, name };
-}

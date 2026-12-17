@@ -1,9 +1,21 @@
-import { previews } from "./artwork";
-import { existsSync, writeFileSync, readFileSync } from "node:fs";
+import { previews, resize } from "./artwork";
+import { mkdirSync, copyFileSync } from "node:fs";
+import { readdirSync, existsSync, writeFileSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+const model = "node_modules/@mediapipe/selfie_segmentation";
+mkdirSync("public/segment", { recursive: true });
+for (const f of readdirSync(model))
+  if (f.startsWith("selfie_segmentation"))
+    copyFileSync(model + "/" + f, "public/segment/" + f);
 const hash = createHash("sha256");
 for (const p of [
   "artwork.ts",
+  "art.ts",
+  "src/collection.ts",
+  "src/landing.ts",
+  "public/art/hero.webp",
+  "samples.ts",
+  "src/helpers.ts",
   "src/data.ts",
   "src/typography.ts",
   "src/draw.ts",
@@ -23,5 +35,18 @@ if (
   readFileSync(flag, "utf8") !== id
 ) {
   await previews("public/samples");
+  for (const name of readdirSync("public/samples").filter(
+    (name) =>
+      name.endsWith(".webp") &&
+      !name.startsWith("s-") &&
+      name !== "mobile-hero.webp",
+  )) {
+    await resize(
+      "public/samples/" + name,
+      "public/samples/s-" + name,
+      name.startsWith("cover") ? 360 : 288,
+    );
+  }
+  await resize("public/art/hero.webp", "public/samples/mobile-hero.webp", 760);
   writeFileSync(flag, id);
 }

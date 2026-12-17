@@ -1,0 +1,122 @@
+import { strict as assert } from "node:assert";
+import { readFileSync, existsSync, statSync } from "node:fs";
+import { load } from "cheerio";
+import { paths, locales, canonical, host, route, href, info } from "./src/site";
+import { pages, templatePages } from "./src/landing";
+import { templates, base } from "./src/data";
+
+const read = (file: string) => readFileSync("dist/" + file, "utf8");
+const titles = new Set<string>(),
+  descriptions = new Set<string>();
+const index = load(read("sitemap.xml"), { xml: true });
+const listed = index("loc")
+  .toArray()
+  .map((node) => index(node).text());
+assert.deepEqual(
+  listed,
+  paths
+    .filter((path) => path !== "privacy")
+    .flatMap((path) => locales.map((en) => canonical(path, en))),
+);
+const images = index("image\\:loc")
+  .toArray()
+  .map((node) => index(node).text());
+assert.equal(images.length, listed.length);
+for (const image of images)
+  assert(
+    image.startsWith(host) && existsSync("dist/" + image.slice(host.length)),
+    image,
+  );
+assert(read("robots.txt").includes(host + "sitemap.xml"));
+assert(existsSync("dist/sw.js"));
+assert.equal(templates.length, templatePages.length);
+assert.equal(paths.length, new Set(paths).size);
+let maxJs = 0;
+for (const path of paths)
+  for (const en of locales) {
+    const dir = route(path, en),
+      url = canonical(path, en),
+      $ = load(read(dir + "index.html"));
+    const { featured, landing } = info(path, en);
+    const title = $("title").first().text(),
+      desc = $("meta[name=description]").attr("content")!;
+    assert(title && !titles.has(title), title);
+    assert(desc && !descriptions.has(desc), desc);
+    titles.add(title);
+    descriptions.add(desc);
+    assert.equal($("html").attr("lang"), en ? "en" : "mr");
+    assert.equal($("h1").length, 1, dir);
+    assert.equal($(".tile").length, templates.length, dir);
+    assert.equal($("link[rel=canonical]").attr("href"), url);
+    assert.equal($(".lang").attr("href"), href(path, !en));
+    assert.equal($("meta[property='og:url']").attr("content"), url);
+    const image = $("meta[property='og:image']").attr("content")!;
+    assert(
+      image.startsWith(host) && existsSync("dist/" + image.slice(host.length)),
+      image,
+    );
+    assert.equal($("meta[name='twitter:image']").attr("content"), image);
+    assert(
+      JSON.parse($("script[type='application/ld+json']").text())["@graph"].some(
+        (item: { url: string }) => item.url === url,
+      ),
+    );
+    for (const lang of ["mr-IN", "en-IN", "x-default"])
+      assert.equal(
+        $(`link[hreflang="${lang}"]`).attr("href"),
+        canonical(path, lang === "en-IN"),
+      );
+    let js = 0;
+    const check = (local: string) => {
+      assert(local.startsWith(base), local);
+      const target =
+        "dist/" +
+        local.slice(base.length) +
+        (local.endsWith("/") ? "index.html" : "");
+      assert(existsSync(target), dir + " missing " + local);
+      if (local.endsWith(".js")) js += statSync(target).size;
+    };
+    $("a[href^='/'],link[href^='/'],script[src],img").each((_, el) => {
+      const src = $(el).attr("src") || $(el).attr("href")!;
+      check(src);
+    });
+    $("[srcset]").each((_, el) => {
+      for (const entry of $(el).attr("srcset")!.split(","))
+        check(entry.trim().split(" ")[0]);
+    });
+    assert(js > 0 && js < 16000, "Initial JS budget exceeded on " + dir);
+    maxJs = Math.max(js, maxJs);
+    if (!path) {
+      for (const p of [...pages, ...templatePages])
+        assert(
+          $(`a[href="${href(p.slug, en)}"]`).length,
+          "missing link to " + p.slug,
+        );
+    }
+    if (landing || path.startsWith("templates/")) {
+      assert.equal($(".feature .primary").attr("data-start"), String(featured));
+      assert.equal(
+        $(".featuredCard img").attr("src"),
+        base + image.slice(host.length),
+      );
+      assert(
+        $(".example blockquote")
+          .text()
+          .includes(path === "marathi-wedding-monogram" ? "आ · सा" : "आदित्य"),
+      );
+    }
+    if (landing) {
+      const preset = JSON.parse($("main").attr("data-preset")!);
+      assert.equal(preset.message, landing.example);
+      assert.equal(preset.size, landing.preset.size);
+      assert.deepEqual(
+        $("[data-selected]")
+          .toArray()
+          .map((el) => Number($(el).attr("data-id"))),
+        landing.designs,
+      );
+    }
+  }
+console.log(
+  `Verified ${titles.size} pages, ${listed.length} sitemap entries, bilingual alternates, links, image assets, SEO and editor presets. Initial JS up to ${maxJs} bytes.`,
+);

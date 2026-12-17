@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from "react";
 import {
   BadgeCheck,
   UserRoundX,
@@ -22,84 +21,70 @@ import {
   MessageCircle,
   Check,
 } from "lucide-react";
-import { base, categories, templates, T, Data, sample } from "./data";
-import { faqs, readings, routeInfo } from "./content";
-import { draft } from "./storage";
-export function Logo() {
+import { base, categories, templates, sample, type T } from "./data";
+import { optionsFor } from "./phrases";
+import { faqs, readings } from "./content";
+import { info, href, imageName } from "./site";
+import { pages, templatePages, overrides } from "./landing";
+import { dimensions, textOf } from "./draw";
+const shortcuts: [string, string][] = [
+  ["नमुने", "Wedding cards"],
+  ["फोटोसह", "With photos"],
+  ["साधी", "Simple"],
+  ["पारंपरिक", "Traditional"],
+  ["PDF छपाई", "Print PDF"],
+  ["WhatsApp", "WhatsApp"],
+  ["मांडणी", "Wording format"],
+];
+function Logo({ en }: { en: boolean }) {
   return (
-    <a className="brand" href={base}>
+    <a className="brand" href={href("", en)}>
       <img width="46" height="44" src={base + "lotus.svg"} alt="" />
       Marathit<span>.in</span>
     </a>
   );
 }
-export function Header({
-  t,
-  en,
-  toggle,
-}: {
-  t: T;
-  en: boolean;
-  toggle: () => void;
-}) {
-  const [menu, set] = useState(false),
-    [drop, show] = useState(false);
+function Header({ en, t, path }: { en: boolean; t: T; path: string }) {
   return (
-    <header
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          set(false);
-          show(false);
-        }
-      }}
-    >
+    <header>
       <div className="wrap top">
-        <Logo />
-        <nav
-          className={menu ? "opened" : ""}
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest("a")) {
-              set(false);
-              show(false);
-            }
-          }}
-        >
-          <a href={base}>{t("मुखपृष्ठ", "Home")}</a>
+        <Logo en={en} />
+        <nav>
+          <a href={href("", en)}>{t("मुखपृष्ठ", "Home")}</a>
           <a href="#designs">{t("लग्नपत्रिका डिझाइन्स", "Designs")}</a>
-          <div
-            className="types"
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget)) show(false);
-            }}
-          >
-            <button aria-expanded={drop} onClick={() => show(!drop)}>
+          <div className="types">
+            <button aria-expanded="false" aria-controls="occasions">
               {t("निमंत्रण प्रकार", "Invitations")}
               <ChevronDown size={16} />
             </button>
-            {drop && (
-              <div className="dropdown">
-                {categories.map((c) => (
-                  <a key={c[0]} href={base + c[0] + "/"}>
-                    {t(c[1], c[2])}
-                  </a>
-                ))}
-              </div>
-            )}
+
+            <div id="occasions" className="dropdown" hidden>
+              {categories.map((c) => (
+                <a key={c[0]} href={href(c[0], en)}>
+                  {t(c[1], c[2])}
+                </a>
+              ))}
+            </div>
           </div>
           <a href="#how">{t("कशी बनवायची?", "How it works")}</a>
           <a href="#faq">{t("वारंवार विचारले जाणारे प्रश्न", "FAQs")}</a>
         </nav>
-        <button className="lang" onClick={toggle}>
+        <a
+          className="lang"
+          href={href(path, !en)}
+          hrefLang={en ? "mr" : "en"}
+          lang={en ? "mr" : "en"}
+        >
           <Languages size={19} />
           {en ? "मराठी" : "English"}
-        </button>
+        </a>
         <button
           className="hamburger"
-          aria-expanded={menu}
+          aria-expanded="false"
           aria-label={t("मेनू", "Menu")}
-          onClick={() => set(!menu)}
         >
-          {menu ? <X /> : <Menu />}
+          <Menu />
+          <X />
         </button>
       </div>
     </header>
@@ -130,41 +115,42 @@ function Flourish({ ganesh = false }: { ganesh?: boolean }) {
     </span>
   );
 }
-export function Home({
-  path,
-  t,
-  open,
-  editing,
-}: {
-  editing: boolean;
-  path: string;
-  t: T;
-  open: (d: Data, preview?: boolean) => void;
-}) {
-  const { cat, r } = routeInfo(path),
-    c = categories[cat];
-  const [filter, setFilter] = useState(0),
-    [faves, setFaves] = useState<number[]>([]),
-    [saved, setSaved] = useState<Data>();
-  useEffect(() => {
-    try {
-      setFaves(JSON.parse(localStorage.getItem("patrika-likes") || "[]"));
-    } catch {}
-    draft("get")
-      .then(setSaved)
-      .catch(() => {});
-  }, [path, editing]);
-  const favorite = (i: number) => {
-    const next = faves.includes(i)
-      ? faves.filter((v) => v !== i)
-      : [...faves, i];
-    setFaves(next);
-    try {
-      localStorage.setItem("patrika-likes", JSON.stringify(next));
-    } catch {}
+export function Home({ path, en }: { path: string; en: boolean }) {
+  const { cat, c, r, design, landing, name, summary, featured, t } = info(
+    path,
+    en,
+  );
+  const choices = optionsFor(path);
+  const preset = overrides(landing);
+  const options = JSON.stringify(preset);
+  const example = { ...sample(cat, featured), ...preset };
+  const special = landing || design;
+  const image = (id: number, cover = false, hero = false) => {
+    const src = base + "samples/",
+      file =
+        hero && landing ? landing.slug + ".webp" : imageName(id, cat, cover);
+    return {
+      src: src + file,
+      srcSet:
+        src +
+        "s-" +
+        file +
+        " " +
+        (cover ? 360 : 288) +
+        "w, " +
+        src +
+        file +
+        " " +
+        (cover ? 648 : 480) +
+        "w",
+    };
   };
-  const start = (id: number, preview = false, cover = false) =>
-    open({ ...sample(cat, id), cover }, preview);
+  const restore = (
+    <button className="restore" hidden data-restore="">
+      <Save size={16} />
+      {t("जतन केलेला मसुदा उघडा", "Open saved draft")}
+    </button>
+  );
   const names = [
     t("सर्व डिझाइन्स", "All designs"),
     t("पारंपरिक", "Traditional"),
@@ -177,14 +163,6 @@ export function Home({
   const icons = [LayoutGrid, ScrollText, Crown, Flower2, Leaf, Camera, Heart];
   // Put portrait designs within reach on narrow screens too.
   const filters = [0, 5, 1, 2, 3, 4, 6];
-  const visible = templates.filter(
-    (a) =>
-      !filter ||
-      a.group === filter ||
-      (filter === 5 && a.id === 11) ||
-      (filter === 4 && !!a.portrait) ||
-      (filter === 6 && faves.includes(a.id)),
-  );
   const order =
     cat >= 4
       ? [8, 9, 5, 11, 4, 3, 10, 2, 6, 1, 7, 0]
@@ -195,11 +173,25 @@ export function Home({
   galleryOrder.splice(3, 0, 12, 13);
   galleryOrder.splice(8, 0, 14, 15);
   galleryOrder.splice(13, 0, 16, 17);
-  visible.sort(
-    (a, b) => galleryOrder.indexOf(a.id) - galleryOrder.indexOf(b.id),
+  galleryOrder.splice(4, 0, ...templates.slice(18, 22).map((d) => d.id));
+  galleryOrder.push(...templates.slice(22).map((d) => d.id));
+  const selected =
+    landing?.designs ??
+    (design
+      ? [
+          design.id,
+          ...galleryOrder
+            .filter(
+              (id) =>
+                templates[id].group === templates[design.id].group &&
+                id !== design.id,
+            )
+            .slice(0, 3),
+        ]
+      : []);
+  const visible = [...new Set([...selected, ...galleryOrder])].map(
+    (id) => templates[id],
   );
-  const art = (id: number, cover: boolean) =>
-    base + "samples/" + (cover ? "cover" : "card") + id + ".webp";
   const benefits = [
     t("पूर्णपणे मोफत", "Completely free"),
     t("नोंदणीची गरज नाही", "No registration"),
@@ -222,14 +214,84 @@ export function Home({
   );
   return (
     <>
-      <main>
-        {path === "privacy" ? (
+      <Header {...{ en, t, path }} />
+      <main data-path={path} data-category={cat} data-preset={options}>
+        {path && (
+          <div className="wrap trail">
+            <a href={href("", en)}>{t("मुखपृष्ठ", "Home")}</a>{" "}
+            <span aria-hidden="true">›</span> {name}
+          </div>
+        )}
+        {special ? (
+          <>
+            <section className="feature wrap">
+              <div>
+                <Flourish />
+                <h1>{name}</h1>
+                <p>{summary}</p>
+                <div className="actions">
+                  <button className="primary" data-start={featured}>
+                    <PenLine size={19} />
+                    {landing
+                      ? t(...landing.action)
+                      : t("हे डिझाइन निवडा", "Use this design")}
+                  </button>
+                  <a className="secondary" href="#designs">
+                    {t("डिझाइन्स पाहा", "See designs")}
+                  </a>
+                </div>
+                {restore}
+                <small>
+                  <ShieldCheck size={17} />
+                  {t(
+                    "मोफत · नोंदणी नाही · वॉटरमार्क नाही",
+                    "Free · No sign-up · No watermark",
+                  )}
+                </small>
+              </div>
+              <button
+                className="featuredCard"
+                data-start={featured}
+                data-preview=""
+              >
+                <img
+                  {...image(featured, false, true)}
+                  width={dimensions(example)[0]}
+                  height={dimensions(example)[1]}
+                  sizes="(max-width:760px) 200px, 290px"
+                  alt={t(
+                    templates[featured].mr + " लग्नपत्रिका नमुना",
+                    templates[featured].en + " invitation preview",
+                  )}
+                  fetchPriority="high"
+                />
+              </button>
+            </section>
+            {landing && (
+              <aside className="tip wrap">
+                <p>{t(...landing.tip)}</p>
+              </aside>
+            )}
+            <details
+              className="example wrap"
+              open={path === "lagna-patrika-format-in-marathi"}
+            >
+              <summary>
+                {t("लग्नपत्रिकेचा संपूर्ण मजकूर", "Read the full Marathi invitation")}
+              </summary>
+              <blockquote lang="mr">{textOf(example)}</blockquote>
+              <button className="secondary" data-start={featured}>
+                {t("हा नमुना वापरा", "Edit this example")}
+              </button>
+            </details>
+          </>
+        ) : path === "privacy" ? (
           <article className="narrow intro">
             <h1>{t("गोपनीयता धोरण", "Privacy")}</h1>
             <p>
               {t(
-                "पत्रिकेतील मजकूर व फोटो तुमच्या ब्राउझरमध्येच हाताळले जातात. मसुदा जतन केल्यास तो याच उपकरणावर राहतो. आवडते डिझाइन आणि भाषेची निवडही येथेच साठवली जाते. मसुदा हटवण्यासाठी संपादकातील पर्याय वापरा. सर्व स्थानिक माहिती काढण्यासाठी ब्राउझरचा साइट डेटा साफ करा. शेअर करताना तुम्ही निवडलेल्या अ‍ॅपकडे पत्रिका जाते.",
-                "Text and photos are processed in your browser. Drafts, language and favourites stay on this device. Delete your draft in the editor or clear site data to remove local information. Sharing transfers your file to the app you choose.",
+                "मजकूर, फोटो आणि पाहुण्यांची यादी तुमच्या ब्राउझरमध्येच हाताळली जाते. बदल केल्यावर मसुदा आपोआप याच उपकरणावर जतन होतो. सामायिक उपकरणावर हे बंद करता येते. आवडते डिझाइन आणि भाषेची निवडही येथेच साठवली जाते. मसुदा हटवण्यासाठी संपादकातील पर्याय वापरा. सर्व स्थानिक माहिती काढण्यासाठी ब्राउझरचा साइट डेटा साफ करा. शेअर करताना तुम्ही निवडलेल्या अ‍ॅपकडे पत्रिका जाते.",
+                "Text, photos and guest lists are processed locally. Edits autosave on this device unless switched off. Guest lists are not saved. Delete your draft in the editor or clear site data to remove local information. Sharing transfers your file to the app you choose.",
               )}
             </p>
           </article>
@@ -248,31 +310,44 @@ export function Home({
                 <div className="copy">
                   <Flourish ganesh />
                   <h1>
-                    {cat
-                      ? t("तुमच्या खास सोहळ्यासाठी,", "Celebrate together with")
-                      : t("तुमच्या खास दिवसासाठी,", "For your special day,")}
+                    {path === "wedding"
+                      ? t("कुटुंबाच्या वतीने", "Invite guests with a family")
+                      : cat
+                        ? t("तुमच्या खास सोहळ्यासाठी,", "Celebrate together with")
+                        : t("तुमच्या खास दिवसासाठी,", "For your special day,")}
                     <br />
                     <em>
-                      {cat
-                        ? t(c[1] + " निमंत्रण", c[2] + " invitations")
-                        : t("सुंदर मराठी लग्नपत्रिका", "a Marathi wedding card")}
+                      {path === "wedding"
+                        ? t("लग्नाचे निमंत्रण", "wedding invitation")
+                        : cat
+                          ? t(c[1] + " निमंत्रण", c[2] + " invitations")
+                          : t("सुंदर मराठी लग्नपत्रिका", "a Marathi wedding card")}
                     </em>
                   </h1>
                   <p>
-                    {t(
-                      "आवडते डिझाइन निवडा, माहिती भरा आणि काही मिनिटांत",
-                      "Pick a design, add your details and create your free",
-                    )}
-                    <br />
-                    {t(
-                      "तुमची डिजिटल " +
-                        (cat ? "निमंत्रणपत्रिका" : "लग्नपत्रिका") +
-                        " मोफत तयार करा.",
-                      "digital invitation in minutes.",
+                    {path === "wedding" ? (
+                      t(
+                        "वधू-वरांच्या आईवडिलांची नावे, मूळ गाव व इतर कार्यक्रमांसह संपूर्ण लग्नपत्रिका बनवा.",
+                        "Add both sets of parents, hometowns and family events to a full Marathi wedding invitation.",
+                      )
+                    ) : (
+                      <>
+                        {t(
+                          "आवडते डिझाइन निवडा, माहिती भरा आणि काही मिनिटांत",
+                          "Pick a design, add your details and create your free",
+                        )}
+                        <br />
+                        {t(
+                          "तुमची डिजिटल " +
+                            (cat ? "निमंत्रणपत्रिका" : "लग्नपत्रिका") +
+                            " मोफत तयार करा.",
+                          "digital invitation in minutes.",
+                        )}
+                      </>
                     )}
                   </p>
                   <div className="actions">
-                    <button className="primary" onClick={() => start(order[0])}>
+                    <button className="primary" data-start={order[0]}>
                       <PenLine size={21} />
                       {cat
                         ? t("निमंत्रण बनवा", "Create invitation")
@@ -283,26 +358,23 @@ export function Home({
                       {t("डिझाइन्स पाहा", "See designs")}
                     </a>
                   </div>
-                  {saved && (
-                    <button className="restore" onClick={() => open(saved)}>
-                      <Save size={16} />
-                      {t("जतन केलेला मसुदा उघडा", "Open saved draft")}
-                    </button>
-                  )}
+                  {restore}
                 </div>
                 <div className="fan">
                   {[order[1], order[2], order[0]].map((id) => (
-                    <button key={id} onClick={() => start(id, true, !cat)}>
+                    <button
+                      key={id}
+                      data-start={id}
+                      data-preview=""
+                      data-cover={!cat ? "" : undefined}
+                    >
                       <img
                         width="648"
                         height="972"
-                        src={
-                          !cat
-                            ? art(id, true)
-                            : base + "samples/" + cat + "-" + id + ".webp"
-                        }
+                        {...image(id, !cat)}
+                        sizes="(max-width: 760px) 168px, 260px"
                         alt={t(templates[id].mr, templates[id].en)}
-                        fetchPriority="high"
+                        fetchPriority={id === order[0] ? "high" : "auto"}
                       />
                     </button>
                   ))}
@@ -322,6 +394,47 @@ export function Home({
             </ul>
           </>
         )}
+        {choices.length > 0 && (
+          <section className="narrow copybook">
+            <h2>
+              {path === "lagna-patrika-majkur"
+                ? t("५२ निमंत्रण संदेश व ६ चारोळ्या", "52 messages and 6 verses")
+                : t("मजकूर निवडा", "Choose your wording")}
+            </h2>
+            {choices.map(([label, english, items], i) => (
+              <details key={label} open={i === 0}>
+                <summary>
+                  {t(label, english)} · {items.length}
+                </summary>
+                {items.map((phrase, j) => (
+                  <div className="phrase" key={j}>
+                    <p lang="mr">{phrase}</p>
+                    <button
+                      className="secondary"
+                      data-start={featured}
+                      data-insert={english === "Verses" ? "verse" : "message"}
+                    >
+                      {t("पत्रिकेत वापरा", "Use on card")}
+                    </button>
+                  </div>
+                ))}
+              </details>
+            ))}
+          </section>
+        )}
+        {!path && (
+          <div
+            role="group"
+            className="quick wrap"
+            aria-label={t("लग्नपत्रिकेचे प्रकार", "Wedding card styles")}
+          >
+            {pages.slice(0, 7).map((p, i) => (
+              <a key={p.slug} href={href(p.slug, en)}>
+                {t(...shortcuts[i])}
+              </a>
+            ))}
+          </div>
+        )}
         <section id="designs" className="wrap gallery">
           <h2>
             <Flourish />
@@ -331,14 +444,20 @@ export function Home({
             <Flourish />
           </h2>
           <div className="filters">
+            {!!selected.length && (
+              <button data-filter="-1" aria-pressed="true">
+                <Check size={18} />
+                {t("निवडक", "Featured")}
+              </button>
+            )}
             {filters.map((i) => {
               const n = names[i];
               const Icon = icons[i];
               return (
                 <button
-                  aria-pressed={filter === i}
+                  aria-pressed={!selected.length && i === 0}
                   key={i}
-                  onClick={() => setFilter(i)}
+                  data-filter={i}
                 >
                   <Icon size={18} />
                   {n}
@@ -347,56 +466,82 @@ export function Home({
             })}
           </div>
           <div className="grid">
-            {visible.map(({ id, mr, en }) => (
-              <article className="tile" key={id}>
-                <button className="thumb" onClick={() => start(id, true)}>
-                  <img
-                    src={
-                      cat
-                        ? base + "samples/" + cat + "-" + id + ".webp"
-                        : art(id, false)
-                    }
-                    width="480"
-                    height="720"
-                    loading="lazy"
-                    alt={t(mr, en) + " · " + t(c[1], c[2])}
-                  />
+            {visible.map(({ id, mr, en: english }) => (
+              <article
+                className="tile"
+                key={id}
+                data-id={id}
+                data-group={templates[id].group}
+                data-selected={selected.includes(id) ? "" : undefined}
+                hidden={!!selected.length && !selected.includes(id)}
+              >
+                <button className="thumb" data-start={id} data-preview="">
+                  <picture>
+                    <source
+                      media="(max-width: 600px)"
+                      srcSet={base + "samples/s-" + imageName(id, cat)}
+                    />
+                    <img
+                      {...image(id)}
+                      sizes="(max-width: 960px) 44vw, (max-width: 1340px) 21vw, 288px"
+                      width="480"
+                      height="720"
+                      loading="lazy"
+                      fetchPriority="low"
+                      decoding="async"
+                      alt={t(mr, english) + " · " + t(c[1], c[2])}
+                    />
+                  </picture>
                 </button>
                 <button
                   className="fav"
-                  aria-label={t("आवडते", "Favourite") + " " + t(mr, en)}
-                  aria-pressed={faves.includes(id)}
-                  onClick={() => favorite(id)}
+                  aria-label={t("आवडते", "Favourite") + " " + t(mr, english)}
+                  aria-pressed="false"
+                  data-like={id}
                 >
-                  <Heart
-                    size={20}
-                    fill={faves.includes(id) ? "currentColor" : "none"}
-                  />
+                  <Heart size={20} />
                 </button>
-                <h3>{t(mr, en)}</h3>
+                <h3>
+                  {cat ? (
+                    t(mr, english)
+                  ) : (
+                    <a href={href(templatePages[id].slug, en)}>
+                      {t(mr, english)}
+                    </a>
+                  )}
+                </h3>
                 <div className="choose">
                   <button
                     className="secondary"
-                    aria-label={t("पूर्वावलोकन", "Preview") + " " + t(mr, en)}
-                    onClick={() => start(id, true)}
+                    aria-label={
+                      t("पूर्वावलोकन", "Preview") + " " + t(mr, english)
+                    }
+                    data-start={id}
+                    data-preview=""
                   >
                     <Eye size={19} />
                   </button>
-                  <button className="primary" onClick={() => start(id)}>
+                  <button className="primary" data-start={id}>
                     {t("हे डिझाइन निवडा", "Use this design")}
                   </button>
                 </div>
               </article>
             ))}
           </div>
-          {!visible.length && (
-            <p>
-              {t(
-                "डिझाइनवरील हृदय दाबून ते आवडीच्या यादीत जतन करा.",
-                "Tap the heart on a design to save it here.",
-              )}
-            </p>
-          )}
+          <button
+            className="secondary"
+            style={{ margin: "24px auto" }}
+            data-more=""
+            hidden
+          >
+            {t("आणखी डिझाइन्स पाहा", "Show more designs")}
+          </button>
+          <p data-empty="" hidden>
+            {t(
+              "डिझाइनवरील हृदय दाबून ते आवडीच्या यादीत जतन करा.",
+              "Tap the heart on a design to save it here.",
+            )}
+          </p>
         </section>
         {path && categories.some((a) => a[0] === path) && (
           <article className="narrow">
@@ -407,7 +552,7 @@ export function Home({
               फेब्रुवारी २०२७ रोजी दुपारी १२ वाजून ३५ मिनिटांनी संपन्न होणार आहे.{"\n"}
               {c[6]}
             </blockquote>
-            <button className="secondary" onClick={() => start(order[0])}>
+            <button className="secondary" data-start={order[0]}>
               {t("हा नमुना वापरा", "Use this wording")}
             </button>
           </article>
@@ -459,10 +604,18 @@ export function Home({
           </div>
         </section>
         <section className="narrow">
+          <h2>{t("लग्नपत्रिका निवडा", "Find a wedding invitation")}</h2>
+          <div className="links">
+            {pages.map((p) => (
+              <a key={p.slug} href={href(p.slug, en)}>
+                {t(...p.title)}
+              </a>
+            ))}
+          </div>
           <h2>{t("निमंत्रण प्रकार", "Invitation types")}</h2>
           <div className="links">
             {categories.map((x) => (
-              <a key={x[0]} href={base + x[0] + "/"}>
+              <a key={x[0]} href={href(x[0], en)}>
                 {t(x[1], x[2])}
               </a>
             ))}
@@ -472,7 +625,7 @@ export function Home({
             <details key={x[0]}>
               <summary>{t(x[1], x[2])}</summary>
               {guide(x)}
-              <a href={base + x[0] + "/"}>
+              <a href={href(x[0], en)}>
                 {t("नमुना व डिझाइन्स पाहा", "See sample and designs")}
               </a>
             </details>
@@ -487,10 +640,16 @@ export function Home({
             </details>
           ))}
         </section>
+        <div className="narrow offline">
+          <button className="secondary" data-offline="" hidden>
+            {t("ऑफलाइन वापरासाठी जतन करा", "Save for offline use")}
+          </button>
+          <p role="status" data-status=""></p>
+        </div>
       </main>
       <footer>
         <div className="wrap">
-          <Logo />
+          <Logo en={en} />
           <div className="links">
             {[
               ["calendar/", "मराठी दिनदर्शिका", "Marathi calendar"],
@@ -506,7 +665,7 @@ export function Home({
                 {t(x[1], x[2])}
               </a>
             ))}
-            <a href={base + "privacy/"}>{t("गोपनीयता धोरण", "Privacy")}</a>
+            <a href={href("privacy", en)}>{t("गोपनीयता धोरण", "Privacy")}</a>
             <a href="https://marathit.in/contact-us/">
               {t("आमच्याशी संपर्क", "Contact us")}
             </a>

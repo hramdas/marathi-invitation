@@ -1,3 +1,4 @@
+import { remaining } from "./helpers";
 import { drawPaper, drawPortraits, portraitOrder } from "./portraits";
 import { canvasTypeface } from "./typography";
 import {
@@ -18,7 +19,10 @@ export function rows(d: Data, cover = false) {
   const show = (key: string) => !d.hide.includes(key);
   const pair = d.cat < 4;
   const portrait = templates[d.id].portrait;
-  const hasPhotos = show("photos") && Object.keys(d.photos).length > 0;
+  const hasPhotos =
+    !(d.id === 38 && d.photos.couple) &&
+    show("photos") &&
+    Object.keys(d.photos).length > 0;
   const photos = (position: "top" | "middle" | "below") => {
     if (!hasPhotos || (portrait?.position ?? "middle") !== position) return;
     art(
@@ -27,9 +31,11 @@ export function rows(d: Data, cover = false) {
         ? portrait.frame === "print"
           ? 565
           : 510
-        : d.id === 11
-          ? 320
-          : 206,
+        : d.id === 37
+          ? 420
+          : d.id === 11
+            ? 320
+            : 206,
     );
   };
   const art = (kind: string, size: number) =>
@@ -39,6 +45,55 @@ export function rows(d: Data, cover = false) {
   };
   const date = dateText(d.date),
     time = timeText(d.time, d.period);
+  if (d.guest) put(d.guest, 39, "accent", 10);
+  if (d.product && !cover) {
+    const names = [
+      show("groom") && d.groom,
+      pair && show("bride") && d.bride,
+    ].filter(Boolean) as string[];
+    const mono = d.product === "monogram",
+      banner = d.product === "banner",
+      thanks = d.product === "thanks";
+    if (show("start"))
+      put(d.heading, mono ? 48 : banner ? 52 : 64, "title", 14);
+    if (!mono && !banner && hasPhotos) art("photos", 250);
+    rule();
+    const initial = (name: string) =>
+      Array.from(
+        new Intl.Segmenter("mr", { granularity: "grapheme" }).segment(
+          name.trim(),
+        ),
+      )[0]?.segment || "";
+    put(
+      mono ? names.map(initial).join(" · ") : names.join(" व "),
+      mono ? 194 : banner ? 89 : 76,
+      "name",
+      22,
+    );
+    if (d.product === "countdown") {
+      const n = remaining(d.date);
+      put(
+        !Number.isFinite(n)
+          ? ""
+          : n === 0
+            ? "आज आपला खास दिवस!"
+            : n > 0
+              ? "आणखी " + n + " दिवस"
+              : Math.abs(n) + " दिवस झाले",
+        80,
+        "accent",
+        32,
+      );
+    }
+    rule();
+    if (!thanks && show("date")) {
+      put(date, mono ? 30 : 42, "bold", 12);
+      if (!mono)
+        put([d.place, d.address].filter(Boolean).join(", "), 32, "body", 8);
+    }
+    if (!mono && show("host")) put(d.message, 32, "body", 16);
+    return list;
+  }
   photos("top");
   if (show("start")) {
     if (d.ganesh) art("ganesh", cover ? 122 : 103);
@@ -65,7 +120,7 @@ export function rows(d: Data, cover = false) {
     ? 80
     : cover
       ? 111
-      : [67, 68, 78, 71, 64, 62, 67, 64, 78, 73, 65, 68][d.id];
+      : ([67, 68, 78, 71, 64, 62, 67, 64, 78, 73, 65, 68][d.id] ?? 74);
   const inline =
     portrait &&
     pair &&
@@ -176,6 +231,7 @@ export const textOf = (d: Data) =>
 type C = CanvasRenderingContext2D;
 type Item = Row & { height: number; font: string };
 export type Assets = {
+  custom?: HTMLImageElement;
   paper?: CanvasImageSource;
   ganesh?: CanvasImageSource;
   photos?: Record<string, CanvasImageSource>;
@@ -215,9 +271,13 @@ function wrap(ctx: C, str: string, max: number) {
   }
   return out;
 }
+export function dimensions(d: Data) {
+  if (d.product === "banner" && !d.cover) return [1920, 1080];
+  return [sizes[d.size][2], sizes[d.size][3]];
+}
 export function layout(ctx: C, d: Data, cover = false) {
   const t = templates[d.id],
-    height = (sizes[d.size][3] * 1080) / sizes[d.size][2];
+    height = (dimensions(d)[1] * 1080) / dimensions(d)[0];
   const ratio = cover || t.portrait ? 1 : Math.min(0.8, 1200 / height);
   const top = d.decor ? height * t.top * ratio : height * 0.055;
   const maxH =
@@ -241,7 +301,8 @@ export function layout(ctx: C, d: Data, cover = false) {
               ? "Tiro"
               : "SerifDev");
       const weight =
-        family !== "Tiro" && (display || ["accent", "bold"].includes(row.kind))
+        !["Tiro", "Kalam", "Rozha", "YatraOne"].includes(family) &&
+        (display || ["accent", "bold"].includes(row.kind))
           ? "700"
           : "400";
       const font =
@@ -252,12 +313,14 @@ export function layout(ctx: C, d: Data, cover = false) {
         canvasTypeface(family) +
         ", SansDev, sans-serif";
       ctx.font = font;
-      const gap = row.gap * scale;
+      const gap = row.gap * scale * (d.compact ? 0.32 : 1);
       const texts = special ? [""] : wrap(ctx, row.text, maxW);
       texts.forEach((text, i) => {
         const lh = special
           ? 1
-          : Math.max(1.28, (display ? 1.34 : 1.48) * d.leading);
+          : d.compact
+            ? 1.26
+            : Math.max(1.28, (display ? 1.34 : 1.48) * d.leading);
         lines.push({
           ...row,
           text,
@@ -271,9 +334,13 @@ export function layout(ctx: C, d: Data, cover = false) {
     return lines;
   }
   const sum = (lines: Item[]) => lines.reduce((s, r) => s + r.height, 0);
-  let scale = (cover ? 1.25 : 1.1) * d.scale;
+  let scale = d.compact ? 1.1 : (cover ? 1.25 : 1.1) * d.scale;
   let lines = fit(scale);
-  const floor = cover ? 0.4 : (d.size === 1 ? 0.48 : 0.57) * d.scale;
+  const floor = d.compact
+    ? 0.48
+    : cover
+      ? 0.4
+      : (d.size === 1 ? 0.48 : 0.57) * d.scale;
   for (let i = 0; i < 9 && sum(lines) > maxH && scale > floor; i++) {
     scale = Math.max(
       floor,
@@ -337,20 +404,27 @@ export function paint(
   a: Assets,
   plan: ReturnType<typeof layout>,
   index = 0,
-  cover = false,
+  _cover = false,
 ) {
   const t = templates[d.id],
     { height, ratio, pages, maxH, top, maxW } = plan;
   const ink = d.color || t.ink,
-    rich = d.color || t.accent,
+    rich = d.accent || d.color || t.accent,
     gold =
-      t.portrait?.line ?? ([1, 3, 6, 7].includes(t.id) ? "#ffda85" : "#b87c27");
+      d.accent ||
+      t.portrait?.line ||
+      ([1, 3, 6, 7].includes(t.id) ? "#ffda85" : "#b87c27");
   ctx.save();
   ctx.scale(ctx.canvas.width / 1080, ctx.canvas.height / height);
   ctx.fillStyle = d.bg || t.bg;
   ctx.fillRect(0, 0, 1080, height);
-  if (d.decor && t.portrait) drawPaper(ctx, t.portrait, height);
-  if (d.decor && a.paper) {
+  if (d.product === "banner" && !_cover && d.decor) {
+    ctx.strokeStyle = rich;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(25, 25, 1030, height - 50);
+    ctx.strokeRect(35, 35, 1010, height - 70);
+  } else if (d.decor && t.portrait) drawPaper(ctx, t.portrait, height);
+  if (d.decor && a.paper && (d.product !== "banner" || _cover)) {
     const p = a.paper as HTMLImageElement,
       w = p.width,
       h = p.height;
@@ -376,11 +450,32 @@ export function paint(
       ctx.globalAlpha = 1;
     }
   }
+  const full = d.id === 38 && !d.hide.includes("photos") && d.photos.couple;
+  const photo = full ? (a.photos?.couple as HTMLImageElement) : a.custom;
+  if (photo) {
+    const z =
+      Math.max(1080 / photo.width, height / photo.height) *
+      (full ? full.zoom : 1);
+    ctx.drawImage(
+      photo,
+      (1080 - photo.width * z) * (full ? full.x : 0.5),
+      (height - photo.height * z) * (full ? full.y : 0.5),
+      photo.width * z,
+      photo.height * z,
+    );
+    ctx.fillStyle = d.bg || t.bg;
+    ctx.globalAlpha = d.wash ?? 0.7;
+    ctx.fillRect(0, 0, 1080, height);
+    ctx.globalAlpha = 1;
+  }
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   const page = pages[index];
   let y = top + (maxH - page.reduce((s, r) => s + r.height, 0)) / 2;
-  for (const row of page) {
+  for (const [i, row] of page.entries()) {
+    ctx.save();
+    const [dx, dy] = d.shifts?.[index + "-" + i] ?? [0, 0];
+    ctx.translate(dx, dy);
     const { size, kind, text, font } = row,
       cy = y + (row.height + row.gap) / 2;
     if (kind === "rule") ornament(ctx, size * 4.7, cy, gold);
@@ -390,6 +485,24 @@ export function paint(
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(a.qr, 540 - size / 2, cy - size / 2, size, size);
       ctx.imageSmoothingEnabled = true;
+    } else if (kind === "photos" && d.id === 37 && a.photos?.couple) {
+      const img = a.photos.couple as HTMLImageElement,
+        p = d.photos.couple;
+      const w = Math.min(maxW, size * 1.5),
+        h = w / 1.5,
+        z = Math.max(w / img.width, h / img.height) * p.zoom;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(540 - w / 2, cy - h / 2, w, h, Math.min(40, h / 5));
+      ctx.clip();
+      ctx.drawImage(
+        img,
+        540 - w / 2 + (w - img.width * z) * p.x,
+        cy - h / 2 + (h - img.height * z) * p.y,
+        img.width * z,
+        img.height * z,
+      );
+      ctx.restore();
     } else if (kind === "photos" && t.portrait) {
       drawPortraits(ctx, t.portrait, d, a.photos ?? {}, cy, size, maxW);
     } else if (kind === "photos") {
@@ -431,6 +544,7 @@ export function paint(
         cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
       ctx.fillText(text, 540, baseline, maxW);
     }
+    ctx.restore();
     y += row.height;
   }
   ctx.restore();
