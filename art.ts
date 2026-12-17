@@ -1,8 +1,12 @@
+import { regionalFrame } from "./maharashtra-art";
+import { maharashtra } from "./src/maharashtra";
 import { newTemplates } from "./src/collection";
 const repeat = (n: number, fn: (i: number) => string) =>
   Array.from({ length: n }, (_, i) => fn(i)).join("");
 export function stationery(id: number) {
-  const { bg, ink, accent: a } = newTemplates[id - 18];
+  const { bg, ink, accent: a, slug } = newTemplates[id - 18];
+  const regional = maharashtra.find(([key]) => key === slug);
+  if (regional) return regionalFrame(regional[0], bg);
   const line = (path: string, w = 3, color: string = a) =>
     '<path fill="none" stroke="' +
     color +

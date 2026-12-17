@@ -82,6 +82,7 @@ function filter(value: number, limit = 12) {
       (value === 5 && id === 11) ||
       (value === 4 && group === 5) ||
       (value === 6 && likes.has(id)) ||
+      (value === 7 && card.hasAttribute("data-maharashtrian")) ||
       (value === -1 && card.hasAttribute("data-selected"))
     );
   }

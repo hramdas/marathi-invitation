@@ -3,6 +3,7 @@ import { readFileSync, existsSync, statSync } from "node:fs";
 import { load } from "cheerio";
 import { paths, locales, canonical, host, route, href, info } from "./src/site";
 import { pages, templatePages } from "./src/landing";
+import { maharashtraIds } from "./src/maharashtra";
 import { templates, base } from "./src/data";
 
 const read = (file: string) => readFileSync("dist/" + file, "utf8");
@@ -59,6 +60,11 @@ for (const path of paths)
     assert.equal($("html").attr("lang"), en ? "en" : "mr");
     assert.equal($("h1").length, 1, dir);
     assert.equal($(".tile").length, templates.length, dir);
+    assert.equal($(".tile[data-maharashtrian]").length, maharashtraIds.length);
+    for (const id of maharashtraIds) {
+      assert.equal($(`.tile[data-maharashtrian][data-id="${id}"]`).length, 1);
+      if (!path && !en) assert(existsSync("dist/samples/frame-" + id + ".svg"));
+    }
     assert.equal($("link[rel=canonical]").attr("href"), url);
     assert.equal($(".lang").attr("href"), href(path, !en));
     assert.equal($("meta[property='og:url']").attr("content"), url);

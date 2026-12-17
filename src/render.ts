@@ -49,7 +49,7 @@ async function assets(d: Data) {
           ),
         ),
     d.decor &&
-      !templates[d.id].portrait &&
+      (!templates[d.id].portrait || d.id >= 18) &&
       load(
         base +
           (d.id >= 18

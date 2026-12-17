@@ -1,3 +1,4 @@
+import { maharashtraIds } from "./maharashtra";
 import { collection } from "./collection";
 import { templates, type Data } from "./data";
 
@@ -46,7 +47,7 @@ export const pages: Landing[] = [
       "Line up the eyes in both portraits. Zoom out if the frame crops the turban or mundavalya. The fictional portraits are for previews only.",
     ],
     action: ["वधू-वरांचे फोटो जोडा", "Add your photos"],
-    designs: [13, 12, 37, 38, 14, 15, 16, 17, 11],
+    designs: [13, 50, 51, 12, 37, 38, 14, 15, 16, 17, 11],
     preset: {},
     example:
       "आमच्या आयुष्यातील या सुंदर क्षणाचे साक्षीदार व्हायला आणि आम्हाला आशीर्वाद द्यायला नक्की या!",
@@ -101,7 +102,7 @@ export const pages: Landing[] = [
       "Adapt the honorifics and invocation to your family’s custom. If both sets of parents appear above the muhurta, a family sign-off is enough at the end.",
     ],
     action: ["पारंपरिक नमुना वापरा", "Use traditional wording"],
-    designs: [4, 0, 5, 10, 7],
+    designs: [4, 40, 41, 47, 49, 0, 5, 10, 7],
     preset: {
       verse: "वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥",
       intro: "सप्रेम नमस्कार विनंती विशेष",
@@ -316,6 +317,26 @@ export const pages: Landing[] = [
     designs: [25, 7, 4, 0],
     preset: {},
     example: "या मंगलप्रसंगी आपली उपस्थिती आम्हाला मोलाची आहे.",
+  },
+  {
+    slug: "maharashtrian-lagna-patrika",
+    title: [
+      "महाराष्ट्रीय लग्नपत्रिका डिझाइन्स",
+      "Maharashtrian wedding invitation designs",
+    ],
+    intro: [
+      "पैठणीचा मोर, पुणेरी पगडी, कोकणचा किनारा की वाड्याची महिरप? तुमच्या आवडीचा नमुना निवडा आणि त्यावर लग्नाचा मजकूर लिहा.",
+      "Choose Paithani peacocks, a carved wada, a Konkan seascape or a Puneri pagdi for your Marathi wedding invitation.",
+    ],
+    tip: [
+      "फोटोसाठी कोल्हापुरी साज किंवा खणाचा काठ निवडा. दोन्ही कुटुंबांचा सविस्तर परिचय द्यायचा असल्यास पेशवाई वाडा किंवा मोरपंखी पैठणी वापरा.",
+      "For paired portraits, try Kolhapuri saaj or Khan weave. Choose Peshwai wada or Paithani peacocks for a longer invitation from both families.",
+    ],
+    action: ["लग्नपत्रिका बनवा", "Create my invitation"],
+    designs: maharashtraIds,
+    preset: {},
+    example:
+      "या मंगलप्रसंगी आपण सहकुटुंब येऊन वधू-वरांना शुभाशीर्वाद द्यावेत, ही नम्र विनंती.",
   },
 ];
 

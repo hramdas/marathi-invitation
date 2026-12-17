@@ -352,7 +352,8 @@ export type Extra = { name: string; date: string; time: string; place: string };
 export function sample(cat = 0, id = 0) {
   const c = categories[cat],
     pair = cat < 4,
-    simple = !!templates[id].portrait || [36, 37, 38].includes(id);
+    simple =
+      !!templates[id].portrait || [36, 37, 38, 42, 43, 46, 49].includes(id);
   return {
     cat,
     id,

@@ -1,3 +1,5 @@
+import { maharashtra } from "./maharashtra";
+import { portraitDesigns } from "./portraits";
 // Stable IDs follow the original 18 designs. Artwork is generated at build time.
 export const collection = [
   [
@@ -242,7 +244,25 @@ export const collection = [
     "ऑलिव्हच्या दोन्ही वेलींमध्ये आभाराचा संदेश द्या.",
     "Write a note of thanks between two olive vines.",
   ],
+  ...maharashtra,
 ] as const;
+// Vertical margins for the illustrations at the head and foot of each card.
+const margins: Partial<
+  Record<(typeof collection)[number][0], [number, number]>
+> = {
+  "paithani-mor": [0.158, 0.252],
+  "peshwai-wada": [0.17, 0.203],
+  "konkan-kinara": [0.164, 0.285],
+  "nath-mundavalya": [0.145, 0.19],
+  "shahi-ambari": [0.16, 0.207],
+  "rangoli-pantya": [0.18, 0.18],
+  "sahyadri-gad": [0.16, 0.276],
+  "mandir-deepmal": [0.163, 0.295],
+  "halad-kalash": [0.157, 0.232],
+  "puneri-pagdi": [0.172, 0.185],
+  "kolhapuri-saaj": [0.17, 0.16],
+  "khan-kath": [0.14, 0.14],
+};
 export const newTemplates = collection.map(
   ([slug, mr, en, group, bg, ink, accent], i) => ({
     id: i + 18,
@@ -253,10 +273,20 @@ export const newTemplates = collection.map(
     bg,
     ink,
     accent,
-    font: group === 4 ? "SansDev" : "SerifDev",
-    top: 0.188,
-    bottom: 0.19,
+    font:
+      group === 4
+        ? "SansDev"
+        : ["puneri-pagdi", "nath-mundavalya", "peshwai-wada"].includes(slug)
+          ? "Tiro"
+          : "SerifDev",
+    top: margins[slug]?.[0] ?? 0.188,
+    bottom: margins[slug]?.[1] ?? 0.19,
     width: 0.78,
-    portrait: undefined,
+    portrait:
+      slug === "kolhapuri-saaj"
+        ? portraitDesigns[0]
+        : slug === "khan-kath"
+          ? portraitDesigns[1]
+          : undefined,
   }),
 );

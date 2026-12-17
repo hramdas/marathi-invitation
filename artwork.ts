@@ -60,13 +60,14 @@ export async function previews(out: string) {
   for (const t of templates) {
     if (t.id >= 18)
       writeFileSync(out + "/frame-" + t.id + ".svg", stationery(t.id));
-    const paper = t.portrait
-        ? undefined
-        : await loadImage(
-            t.id >= 18
-              ? out + "/frame-" + t.id + ".svg"
-              : "public/art/" + t.id + ".webp",
-          ),
+    const paper =
+        t.portrait && t.id < 18
+          ? undefined
+          : await loadImage(
+              t.id >= 18
+                ? out + "/frame-" + t.id + ".svg"
+                : "public/art/" + t.id + ".webp",
+            ),
       ganesh = await loadImage(
         "public/" + ([1, 3, 6, 7].includes(t.id) ? "gold" : "ganesh") + ".svg",
       );

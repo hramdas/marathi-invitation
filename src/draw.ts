@@ -1,3 +1,4 @@
+import { maharashtraIds } from "./maharashtra";
 import { remaining } from "./helpers";
 import { drawPaper, drawPortraits, portraitOrder } from "./portraits";
 import { canvasTypeface } from "./typography";
@@ -278,7 +279,13 @@ export function dimensions(d: Data) {
 export function layout(ctx: C, d: Data, cover = false) {
   const t = templates[d.id],
     height = (dimensions(d)[1] * 1080) / dimensions(d)[0];
-  const ratio = cover || t.portrait ? 1 : Math.min(0.8, 1200 / height);
+  // Preserve the proportions of the illustrated header and foot on tall paper.
+  const regional = maharashtraIds.includes(t.id);
+  const ratio = regional
+    ? Math.min(1, 1620 / height)
+    : cover || t.portrait
+      ? 1
+      : Math.min(0.8, 1200 / height);
   const top = d.decor ? height * t.top * ratio : height * 0.055;
   const maxH =
     height - top - (d.decor ? height * t.bottom * ratio : height * 0.055);
@@ -336,11 +343,15 @@ export function layout(ctx: C, d: Data, cover = false) {
   const sum = (lines: Item[]) => lines.reduce((s, r) => s + r.height, 0);
   let scale = d.compact ? 1.1 : (cover ? 1.25 : 1.1) * d.scale;
   let lines = fit(scale);
-  const floor = d.compact
-    ? 0.48
-    : cover
-      ? 0.4
-      : (d.size === 1 ? 0.48 : 0.57) * d.scale;
+  // Allow a full invitation to fit between the illustrations on a square card.
+  const floor =
+    d.size === 3 && regional
+      ? 0.43 * (d.compact ? 1 : d.scale)
+      : d.compact
+        ? 0.48
+        : cover
+          ? 0.4
+          : (d.size === 1 ? 0.48 : 0.57) * d.scale;
   for (let i = 0; i < 9 && sum(lines) > maxH && scale > floor; i++) {
     scale = Math.max(
       floor,
@@ -423,7 +434,8 @@ export function paint(
     ctx.lineWidth = 2;
     ctx.strokeRect(25, 25, 1030, height - 50);
     ctx.strokeRect(35, 35, 1010, height - 70);
-  } else if (d.decor && t.portrait) drawPaper(ctx, t.portrait, height);
+  } else if (d.decor && t.portrait && !a.paper)
+    drawPaper(ctx, t.portrait, height);
   if (d.decor && a.paper && (d.product !== "banner" || _cover)) {
     const p = a.paper as HTMLImageElement,
       w = p.width,

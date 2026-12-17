@@ -38,10 +38,11 @@ Open `http://localhost:8787/invitation/` and test a nested page such as `/invita
 
 ## Static pages and search
 
-Astro builds 73 routes in Marathi and another 73 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
+Astro builds 86 routes in Marathi and another 86 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
 
-The 15 dedicated pages are defined in `src/landing.ts`. Each includes an editable sample and selected designs. Their URLs are relative to the deployment path.
+The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editable sample and selected designs. Their URLs are relative to the deployment path.
 
+- `maharashtrian-lagna-patrika/` shows 12 regional designs. Choose **महाराष्ट्रीय** in the gallery to filter by this collection. The original SVGs are generated at build time by `maharashtra-art.ts`.
 - `marathi-wedding-invitation-card/` compares styles and includes joint family wording.
 - `photo-lagna-patrika/` opens the portrait controls.
 - `simple-lagna-patrika/` uses a short invitation.
@@ -54,11 +55,11 @@ The 15 dedicated pages are defined in `src/landing.ts`. Each includes an editabl
 - `personalized-marathi-invitations/` and `marathi-wedding-invitation-kit/` start with a card you can personalise before exporting.
 - The wording guides `lagna-patrika-majkur/`, `lagna-patrika-mayna/` and `lagna-patrika-charolya/` link Marathi messages and verses directly to the editor.
 
-All 40 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 144 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
+All 52 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 170 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
 
 ## Photo invitations
 
-Select **फोटोसह** to see nine photo designs, including the single couple portrait and full-photo designs. Sample portraits are fictional and appear only in the gallery and its full-screen preview. The editable draft starts without sample photos. Add the groom and bride separately, in either order. The groom stays on the left and the bride on the right. A shared couple photo can be used on its own or between them. Photo crops stay with the draft when the design changes.
+Select **फोटोसह** to see 11 photo designs, including the single couple portrait and full-photo designs. Sample portraits are fictional and appear only in the gallery and its full-screen preview. The editable draft starts without sample photos. Add the groom and bride separately, in either order. The groom stays on the left and the bride on the right. A shared couple photo can be used on its own or between them. Photo crops stay with the draft when the design changes.
 
 ## How it works
 

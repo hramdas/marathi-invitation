@@ -5,6 +5,8 @@ import { dimensions } from "./src/draw";
 import { joinsMarathi } from "./src/typography";
 import { strict as assert } from "node:assert";
 import { createCanvas } from "@napi-rs/canvas";
+import { stationery } from "./art";
+import { maharashtraIds, maharashtra } from "./src/maharashtra";
 import { fonts } from "./artwork";
 import {
   sample,
@@ -39,7 +41,18 @@ assert.match(timeText("19:00"), /संध्याकाळी 7/);
 assert(validMap("https://maps.app.goo.gl/example"));
 assert(!validMap("javascript:alert(1)"));
 assert(!validMap("https://www.google.com.example.org/"));
-assert.equal(templates.length, 40);
+assert.equal(templates.length, 52);
+const frames = new Set<string>();
+for (const [i, id] of maharashtraIds.entries()) {
+  assert.equal(templates[id].mr, maharashtra[i][1]);
+  const svg = stationery(id);
+  assert(
+    !/NaN|undefined|<script|href="(?!#)/.test(svg),
+    "Self-contained SVG " + id,
+  );
+  frames.add(svg);
+}
+assert.equal(frames.size, 12);
 assert.equal(new Set(templates.map((x) => x.mr)).size, templates.length);
 assert.equal(phonetic("Rahul Patil, लग्नपत्रिका!"), "राहुल पाटील, लग्नपत्रिका!");
 assert.equal(phonetic("lagnapatrika"), "लग्नपत्रिका");
@@ -165,7 +178,8 @@ for (const { id } of templates) {
   for (let size = 0; size < sizes.length; size++) {
     const data = { ...sample(0, id), size };
     const plan = layout(ctx, data);
-    if (!size) assert.equal(plan.pages.length, 1, "default " + id);
+    if (!size || maharashtraIds.includes(id))
+      assert.equal(plan.pages.length, 1, "default " + id + " size " + size);
     const long = {
       ...data,
       photos: templates[id].portrait ? reverse : data.photos,

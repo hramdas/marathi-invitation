@@ -1,4 +1,5 @@
 import {
+  Landmark,
   BadgeCheck,
   UserRoundX,
   ImageDown,
@@ -22,6 +23,7 @@ import {
   Check,
 } from "lucide-react";
 import { base, categories, templates, sample, type T } from "./data";
+import { maharashtraIds } from "./maharashtra";
 import { optionsFor } from "./phrases";
 import { faqs, readings } from "./content";
 import { info, href, imageName } from "./site";
@@ -159,10 +161,20 @@ export function Home({ path, en }: { path: string; en: boolean }) {
     t("आधुनिक", "Modern"),
     t("फोटोसह", "Photo"),
     t("आवडते", "Favourites"),
+    t("महाराष्ट्रीय", "Maharashtrian"),
   ];
-  const icons = [LayoutGrid, ScrollText, Crown, Flower2, Leaf, Camera, Heart];
+  const icons = [
+    LayoutGrid,
+    ScrollText,
+    Crown,
+    Flower2,
+    Leaf,
+    Camera,
+    Heart,
+    Landmark,
+  ];
   // Put portrait designs within reach on narrow screens too.
-  const filters = [0, 5, 1, 2, 3, 4, 6];
+  const filters = [0, 7, 5, 1, 2, 3, 4, 6];
   const order =
     cat >= 4
       ? [8, 9, 5, 11, 4, 3, 10, 2, 6, 1, 7, 0]
@@ -174,7 +186,14 @@ export function Home({ path, en }: { path: string; en: boolean }) {
   galleryOrder.splice(8, 0, 14, 15);
   galleryOrder.splice(13, 0, 16, 17);
   galleryOrder.splice(4, 0, ...templates.slice(18, 22).map((d) => d.id));
-  galleryOrder.push(...templates.slice(22).map((d) => d.id));
+  galleryOrder.splice(1, 0, 40, 50);
+  galleryOrder.splice(6, 0, 42, 41);
+  galleryOrder.push(
+    ...templates
+      .slice(22)
+      .filter((d) => !galleryOrder.includes(d.id))
+      .map((d) => d.id),
+  );
   const selected =
     landing?.designs ??
     (design
@@ -428,6 +447,9 @@ export function Home({ path, en }: { path: string; en: boolean }) {
             className="quick wrap"
             aria-label={t("लग्नपत्रिकेचे प्रकार", "Wedding card styles")}
           >
+            <a href={href("maharashtrian-lagna-patrika", en)}>
+              {t("महाराष्ट्रीय", "Maharashtrian")}
+            </a>
             {pages.slice(0, 7).map((p, i) => (
               <a key={p.slug} href={href(p.slug, en)}>
                 {t(...shortcuts[i])}
@@ -472,6 +494,9 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                 key={id}
                 data-id={id}
                 data-group={templates[id].group}
+                data-maharashtrian={
+                  maharashtraIds.includes(id) ? "" : undefined
+                }
                 data-selected={selected.includes(id) ? "" : undefined}
                 hidden={!!selected.length && !selected.includes(id)}
               >

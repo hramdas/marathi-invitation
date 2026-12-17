@@ -11,6 +11,8 @@ const hash = createHash("sha256");
 for (const p of [
   "artwork.ts",
   "art.ts",
+  "maharashtra-art.ts",
+  "src/maharashtra.ts",
   "src/collection.ts",
   "src/landing.ts",
   "public/art/hero.webp",
