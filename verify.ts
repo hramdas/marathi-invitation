@@ -8,25 +8,37 @@ import { templates, base } from "./src/data";
 const read = (file: string) => readFileSync("dist/" + file, "utf8");
 const titles = new Set<string>(),
   descriptions = new Set<string>();
-const index = load(read("sitemap.xml"), { xml: true });
-const listed = index("loc")
-  .toArray()
-  .map((node) => index(node).text());
+const xml = read("sitemap.xml");
+const index = load(xml, { xml: true });
+const root = index("urlset");
+assert.equal(root.length, 1);
+assert.equal(root.attr("xmlns"), "http://www.sitemaps.org/schemas/sitemap/0.9");
+assert.equal(
+  root.attr("xmlns:image"),
+  "http://www.google.com/schemas/sitemap-image/1.1",
+);
+assert(!xml.includes("http://www.w3.org/1999/xhtml"), "Keep hreflang in HTML");
+const sitemap = new Map<string, string>();
+for (const node of root.children().toArray()) {
+  const item = index(node);
+  assert(item.is("url"));
+  const loc = item.children("loc");
+  const image = item.find("image\\:image > image\\:loc");
+  assert.equal(loc.length, 1);
+  assert.equal(image.length, 1);
+  const url = loc.text();
+  assert(!sitemap.has(url), "Duplicate sitemap URL " + url);
+  assert.equal(new URL(url).href, url);
+  assert.equal(new URL(image.text()).href, image.text());
+  sitemap.set(url, image.text());
+}
+const listed = [...sitemap.keys()];
 assert.deepEqual(
   listed,
   paths
     .filter((path) => path !== "privacy")
     .flatMap((path) => locales.map((en) => canonical(path, en))),
 );
-const images = index("image\\:loc")
-  .toArray()
-  .map((node) => index(node).text());
-assert.equal(images.length, listed.length);
-for (const image of images)
-  assert(
-    image.startsWith(host) && existsSync("dist/" + image.slice(host.length)),
-    image,
-  );
 assert(read("robots.txt").includes(host + "sitemap.xml"));
 assert(existsSync("dist/sw.js"));
 assert.equal(templates.length, templatePages.length);
@@ -51,6 +63,7 @@ for (const path of paths)
     assert.equal($(".lang").attr("href"), href(path, !en));
     assert.equal($("meta[property='og:url']").attr("content"), url);
     const image = $("meta[property='og:image']").attr("content")!;
+    if (path !== "privacy") assert.equal(sitemap.get(url), image, url);
     assert(
       image.startsWith(host) && existsSync("dist/" + image.slice(host.length)),
       image,
