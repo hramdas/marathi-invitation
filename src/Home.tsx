@@ -1,4 +1,6 @@
 import {
+  ArrowRight,
+  FileUser,
   Landmark,
   BadgeCheck,
   UserRoundX,
@@ -46,6 +48,45 @@ function Logo({ en }: { en: boolean }) {
     </a>
   );
 }
+function BiodataLink({ t, compact = false }: { t: T; compact?: boolean }) {
+  const label = t("बायोडाटा बनवा", "Create biodata");
+  return (
+    <a className="bio-link" href="https://marathit.in/biodata/">
+      <FileUser size={20} aria-hidden="true" />
+      <span>{label}</span>
+      {compact ? (
+        <span className="bio-short">{t("बायोडाटा", "Biodata")}</span>
+      ) : (
+        <ArrowRight size={18} aria-hidden="true" />
+      )}
+    </a>
+  );
+}
+
+function BiodataBanner({ t }: { t: T }) {
+  return (
+    <aside className="bio-banner wrap" aria-labelledby="bio-heading">
+      <img
+        src={base + "biodata.svg"}
+        width="154"
+        height="124"
+        loading="lazy"
+        alt=""
+      />
+      <div>
+        <h2 id="bio-heading">{t("लग्नाचा बायोडाटा", "Marriage biodata")}</h2>
+        <p>
+          {t(
+            "फोटो आणि माहिती जोडा. मराठी, इंग्रजी किंवा दोन्ही भाषांत मोफत बायोडाटा तयार करा.",
+            "Add your photo and details to create a free biodata in Marathi, English or both.",
+          )}
+        </p>
+      </div>
+      <BiodataLink t={t} />
+    </aside>
+  );
+}
+
 function Header({ en, t, path }: { en: boolean; t: T; path: string }) {
   return (
     <header>
@@ -69,8 +110,9 @@ function Header({ en, t, path }: { en: boolean; t: T; path: string }) {
             </div>
           </div>
           <a href="#how">{t("कशी बनवायची?", "How it works")}</a>
-          <a href="#faq">{t("वारंवार विचारले जाणारे प्रश्न", "FAQs")}</a>
+          <a href="#faq">{t("प्रश्नोत्तरे", "FAQs")}</a>
         </nav>
+        <BiodataLink t={t} compact />
         <a
           className="lang"
           href={href(path, !en)}
@@ -78,7 +120,14 @@ function Header({ en, t, path }: { en: boolean; t: T; path: string }) {
           lang={en ? "mr" : "en"}
         >
           <Languages size={19} />
-          {en ? "मराठी" : "English"}
+          {en ? (
+            "मराठी"
+          ) : (
+            <>
+              <span>English</span>
+              <abbr title="English">EN</abbr>
+            </>
+          )}
         </a>
         <button
           className="hamburger"
@@ -568,6 +617,9 @@ export function Home({ path, en }: { path: string; en: boolean }) {
             )}
           </p>
         </section>
+        {["", "wedding", "engagement"].includes(path) && (
+          <BiodataBanner t={t} />
+        )}
         {path && categories.some((a) => a[0] === path) && (
           <article className="narrow">
             <h2>{t(c[1] + " मजकूर नमुना", c[2] + " invitation sample")}</h2>
@@ -674,11 +726,13 @@ export function Home({ path, en }: { path: string; en: boolean }) {
       </main>
       <footer>
         <div className="wrap">
-          <Logo en={en} />
+          <div className="footer-tools">
+            <Logo en={en} />
+            <BiodataLink t={t} />
+          </div>
           <div className="links">
             {[
               ["calendar/", "मराठी दिनदर्शिका", "Marathi calendar"],
-              ["biodata/", "लग्नाचा बायोडाटा", "Marriage biodata"],
               [
                 "edu/marathi-barakhadi-alphabets/",
                 "मराठी बाराखडी",

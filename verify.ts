@@ -58,6 +58,15 @@ for (const path of paths)
     titles.add(title);
     descriptions.add(desc);
     assert.equal($("html").attr("lang"), en ? "en" : "mr");
+    const biodata = 'a[href="https://marathit.in/biodata/"]';
+    for (const section of ["header", "footer"]) {
+      assert.equal($(section).find(biodata).length, 1, dir + " " + section);
+    }
+    assert.equal(
+      $("main").find(biodata).length,
+      ["", "wedding", "engagement"].includes(path) ? 1 : 0,
+      dir,
+    );
     assert.equal($("h1").length, 1, dir);
     assert.equal($(".tile").length, templates.length, dir);
     assert.equal($(".tile[data-maharashtrian]").length, maharashtraIds.length);
