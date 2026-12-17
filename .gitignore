@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .openai/
-.env*
 *.zip
 .DS_Store
+public/samples/
+.env*

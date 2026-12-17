@@ -1,0 +1,25 @@
+@font-face {
+  font-family: SansDev;
+  src: url("@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+200C-200D, U+20B9;
+}
+@font-face {
+  font-family: SansDev;
+  src: url("@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-latin-wght-normal.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F;
+}
+@font-face {
+  font-family: Tiro;
+  src: url("@fontsource/tiro-devanagari-marathi/files/tiro-devanagari-marathi-devanagari-400-normal.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: SerifDev;
+  src: url("@fontsource-variable/noto-serif-devanagari/files/noto-serif-devanagari-devanagari-wght-normal.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
