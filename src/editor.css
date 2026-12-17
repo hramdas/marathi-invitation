@@ -688,3 +688,36 @@ small {
     font-size: 14px;
   }
 }
+.form .icon-upload {
+  display: grid;
+  grid-template-columns: 64px auto;
+  gap: 2px 14px;
+  min-height: 92px;
+  text-align: left;
+  padding: 12px;
+}
+.icon-upload img {
+  grid-row: span 2;
+  border-radius: 12px;
+  object-fit: contain;
+  padding: 5px;
+}
+.icon-upload strong {
+  align-self: end;
+  color: var(--wine);
+}
+.icon-upload small {
+  align-self: start;
+}
+.couple-sample {
+  width: 96px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.sample-tag {
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: #f6ecde;
+  color: var(--wine);
+}

@@ -1,5 +1,9 @@
 import { newTemplates } from "./collection";
-import { portraitDesigns, type PortraitDesign } from "./portraits";
+import {
+  galleryPhotos,
+  portraitDesigns,
+  type PortraitDesign,
+} from "./portraits";
 export const base = (
   import.meta.env?.BASE_URL ||
   process.env.BASE_PATH ||
@@ -360,6 +364,7 @@ export function sample(cat = 0, id = 0) {
     cover: false,
     open: "॥ श्री गणेशाय नमः ॥",
     ganesh: true,
+    ganeshImage: "",
     verse: "",
     heading: c[3],
     intro: "सस्नेह निमंत्रण",
@@ -399,6 +404,7 @@ export function sample(cat = 0, id = 0) {
     message: c[6],
     request: "",
     closing: "",
+    showSamples: true,
     photos: {} as Record<string, Photo>,
     color: "",
     bg: "",
@@ -461,6 +467,21 @@ export function sample(cat = 0, id = 0) {
   };
 }
 export type Data = ReturnType<typeof sample>;
+// Keep preview-only images out of the draft, batch renders and downloads.
+export function samplePhotosFor(d: Data): Data["photos"] | undefined {
+  if (d.product || d.cat >= 4 || Object.keys(d.photos).length) return;
+  if (templates[d.id].portrait) return galleryPhotos(base);
+  if (d.id === 37 || d.id === 38)
+    return {
+      couple: {
+        url:
+          base + "samples/" + (d.id === 38 ? "backdrop" : "couple") + ".webp",
+        zoom: 1,
+        x: 0.5,
+        y: 0.5,
+      },
+    };
+}
 export const validMap = (link: string) => {
   try {
     const u = new URL(link);

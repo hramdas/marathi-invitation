@@ -28,6 +28,12 @@ function prepareTiro() {
       if (ctx) checkCanvasFace(ctx, "Tiro", "400");
     }));
 }
+export function ganeshSource(d: Data) {
+  return (
+    d.ganeshImage ||
+    base + ([1, 3, 6, 7].includes(d.id) && d.decor ? "gold.svg" : "ganesh.svg")
+  );
+}
 async function assets(d: Data) {
   const a: Assets = { photos: {} };
   await Promise.all([
@@ -57,11 +63,10 @@ async function assets(d: Data) {
             : "art/" + d.id + ".webp"),
       ).then((img) => (a.paper = img)),
     d.ganesh &&
-      load(
-        base +
-          ([1, 3, 6, 7].includes(d.id) && d.decor ? "gold" : "ganesh") +
-          ".svg",
-      ).then((img) => (a.ganesh = img)),
+      load(ganeshSource(d)).then((img) => {
+        a.ganesh = img;
+        if (d.ganeshImage) cache.delete(d.ganeshImage);
+      }),
     ...Object.entries(d.photos).map(async ([id, p]) => {
       a.photos![id] = await load(p.url);
       cache.delete(p.url);
@@ -91,18 +96,26 @@ export async function render(d: Data, cover = d.cover, width = 0) {
     return c;
   });
 }
-export async function photoUrl(file: File) {
+export async function photoUrl(file: File, kind: "photo" | "icon" = "photo") {
   const url = URL.createObjectURL(file);
   try {
     const pic = await load(url),
       canvas = document.createElement("canvas"),
-      scale = Math.min(1, 1500 / Math.max(pic.width, pic.height));
-    canvas.width = pic.width * scale;
-    canvas.height = pic.height * scale;
+      edge = Math.max(pic.width, pic.height),
+      size = Math.min(edge, kind === "icon" ? 512 : 1500),
+      w = Math.max(1, Math.round((pic.width * size) / edge)),
+      h = Math.max(1, Math.round((pic.height * size) / edge));
+    // The icon uses a square slot. Pad with transparency instead of cropping.
+    canvas.width = kind === "icon" ? size : w;
+    canvas.height = kind === "icon" ? size : h;
     const ctx = canvas.getContext("2d")!;
+    if (kind === "icon") {
+      ctx.drawImage(pic, (size - w) / 2, (size - h) / 2, w, h);
+      return canvas.toDataURL("image/png");
+    }
     ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(pic, 0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(pic, 0, 0, w, h);
     return canvas.toDataURL("image/jpeg", 0.9);
   } finally {
     cache.delete(url);

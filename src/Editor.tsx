@@ -1,4 +1,3 @@
-import { galleryPhotos } from "./portraits";
 import React, { useState, useRef, useEffect } from "react";
 import {
   Columns2,
@@ -36,7 +35,7 @@ import {
   Languages,
 } from "lucide-react";
 import {
-  base,
+  samplePhotosFor,
   T,
   Data,
   Extra,
@@ -54,7 +53,14 @@ import {
 } from "./data";
 import { draft } from "./storage";
 import { textOf } from "./draw";
-import { render, photoUrl, download, makePdf, imageBlob } from "./render";
+import {
+  render,
+  ganeshSource,
+  photoUrl,
+  download,
+  makePdf,
+  imageBlob,
+} from "./render";
 import "./editor.css";
 
 import { phonetic, audit } from "./helpers";
@@ -85,6 +91,7 @@ export default function Editor({
     [modal, dialog] = useState(preview ? "sample" : ""),
     [scale, zoom] = useState(1);
   const [pages, setPages] = useState<HTMLCanvasElement[]>([]),
+    [examples, setExamples] = useState<HTMLCanvasElement[]>([]),
     [ready, done] = useState<Data>(),
     [busy, working] = useState(false);
   const [error, fail] = useState(""),
@@ -107,11 +114,15 @@ export default function Editor({
   const current = templates[d.id],
     pair = d.cat < 4;
   const sampleMode = modal === "sample";
+  const samples = React.useMemo(() => samplePhotosFor(d), [d]);
   const demo =
-    sampleMode &&
-    (!!current.portrait || [37, 38].includes(d.id)) &&
-    pair &&
-    !Object.keys(d.photos).length;
+    samples && d.showSamples && !d.hide.includes("photos")
+      ? samples
+      : undefined;
+  const sampleHint = t(
+    "नमुन्यातील फोटो फक्त पूर्वावलोकनासाठी आहेत. डाउनलोड आणि छपाईसाठी स्वतःचे फोटो निवडा.",
+    "Sample photos are for preview only. Add your own photos to include them in downloads and prints.",
+  );
   const latest = useRef(d);
   latest.current = d;
   const change = (changes: Partial<Data>) => {
@@ -154,31 +165,18 @@ export default function Editor({
     fail("");
     const h = setTimeout(
       () =>
-        render(
+        Promise.all([
+          render(d),
+          // Always keep the export canvases separate from the illustrated preview.
           demo
-            ? {
-                ...d,
-                photos: current.portrait
-                  ? galleryPhotos(base)
-                  : {
-                      couple: {
-                        url:
-                          base +
-                          "samples/" +
-                          (d.id === 38 ? "backdrop" : "couple") +
-                          ".webp",
-                        zoom: 1,
-                        x: 0.5,
-                        y: 0.5,
-                      },
-                    },
-              }
-            : d,
-        )
-          .then((ps) => {
+            ? render({ ...d, photos: demo }, d.cover, 720).catch(() => [])
+            : [],
+        ])
+          .then(([output, preview]) => {
             if (active) {
-              setPages(ps);
-              done(demo ? undefined : d);
+              setPages(output);
+              setExamples(preview);
+              done(d);
             }
           })
           .catch(() => {
@@ -197,9 +195,19 @@ export default function Editor({
       clearTimeout(h);
     };
   }, [d, en, demo]);
+  const visiblePages =
+    demo && examples.length && modal !== "download" ? examples : pages;
   useEffect(() => {
-    if (pageRef.current) pageRef.current.replaceChildren(...pages);
-  }, [pages, modal, view]);
+    const showPreview = () => pageRef.current?.replaceChildren(...visiblePages);
+    const showOutput = () => pageRef.current?.replaceChildren(...pages);
+    showPreview();
+    window.addEventListener("beforeprint", showOutput);
+    window.addEventListener("afterprint", showPreview);
+    return () => {
+      window.removeEventListener("beforeprint", showOutput);
+      window.removeEventListener("afterprint", showPreview);
+    };
+  }, [pages, visiblePages, modal, view]);
   const dismiss = () => {
     if (modal === "sample") close();
     dialog("");
@@ -588,7 +596,7 @@ export default function Editor({
     const photos = { ...latest.current.photos };
     if (p) photos[key] = p;
     else delete photos[key];
-    change({ photos });
+    change({ photos, showSamples: false });
   };
   const fileInput = (key: string, title: string) => (
     <input
@@ -600,7 +608,16 @@ export default function Editor({
         e.currentTarget.value = "";
         if (!file) return;
         try {
-          photo(key, { url: await photoUrl(file), x: 0.5, y: 0.5, zoom: 1 });
+          if (key === "ganesh") {
+            const ganeshImage = await photoUrl(file, "icon");
+            change({
+              ganeshImage,
+              ganesh: true,
+              hide: latest.current.hide.filter((k) => k !== "start"),
+            });
+          } else {
+            photo(key, { url: await photoUrl(file), x: 0.5, y: 0.5, zoom: 1 });
+          }
         } catch {
           tell(
             t(
@@ -626,6 +643,32 @@ export default function Editor({
         {field("open", "मंगलाचरण", "Blessing", "text", true)}
         {box(t("गणेश प्रतिमा", "Ganesha icon"), d.ganesh, (v) =>
           change({ ganesh: v }),
+        )}
+        <label className="wide upload-slot icon-upload">
+          <img
+            src={ganeshSource(d)}
+            alt=""
+            style={{ background: d.bg || current.bg }}
+          />
+          <strong>
+            {d.ganeshImage
+              ? t("प्रतिमा बदला", "Replace image")
+              : t("स्वतःची प्रतिमा निवडा", "Upload custom image")}
+          </strong>
+          <small>PNG · JPG · WebP</small>
+          {fileInput(
+            "ganesh",
+            t("गणेश प्रतिमेसाठी फोटो निवडा", "Custom Ganesha image"),
+          )}
+        </label>
+        {d.ganeshImage && (
+          <button
+            className="wide secondary"
+            onClick={() => change({ ganeshImage: "", ganesh: true })}
+          >
+            <RotateCcw size={17} />
+            {t("मूळ गणेश प्रतिमा वापरा", "Restore default Ganesha")}
+          </button>
         )}
         {!d.cover && field("verse", "मंगल श्लोक", "Verse", "area", true)}
         {field("heading", "शीर्षक", "Heading", "text", true)}
@@ -848,7 +891,15 @@ export default function Editor({
       t("फोटो", "Photos"),
       Camera,
       <>
-        {portraitUploads && (
+        {samples &&
+          !d.hide.includes("photos") &&
+          box(
+            t("नमुन्यातील फोटो दाखवा", "Show sample photos"),
+            d.showSamples,
+            (showSamples) => change({ showSamples }),
+          )}
+        {demo && <p className="wide hint">{sampleHint}</p>}
+        {portraitUploads && !demo && (
           <p className="wide hint">
             {t(
               "वर आणि वधूचे फोटो स्वतंत्रपणे निवडा. फोटो निवडल्यावर त्यांचा आकार आणि जागा बदलता येईल.",
@@ -860,7 +911,7 @@ export default function Editor({
           <div className="wide upload-pair">
             {["groom", "bride"].map((key) => {
               const label = portraitLabel(key),
-                p = d.photos[key];
+                p = d.photos[key] ?? demo?.[key];
               return (
                 <label key={key} className="upload-slot">
                   {p ? <img src={p.url} alt="" /> : <Camera size={26} />}
@@ -898,6 +949,13 @@ export default function Editor({
               ) : (
                 <label className="wide">
                   {title}
+                  {demo?.[key] && (
+                    <img
+                      className="couple-sample"
+                      src={demo[key].url}
+                      alt={t("नमुन्यातील फोटो", "Sample photo")}
+                    />
+                  )}
                   {portraitUploads && t(" (ऐच्छिक)", " (optional)")}
                   {fileInput(key, title)}
                 </label>
@@ -1123,9 +1181,14 @@ export default function Editor({
       >
         <Plus size={18} />
       </button>
-      {pages.length > 1 && (
+      {demo && (
+        <small className="sample-tag">
+          {t("नमुन्यातील फोटो", "Sample photos")}
+        </small>
+      )}
+      {visiblePages.length > 1 && (
         <span>
-          {pages.length} {t("पाने", "pages")}
+          {visiblePages.length} {t("पाने", "pages")}
         </span>
       )}
       {!modal && (
@@ -1469,6 +1532,7 @@ export default function Editor({
         </div>
         {modal === "download" ? (
           <div className="options">
+            {demo && <p className="checks">{sampleHint}</p>}
             {proofWarnings}
             {sizePicker}
             <div className="modes">
@@ -1563,7 +1627,6 @@ export default function Editor({
                 <button
                   className="primary"
                   onClick={() => {
-                    if (demo) setPages([]);
                     dialog("");
                     zoom(1);
                   }}

@@ -59,7 +59,9 @@ All 52 designs also have individual pages under `templates/`. Both language vers
 
 ## Photo invitations
 
-Select **फोटोसह** to see 11 photo designs, including the single couple portrait and full-photo designs. Sample portraits are fictional and appear only in the gallery and its full-screen preview. The editable draft starts without sample photos. Add the groom and bride separately, in either order. The groom stays on the left and the bride on the right. A shared couple photo can be used on its own or between them. Photo crops stay with the draft when the design changes.
+Select **फोटोसह** to see 11 photo designs, including the single couple portrait and full-photo designs. The editor shows the same fictional portraits as the gallery. Clear **Show sample photos** or upload a photo to hide them. Sample images stay out of drafts, downloads, prints and shared files. Add the groom and bride separately, in either order. The groom stays on the left and the bride on the right. A shared couple photo can be used on its own or between them. Photo crops stay with the draft when the design changes.
+
+Under **Opening text → Ganesha icon**, choose **Upload custom image** to replace the emblem. The editor fits JPG, PNG or WebP images into the icon space, preserving transparency. **Restore default Ganesha** brings back the design’s original emblem. Custom images stay on your device.
 
 ## How it works
 

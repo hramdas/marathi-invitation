@@ -10,6 +10,7 @@ import { maharashtraIds, maharashtra } from "./src/maharashtra";
 import { fonts } from "./artwork";
 import {
   sample,
+  samplePhotosFor,
   templates,
   sizes,
   categories,
@@ -18,6 +19,7 @@ import {
   dateText,
   timeText,
 } from "./src/data";
+import { ganeshSource } from "./src/render";
 import { galleryPhotos, portraitOrder } from "./src/portraits";
 import { layout, textOf, rows, paint } from "./src/draw";
 fonts();
@@ -109,6 +111,26 @@ assert.deepEqual(guests, ["राम, श्याम", "प्रियंक�
 assert(rows({ ...original, guest: guests[0] })[0].text === guests[0]);
 assert(!message({ ...original, hide: ["bride"] }).includes(original.bride));
 let count = 0;
+const emblem = {
+  ...sample(0, 1),
+  ganeshImage: "data:image/png;base64,example",
+};
+assert.equal(ganeshSource(emblem), emblem.ganeshImage);
+assert.match(ganeshSource(sample(0, 1)), /gold\.svg$/);
+assert.match(ganeshSource(sample()), /ganesh\.svg$/);
+assert(rows(emblem).some((r) => r.kind === "ganesh"));
+assert(!rows({ ...emblem, ganesh: false }).some((r) => r.kind === "ganesh"));
+assert(!samplePhotosFor(sample()));
+assert(!samplePhotosFor(sample(4, 12)));
+assert(!samplePhotosFor({ ...sample(0, 12), product: "banner" }));
+for (const id of [37, 38]) {
+  const card = sample(0, id);
+  assert.match(
+    samplePhotosFor(card)!.couple.url,
+    id === 37 ? /couple\.webp$/ : /backdrop\.webp$/,
+  );
+  assert.deepEqual(card.photos, {});
+}
 const portraits = galleryPhotos("public/");
 const reverse = { bride: portraits.bride, groom: portraits.groom };
 assert.deepEqual(portraitOrder(reverse), ["groom", "bride"]);
@@ -124,6 +146,14 @@ const testPhotos = Object.fromEntries(
 ) as unknown as Record<string, CanvasImageSource>;
 for (const t of templates.filter((t) => t.portrait)) {
   const initial = sample(0, t.id);
+  const previewPhotos = samplePhotosFor(initial)!;
+  assert.deepEqual(portraitOrder(previewPhotos), ["groom", "bride"]);
+  assert(
+    rows({ ...initial, photos: previewPhotos }).some(
+      (r) => r.kind === "photos",
+    ),
+  );
+  assert(!samplePhotosFor({ ...initial, photos: { groom: portraits.groom } }));
   assert.deepEqual(initial.photos, {}, "No demo photos in an editable draft");
   assert(!rows(initial).some((row) => row.kind === "photos"));
   for (const [size, [, , w, h]] of sizes.entries()) {
