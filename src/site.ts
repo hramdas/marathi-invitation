@@ -1,6 +1,9 @@
-import { base, categories, templates, type T } from "./data";
-import { title, description, readings, faqs } from "./content";
-import { pages, templatePages } from "./landing";
+import { base, categories, sample, templates, type T } from "./data";
+import { occasions, readings, faqs } from "./content";
+import { overrides, pages, templatePages } from "./landing";
+import { sampleDimensions } from "./draw";
+import { filmIds } from "./stories";
+import { animatedIds } from "./animated";
 
 export const paths = [
   "",
@@ -40,36 +43,30 @@ export function info(path: string, en: boolean) {
         : !path
           ? t("मराठी लग्नपत्रिका", "Marathi invitation maker")
           : t(c[1], c[2]);
-  const heading = !path
-    ? t(title, "Free Marathi Wedding Invitation Maker | Marathit.in")
-    : r || special || path === "privacy"
-      ? name + " | Marathit.in"
-      : t(
-          name + " ऑनलाइन बनवा | Marathi " + c[2] + " Invitation",
-          "Marathi " + name + " Invitation Maker | Marathit.in",
-        );
+  const occasion = occasions[path];
+  const pageTitle = !path
+    ? t(
+        "मराठी लग्नपत्रिका मोफत ऑनलाइन बनवा",
+        "Free Marathi Wedding Invitation Maker",
+      )
+    : occasion
+      ? t(...occasion.title)
+      : name;
+  const heading = pageTitle + " | Marathit.in";
   const summary = special
     ? t(...special.intro)
     : r
       ? t(r[3], r[5])
-      : !path
-        ? t(
-            description,
-            `Create Marathi wedding invitations online for free. Choose from ${templates.length} designs, add photos and download a PDF or image without a watermark.`,
-          )
+      : occasion
+        ? t(...occasion.description)
         : path === "privacy"
           ? t(
               "तुमची पत्रिका, फोटो व मसुदे या उपकरणावर कसे साठवले जातात ते जाणून घ्या.",
               "Learn how invitation photos, favourites and drafts are stored locally and how to remove them.",
             )
           : t(
-              c[1] +
-                " निमंत्रणासाठी मराठी डिझाइन निवडा. " +
-                c[6].replace(/\s+/g, " ") +
-                " फोटो किंवा PDF मोफत डाउनलोड करा.",
-              "Create a Marathi " +
-                c[2].toLowerCase() +
-                " invitation with editable wording, a date, venue and directions. Download your card as an image or PDF.",
+              "मराठी लग्नपत्रिकेसाठी पारंपरिक किंवा आधुनिक डिझाइन निवडा. नावे, फोटो व मुहूर्त जोडा आणि वॉटरमार्कशिवाय फोटो, PDF किंवा व्हिडिओ मोफत डाउनलोड करा.",
+              `Choose from ${templates.length} Marathi wedding invitation designs. Add photos, names and ceremony details, then download a free image, PDF or video without a watermark.`,
             );
   const featured =
     design?.id ?? landing?.designs[0] ?? (cat >= 4 ? 8 : cat === 2 ? 5 : 0);
@@ -77,10 +74,30 @@ export function info(path: string, en: boolean) {
 }
 
 export function metadata(path: string, en: boolean) {
-  const { heading, summary, name, t, featured, landing, design, cat } = info(
-    path,
-    en,
-  );
+  const {
+    heading,
+    summary: intro,
+    name,
+    t,
+    featured,
+    landing,
+    design,
+    cat,
+    c,
+    r,
+  } = info(path, en);
+  let summary = intro;
+  if (design) {
+    if (filmIds.includes(design.id))
+      summary += t(" संगीतासह MP4 जतन करा.", " Save an MP4 with music.");
+    else if (animatedIds.includes(design.id))
+      summary += t(" MP4 किंवा GIF जतन करा.", " Save as an MP4 or GIF.");
+    else
+      summary += t(
+        " फोटो किंवा PDF मोफत डाउनलोड करा.",
+        " Download a free image or PDF.",
+      );
+  }
   const url = canonical(path, en),
     home = canonical("", en),
     language = en ? "en-IN" : "mr-IN";
@@ -88,17 +105,46 @@ export function metadata(path: string, en: boolean) {
     host +
     "samples/" +
     (landing ? landing.slug + ".webp" : imageName(featured, cat, !path));
+  const [imageWidth, imageHeight] = sampleDimensions(
+    { ...sample(cat, featured), ...overrides(landing) },
+    !path,
+  );
+  const template = templates[featured];
+  const imageAlt = design
+    ? t("नमुना · " + name, "Preview of " + name)
+    : landing
+      ? t(template.mr + " · " + name, template.en + " · " + name)
+      : t(
+          template.mr + " · " + c[1] + " नमुना",
+          template.en + " · " + c[2] + " invitation preview",
+        );
+  const primaryImage = {
+    "@type": "ImageObject",
+    "@id": url + "#image",
+    contentUrl: image,
+    url: image,
+    caption: imageAlt,
+    width: imageWidth,
+    height: imageHeight,
+    inLanguage: "mr-IN",
+  };
   const page = {
     "@type":
-      path === "privacy" ? "WebPage" : design ? "ItemPage" : "CollectionPage",
+      path === "privacy" || r
+        ? "WebPage"
+        : design
+          ? "ItemPage"
+          : "CollectionPage",
     "@id": url + "#page",
     name: heading,
     description: summary,
     inLanguage: language,
     url,
     image,
+    primaryImageOfPage: { "@id": primaryImage["@id"] },
+    ...(path && { breadcrumb: { "@id": url + "#breadcrumbs" } }),
   };
-  const graph: object[] = [page];
+  const graph: object[] = [page, primaryImage];
   if (!path)
     graph.push(
       {
@@ -123,6 +169,7 @@ export function metadata(path: string, en: boolean) {
   else
     graph.push({
       "@type": "BreadcrumbList",
+      "@id": url + "#breadcrumbs",
       itemListElement: [
         {
           "@type": "ListItem",
@@ -146,19 +193,14 @@ export function metadata(path: string, en: boolean) {
         }),
       ),
     });
-  if (design)
-    graph.push({
-      "@type": "ImageObject",
-      name,
-      caption: summary,
-      contentUrl: image,
-      inLanguage: "mr-IN",
-    });
   return {
     heading,
     summary,
     url,
     image,
+    imageAlt,
+    imageWidth,
+    imageHeight,
     language,
     json: JSON.stringify({
       "@context": "https://schema.org",

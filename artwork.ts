@@ -4,7 +4,7 @@ import { stationery } from "./art";
 import { galleryPhotos } from "./src/portraits";
 import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dimensions, layout, paint } from "./src/draw";
+import { sampleDimensions, layout, paint } from "./src/draw";
 import { pages, overrides } from "./src/landing";
 import { templates, sample } from "./src/data";
 export function fonts() {
@@ -99,9 +99,8 @@ export async function previews(out: string) {
       if (t.portrait && cat < 4) d.photos = photos;
       if (t.id >= 37 && t.id <= 38 && cat < 4)
         d.photos = { couple: { ...photos.groom, url: "couple" } };
-      const width = cover ? 648 : 480;
-      const size = dimensions(d);
-      const c = createCanvas(width, Math.round((width * size[1]) / size[0])),
+      const [width, height] = sampleDimensions(d, cover);
+      const c = createCanvas(width, height),
         ctx = c.getContext("2d") as unknown as CanvasRenderingContext2D;
       const plan = layout(ctx, d, cover);
       if (poster && newFilmIds.includes(t.id) && cat === 0) {

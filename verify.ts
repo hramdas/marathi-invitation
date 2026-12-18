@@ -4,6 +4,7 @@ import { animatedIds } from "./src/animated";
 import { strict as assert } from "node:assert";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { load } from "cheerio";
+import { loadImage } from "@napi-rs/canvas";
 import { paths, locales, canonical, host, route, href, info } from "./src/site";
 import { pages, templatePages } from "./src/landing";
 import { maharashtraIds } from "./src/maharashtra";
@@ -53,9 +54,30 @@ for (const path of paths)
     const dir = route(path, en),
       url = canonical(path, en),
       $ = load(read(dir + "index.html"));
-    const { featured, landing } = info(path, en);
-    const title = $("title").first().text(),
-      desc = $("meta[name=description]").attr("content")!;
+    const { featured, landing, design } = info(path, en);
+    const meta = (key: string) => {
+      const attr = key.startsWith("og:") ? "property" : "name";
+      const tag = $(`head > meta[${attr}="${key}"]`);
+      assert.equal(tag.length, 1, dir + " " + key);
+      const value = tag.attr("content")?.trim();
+      assert(value, dir + " empty " + key);
+      return value;
+    };
+    assert.equal($("head > title").length, 1, dir);
+    assert.equal($("head > link[rel=canonical]").length, 1, dir);
+    const title = $("head > title").text().trim(),
+      desc = meta("description");
+    assert(title.endsWith(" | Marathit.in"), title);
+    assert(!/undefined|null|\[object Object\]/.test(title + desc), dir);
+    assert.equal(meta("og:title"), title);
+    assert.equal(meta("twitter:title"), title);
+    assert.equal(meta("og:description"), desc);
+    assert.equal(meta("twitter:description"), desc);
+    assert.equal(meta("og:locale"), en ? "en_IN" : "mr_IN");
+    if (design && animatedIds.includes(design.id)) {
+      assert(title.includes(en ? "video" : "व्हिडिओ"), title);
+      assert(desc.includes("MP4"), desc);
+    }
     assert(title && !titles.has(title), title);
     assert(desc && !descriptions.has(desc), desc);
     titles.add(title);
@@ -103,19 +125,34 @@ for (const path of paths)
     }
     assert.equal($("link[rel=canonical]").attr("href"), url);
     assert.equal($(".lang").attr("href"), href(path, !en));
-    assert.equal($("meta[property='og:url']").attr("content"), url);
-    const image = $("meta[property='og:image']").attr("content")!;
+    assert.equal(meta("og:url"), url);
+    const image = meta("og:image");
     if (path !== "privacy") assert.equal(sitemap.get(url), image, url);
     assert(
       image.startsWith(host) && existsSync("dist/" + image.slice(host.length)),
       image,
     );
-    assert.equal($("meta[name='twitter:image']").attr("content"), image);
-    assert(
-      JSON.parse($("script[type='application/ld+json']").text())["@graph"].some(
-        (item: { url: string }) => item.url === url,
-      ),
+    assert.equal(meta("twitter:image"), image);
+    assert.equal(meta("twitter:image:alt"), meta("og:image:alt"));
+    assert.equal(meta("og:image:type"), "image/webp");
+    const { width, height } = await loadImage(
+      "dist/" + image.slice(host.length),
     );
+    assert.equal(meta("og:image:width"), String(width), image);
+    assert.equal(meta("og:image:height"), String(height), image);
+    const graph = JSON.parse(
+      $("head > script[type='application/ld+json']").text(),
+    )["@graph"];
+    const byId = (id: string) =>
+      graph.find((item: { "@id"?: string }) => item["@id"] === id);
+    const page = byId(url + "#page");
+    assert.equal(page.url, url);
+    assert.equal(page.name, title);
+    assert.equal(page.description, desc);
+    assert.equal(page.inLanguage, en ? "en-IN" : "mr-IN");
+    assert.equal(byId(page.primaryImageOfPage["@id"]).contentUrl, image);
+    if (path)
+      assert.equal(byId(page.breadcrumb["@id"])["@type"], "BreadcrumbList");
     for (const lang of ["mr-IN", "en-IN", "x-default"])
       assert.equal(
         $(`link[hreflang="${lang}"]`).attr("href"),

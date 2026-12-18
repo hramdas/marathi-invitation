@@ -44,7 +44,7 @@ export const stories = [
     "#59201b",
     "#a30f35",
     "फुलांच्या मंडपात वरमालेचा क्षण पाहा. हळद, मेहंदी आणि संगीताचे दिवस व वेळा स्वतंत्र दृश्यांत दाखवा.",
-    "Open with a Maharashtrian garland exchange beneath pink roses. Give haldi, mehendi and sangeet their own scenes in a vertical wedding film.",
+    "Open with a garland exchange beneath pink roses. Give haldi, mehendi and sangeet their own scenes in your Marathi wedding film.",
   ],
   [
     "himalayan-film",
