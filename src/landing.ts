@@ -535,6 +535,7 @@ export const templatePages = templates.map(({ id, mr, en }) => {
     title,
     intro: [introMr, introEn] as Copy,
     id,
+    event: eventEn,
   };
 });
 

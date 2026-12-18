@@ -9,6 +9,7 @@ import { paths, locales, canonical, host, route, href, info } from "./src/site";
 import { pages, templatePages } from "./src/landing";
 import { maharashtraIds } from "./src/maharashtra";
 import { templates, base } from "./src/data";
+import { biodataPaths } from "./src/Home";
 
 const read = (file: string) => readFileSync("dist/" + file, "utf8");
 const titles = new Set<string>(),
@@ -30,6 +31,7 @@ for (const node of root.children().toArray()) {
   const loc = item.children("loc");
   const image = item.find("image\\:image > image\\:loc");
   assert.equal(loc.length, 1);
+  assert(!isNaN(Date.parse(item.children("lastmod").text())), "lastmod");
   assert.equal(image.length, 1);
   const url = loc.text();
   assert(!sitemap.has(url), "Duplicate sitemap URL " + url);
@@ -54,7 +56,7 @@ for (const path of paths)
     const dir = route(path, en),
       url = canonical(path, en),
       $ = load(read(dir + "index.html"));
-    const { featured, landing, design } = info(path, en);
+    const { featured, landing } = info(path, en);
     const meta = (key: string) => {
       const attr = key.startsWith("og:") ? "property" : "name";
       const tag = $(`head > meta[${attr}="${key}"]`);
@@ -74,10 +76,6 @@ for (const path of paths)
     assert.equal(meta("og:description"), desc);
     assert.equal(meta("twitter:description"), desc);
     assert.equal(meta("og:locale"), en ? "en_IN" : "mr_IN");
-    if (design && animatedIds.includes(design.id)) {
-      assert(title.includes(en ? "video" : "व्हिडिओ"), title);
-      assert(desc.includes("MP4"), desc);
-    }
     assert(title && !titles.has(title), title);
     assert(desc && !descriptions.has(desc), desc);
     titles.add(title);
@@ -89,7 +87,7 @@ for (const path of paths)
     }
     assert.equal(
       $("main").find(biodata).length,
-      ["", "wedding", "engagement"].includes(path) ? 1 : 0,
+      biodataPaths.includes(path) ? 1 : 0,
       dir,
     );
     assert.equal($("h1").length, 1, dir);
@@ -179,13 +177,18 @@ for (const path of paths)
     assert(js > 0 && js < 16000, "Initial JS budget exceeded on " + dir);
     maxJs = Math.max(js, maxJs);
     if (!path) {
-      for (const p of [...pages, ...templatePages])
+      for (const p of pages)
         assert(
           $(`a[href="${href(p.slug, en)}"]`).length,
           "missing link to " + p.slug,
         );
     }
-    if (landing || path.startsWith("templates/")) {
+    assert.equal(
+      $(`a[href^="${base}templates/"],a[href^="${base}en/templates/"]`).length,
+      0,
+      dir,
+    );
+    if (landing) {
       assert.equal($(".feature .primary").attr("data-start"), String(featured));
       assert.equal(
         $(".featuredCard img").attr("src"),
@@ -209,6 +212,29 @@ for (const path of paths)
       );
     }
   }
+// Retired design pages must forward to a live gallery page and open the design.
+for (const { slug, id } of templatePages)
+  for (const en of locales) {
+    const dir = route(slug, en);
+    assert(!listed.includes(canonical(slug, en)), "Sitemap lists " + dir);
+    const $ = load(read(dir + "index.html"));
+    const refresh = $('meta[http-equiv="refresh"]').attr("content") ?? "";
+    const target = refresh.replace(/^0; url=/, "");
+    assert(target.endsWith("#editor-" + id), dir + " " + refresh);
+    const page = target.slice(base.length).split("#")[0];
+    assert(existsSync("dist/" + page + "index.html"), dir + " -> " + target);
+    assert.equal(
+      $("link[rel=canonical]").attr("href"),
+      host + page,
+      dir,
+    );
+    const live = load(read(page + "index.html"));
+    assert.equal(
+      live(`.tile[data-id="${id}"] .choose .primary[data-start]`).length,
+      1,
+      dir,
+    );
+  }
 console.log(
-  `Verified ${titles.size} pages, ${listed.length} sitemap entries, bilingual alternates, links, image assets, SEO and editor presets. Initial JS up to ${maxJs} bytes.`,
+  `Verified ${titles.size} pages, ${templatePages.length * 2} redirects, ${listed.length} sitemap entries, bilingual alternates, links, image assets, SEO and editor presets. Initial JS up to ${maxJs} bytes.`,
 );

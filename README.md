@@ -40,7 +40,7 @@ Open `http://localhost:8787/invitation/` and test a nested page such as `/invita
 
 ## Static pages and search
 
-Astro builds 126 routes in Marathi and another 126 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
+Astro builds 37 pages in Marathi and another 37 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
 
 The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editable sample and selected designs. Their URLs are relative to the deployment path.
 
@@ -57,7 +57,7 @@ The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editabl
 - `personalized-marathi-invitations/` and `marathi-wedding-invitation-kit/` start with a card you can personalise before exporting.
 - The wording guides `lagna-patrika-majkur/`, `lagna-patrika-mayna/` and `lagna-patrika-charolya/` link Marathi messages and verses directly to the editor.
 
-All 89 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 250 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
+Designs do not have their own pages. Every page shows the full gallery, and a design opens in the editor at `#editor-<id>`. The old `templates/<slug>/` URLs are built as instant redirects (`src/legacy.ts`) to the design's occasion page, or the homepage, with that design opened. They are left out of the sitemap. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 72 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
 
 ## Matching cards and videos
 

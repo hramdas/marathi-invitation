@@ -1,16 +1,13 @@
 import { base, categories, sample, templates, type T } from "./data";
 import { occasions, readings, faqs } from "./content";
-import { overrides, pages, templatePages } from "./landing";
+import { overrides, pages } from "./landing";
 import { sampleDimensions } from "./draw";
-import { filmIds } from "./stories";
-import { animatedIds } from "./animated";
 
 export const paths = [
   "",
   ...categories.map((c) => c[0]),
   ...readings.map((r) => r[0]),
   ...pages.map((p) => p.slug),
-  ...templatePages.map((p) => p.slug),
   "privacy",
 ];
 export const locales = [false, true];
@@ -32,10 +29,8 @@ export function info(path: string, en: boolean) {
   const c = categories[cat],
     r = readings.find((x) => x[0] === path);
   const landing = pages.find((x) => x.slug === path);
-  const design = templatePages.find((x) => x.slug === path);
-  const special = landing || design;
-  const name = special
-    ? t(...special.title)
+  const name = landing
+    ? t(...landing.title)
     : r
       ? t(r[1], r[2])
       : path === "privacy"
@@ -53,8 +48,8 @@ export function info(path: string, en: boolean) {
       ? t(...occasion.title)
       : name;
   const heading = pageTitle + " | Marathit.in";
-  const summary = special
-    ? t(...special.intro)
+  const summary = landing
+    ? t(...landing.intro)
     : r
       ? t(r[3], r[5])
       : occasion
@@ -68,36 +63,15 @@ export function info(path: string, en: boolean) {
               "मराठी लग्नपत्रिकेसाठी पारंपरिक किंवा आधुनिक डिझाइन निवडा. नावे, फोटो व मुहूर्त जोडा आणि वॉटरमार्कशिवाय फोटो, PDF किंवा व्हिडिओ मोफत डाउनलोड करा.",
               `Choose from ${templates.length} Marathi wedding invitation designs. Add photos, names and ceremony details, then download a free image, PDF or video without a watermark.`,
             );
-  const featured =
-    design?.id ?? landing?.designs[0] ?? (cat >= 4 ? 8 : cat === 2 ? 5 : 0);
-  return { cat, c, r, landing, design, name, heading, summary, featured, t };
+  const featured = landing?.designs[0] ?? (cat >= 4 ? 8 : cat === 2 ? 5 : 0);
+  return { cat, c, r, landing, name, heading, summary, featured, t };
 }
 
 export function metadata(path: string, en: boolean) {
-  const {
-    heading,
-    summary: intro,
-    name,
-    t,
-    featured,
-    landing,
-    design,
-    cat,
-    c,
-    r,
-  } = info(path, en);
-  let summary = intro;
-  if (design) {
-    if (filmIds.includes(design.id))
-      summary += t(" संगीतासह MP4 जतन करा.", " Save an MP4 with music.");
-    else if (animatedIds.includes(design.id))
-      summary += t(" MP4 किंवा GIF जतन करा.", " Save as an MP4 or GIF.");
-    else
-      summary += t(
-        " फोटो किंवा PDF मोफत डाउनलोड करा.",
-        " Download a free image or PDF.",
-      );
-  }
+  const { heading, summary, name, t, featured, landing, cat, c, r } = info(
+    path,
+    en,
+  );
   const url = canonical(path, en),
     home = canonical("", en),
     language = en ? "en-IN" : "mr-IN";
@@ -110,9 +84,7 @@ export function metadata(path: string, en: boolean) {
     !path,
   );
   const template = templates[featured];
-  const imageAlt = design
-    ? t("नमुना · " + name, "Preview of " + name)
-    : landing
+  const imageAlt = landing
       ? t(template.mr + " · " + name, template.en + " · " + name)
       : t(
           template.mr + " · " + c[1] + " नमुना",
@@ -130,11 +102,7 @@ export function metadata(path: string, en: boolean) {
   };
   const page = {
     "@type":
-      path === "privacy" || r
-        ? "WebPage"
-        : design
-          ? "ItemPage"
-          : "CollectionPage",
+      path === "privacy" || r ? "WebPage" : "CollectionPage",
     "@id": url + "#page",
     name: heading,
     description: summary,
@@ -188,7 +156,8 @@ export function metadata(path: string, en: boolean) {
           "@type": "ListItem",
           position: i + 1,
           name: t(templates[id].mr, templates[id].en),
-          url: canonical(templatePages[id].slug, en),
+          // Designs open in the editor on this page instead of their own URL.
+          url: url + "#editor-" + id,
           image: host + "samples/" + imageName(id),
         }),
       ),
