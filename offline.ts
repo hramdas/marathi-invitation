@@ -1,4 +1,4 @@
-import { categories, templates } from "./src/data";
+import { eventIds } from "./src/selection";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 const files = readdirSync("dist", { recursive: true, encoding: "utf8" })
@@ -20,8 +20,7 @@ const assets = files.filter(
 writeFileSync(
   "dist/sw.js",
   worker
-    .replace("__CATEGORIES__", JSON.stringify(categories.map((c) => c[0])))
-    .replace("__COUNT__", String(templates.length))
+    .replace("__DESIGNS__", JSON.stringify(eventIds))
     .replace("__ASSETS__", JSON.stringify(["./", "en/", ...assets]))
     .replace("__HASH__", id),
 );

@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useRef, type PointerEvent } from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
-import { type Data, type T, templates, sample } from "./data";
+import { type Data, type T, designsFor, sample } from "./data";
 import { render } from "./render";
 import { layout } from "./draw";
 import { batch, guestRows, formats, variant, message } from "./batch";
@@ -216,6 +216,7 @@ function Move({ d, t, change }: Props) {
 }
 export default function Workshop(props: Props) {
   const { d, t, change, close, tool, title, refresh } = props;
+  const choices = designsFor(d.cat);
   const [first, setFirst] = useState(0),
     [saved, setSaved] = useState<Entry[]>([]),
     [list, setList] = useState(""),
@@ -314,11 +315,11 @@ export default function Workshop(props: Props) {
                 value={first}
                 onChange={(e) => setFirst(+e.target.value)}
               >
-                {templates
-                  .filter((x) => x.id % 3 === 0)
-                  .map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.id + 1} – {Math.min(x.id + 3, templates.length)} ·{" "}
+                {choices
+                  .filter((_, i) => i % 3 === 0)
+                  .map((x, i) => (
+                    <option key={x.id} value={3 * i}>
+                      {3 * i + 1} – {Math.min(3 * i + 3, choices.length)} ·{" "}
                       {t(x.mr, x.en)}
                     </option>
                   ))}
@@ -326,14 +327,14 @@ export default function Workshop(props: Props) {
               <button
                 className="secondary"
                 aria-label={t("पुढील डिझाइन्स", "Next designs")}
-                disabled={first + 3 >= templates.length}
+                disabled={first + 3 >= choices.length}
                 onClick={() => setFirst(first + 3)}
               >
                 <ChevronRight />
               </button>
             </div>
             <div className="compare">
-              {templates.slice(first, first + 3).map((x) => (
+              {choices.slice(first, first + 3).map((x) => (
                 <button
                   key={x.id}
                   onClick={() => apply({ id: x.id, shifts: {} })}

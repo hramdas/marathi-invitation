@@ -1,9 +1,10 @@
+import { occasionDesign, occasionDesigns } from "./occasions";
 import { filmIds, filmSlug } from "./stories";
 import { setIds, setsSlug } from "./sets";
-import { animatedIds, animatedSlug } from "./animated";
+import { weddingAnimatedIds, animatedIds, animatedSlug } from "./animated";
 import { maharashtraIds } from "./maharashtra";
 import { collection } from "./collection";
-import { templates, type Data } from "./data";
+import { templates, categories, type Data } from "./data";
 
 type Copy = [string, string];
 export interface Landing {
@@ -371,7 +372,7 @@ export const pages: Landing[] = [
       "Open a design to preview the animation. Choose MP4 under Download for WhatsApp, or use PDF for printing.",
     ],
     action: ["व्हिडिओ बनवा", "Create video invitation"],
-    designs: animatedIds,
+    designs: weddingAnimatedIds,
     preset: {},
     example: "या आनंदाच्या क्षणी आपली उपस्थिती आणि शुभाशीर्वाद लाभावेत, ही नम्र विनंती.",
   },
@@ -492,6 +493,8 @@ const designs: [string, string, string][] = [
 ];
 for (const [slug, , , , , , , mr, en] of collection)
   designs.push([slug, mr, en]);
+for (const card of occasionDesigns)
+  designs.push([card.slug, card.tip, card.english]);
 // The gallery names describe the artwork. The page title also identifies
 // the invitation guests will receive.
 const occasionNames: Record<string, Copy> = {
@@ -513,7 +516,12 @@ const occasionNames: Record<string, Copy> = {
 
 export const templatePages = templates.map(({ id, mr, en }) => {
   const [slug, introMr, introEn] = designs[id];
-  const occasion = occasionNames[slug];
+  // Designs made for another occasion (birthday, housewarming…) carry its
+  // category; the rest are wedding designs, some for a pre-wedding event.
+  const cat = occasionDesign(id)?.cat ?? 0;
+  const occasion: Copy | undefined = cat
+    ? [categories[cat][1], categories[cat][2].toLowerCase()]
+    : occasionNames[slug];
   const video = animatedIds.includes(id);
   const kindMr = occasion
     ? occasion[0] + (video ? " निमंत्रण व्हिडिओ" : " निमंत्रणपत्रिका")
@@ -535,7 +543,9 @@ export const templatePages = templates.map(({ id, mr, en }) => {
     title,
     intro: [introMr, introEn] as Copy,
     id,
-    event: eventEn,
+    // Legacy redirects send the page to this occasion's gallery.
+    event: cat ? categories[cat][0] : eventEn,
+    cat,
   };
 });
 

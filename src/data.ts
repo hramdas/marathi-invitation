@@ -1,3 +1,4 @@
+import { occasionDesigns, occasionDesign, eventIds } from "./occasions";
 import { filmIds, newFilmIds, papers } from "./stories";
 import { setIds, sets } from "./sets";
 import { newTemplates } from "./collection";
@@ -285,7 +286,72 @@ export const templates = [
     group: 5,
   })),
   ...newTemplates,
+  ...occasionDesigns,
 ];
+export function designsFor(cat: number) {
+  return eventIds[cat].map((id) => templates[id]);
+}
+const familySamples = [
+  [
+    "मकर संक्रांतीनिमित्त",
+    "16:00",
+    "आमचे निवासस्थान",
+    "तिळगूळ घ्या, गोड गोड बोला! वाण घ्यायला आणि मनसोक्त गप्पा मारायला नक्की या.",
+  ],
+  [
+    "सौ. स्नेहा व श्री. निखिल पाटील",
+    "09:30",
+    "",
+    "आमच्या नव्या घरी वास्तुशांतीच्या पूजेला आणि स्नेहभोजनाला सहकुटुंब या.",
+  ],
+  [
+    "आई-बाबा · स्वरा व निखिल",
+    "11:00",
+    "आनंद सभागृह",
+    "नाव कानात सांगायचंय, गोड गुपित उलगडायचंय! आमच्या बाळाच्या बारशाला नक्की या.",
+  ],
+  [
+    "वय ५ वर्षे",
+    "17:00",
+    "इंद्रधनुष्य हॉल",
+    "खेळ, गाणी आणि केक! हा आनंदाचा दिवस साजरा करायला नक्की या.",
+  ],
+  [
+    "सुपुत्र · सौ. स्नेहा व श्री. निखिल पाटील",
+    "09:15",
+    "श्री गणेश सभागृह",
+    "बटूला शुभाशीर्वाद देण्यासाठी आपण सहकुटुंब उपस्थित राहावे.",
+  ],
+  [
+    "पाटील परिवार",
+    "16:30",
+    "मोगरा सभागृह",
+    "चिमुकल्या पाहुण्याच्या आगमनाची चाहूल लागली आहे. आनंद वाटून घ्यायला अवश्य या.",
+  ],
+] as const;
+function familyDetails(cat: number, id: number) {
+  const [description, time, place, message] = familySamples[cat - 4];
+  return {
+    detail: id === 91 ? "५० वर्षांचा सोनेरी प्रवास" : description,
+    time,
+    period: period(time),
+    place,
+    address: cat === 5 ? "प्लॉट १२, आनंदनगर, कोथरूड, पुणे" : "कोथरूड, पुणे",
+    message:
+      id === 91
+        ? "आपल्या सहवासाने हा खास दिवस आणखी सुंदर होईल. स्नेहभोजनासाठी अवश्य या."
+        : message,
+    open: "",
+    ganesh: cat === 8 && !occasionDesign(id),
+    intro: "",
+    together: "",
+    ending: "",
+    from: "",
+    family: "",
+    placeTitle: cat === 5 ? "नवीन पत्ता" : "",
+    compact: true,
+  };
+}
 export const sizes = [
   ["उभी", "Portrait", 1080, 1620],
   ["WhatsApp", "WhatsApp", 1080, 1350],
@@ -361,7 +427,7 @@ export type Extra = {
   place: string;
   photo?: Photo;
 };
-export function sample(cat = 0, id = 0) {
+export function sample(cat = 0, id = eventIds[cat][0]) {
   const theme =
     cat === 0
       ? sets.findIndex(([card, video]) => id === card || id === video)
@@ -370,6 +436,7 @@ export function sample(cat = 0, id = 0) {
   const c = categories[occasion],
     pair = cat < 4,
     simple =
+      !!occasionDesign(id) ||
       !!papers[id] ||
       setIds.includes(id) ||
       !!templates[id].portrait ||
@@ -393,13 +460,13 @@ export function sample(cat = 0, id = 0) {
     gmore: pair ? "यांचे सुपुत्र" : "",
     coverJoin: "व",
     join: "आणि",
-    bride: "सायली",
-    bprefix: "चि. सौ. कां.",
-    bm: "सौ. वैशाली",
-    bf: "श्री. संजय",
-    bs: "देशमुख",
+    bride: pair ? "सायली" : "",
+    bprefix: pair ? "चि. सौ. कां." : "",
+    bm: pair ? "सौ. वैशाली" : "",
+    bf: pair ? "श्री. संजय" : "",
+    bs: pair ? "देशमुख" : "",
     bv: "",
-    bmore: "यांची सुकन्या",
+    bmore: pair ? "यांची सुकन्या" : "",
     detail: "",
     together: c[5],
     date: "2027-02-14",
@@ -529,6 +596,17 @@ export function sample(cat = 0, id = 0) {
           message: "मेहंदीच्या रंगात रंगायला आणि आमचा आनंद द्विगुणित करायला नक्की या!",
         }
       : {}),
+    ...(cat >= 4 ? familyDetails(cat, id) : {}),
+    ...(cat > 0 && cat < 4
+      ? {
+          time: cat === 3 ? "19:00" : cat === 2 ? "10:00" : "11:30",
+          period: cat === 3 ? "संध्याकाळी" : "सकाळी",
+          message:
+            cat === 3
+              ? "नवदांपत्याला आशीर्वाद देण्यासाठी स्वागत समारंभ व स्नेहभोजनाला अवश्य या."
+              : c[6],
+        }
+      : {}),
     ...(theme === 4
       ? {
           heading: "संगीत संध्या",
@@ -541,7 +619,8 @@ export type Data = ReturnType<typeof sample>;
 // Keep preview-only images out of the draft, batch renders and downloads.
 export function samplePhotosFor(d: Data): Data["photos"] | undefined {
   if (d.product || d.cat >= 4 || Object.keys(d.photos).length) return;
-  if (templates[d.id].portrait || newFilmIds.includes(d.id)) return galleryPhotos(base);
+  if (templates[d.id].portrait || newFilmIds.includes(d.id))
+    return galleryPhotos(base);
   if (d.id === 37 || d.id === 38)
     return {
       couple: {

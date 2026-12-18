@@ -112,6 +112,7 @@ export function message(d: Data) {
       ]
         .filter(Boolean)
         .join(" व "),
+      d.cat >= 4 && !d.hide.includes("groom") && d.detail,
       !d.hide.includes("date") &&
         [
           d.when ||

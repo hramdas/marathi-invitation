@@ -476,6 +476,17 @@ h2 .flourish:last-child {
   background: var(--cream);
   aspect-ratio: 2/3;
 }
+.tile[data-animated] .thumb {
+  aspect-ratio: 9/16;
+}
+/* In mixed galleries, match the paper cards' height without cropping video art. */
+.grid:has(> .tile:not([hidden], [data-animated])) .tile[data-animated] .thumb {
+  width: calc(100% * 9 / 16 * 3 / 2);
+  margin-inline: auto;
+}
+.grid:has(> .tile:not([hidden], [data-animated])) .tile[data-animated] .fav {
+  margin-right: 7.8125%;
+}
 .thumb:hover {
   box-shadow: 0 5px 18px #58250132;
   transform: translateY(-3px);
@@ -1310,5 +1321,39 @@ html[lang="en"] .copy h1 {
     padding: 3px 8px;
     bottom: 6px;
     left: 6px;
+  }
+}
+
+.occasion-picker {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 22px auto 14px;
+  gap: 6px;
+  border-bottom: 1px solid #eadccc;
+  padding-bottom: 10px;
+}
+.occasion-picker a {
+  padding: 8px 12px;
+  color: #722337;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.occasion-picker a:hover {
+  background: #faebd6;
+}
+.occasion-picker a[aria-current] {
+  background: var(--wine);
+  color: white;
+}
+@media (max-width: 760px) {
+  .occasion-picker {
+    gap: 2px;
+    margin-top: 14px;
+  }
+  .occasion-picker a {
+    font-size: 14px;
+    padding: 7px 8px;
   }
 }

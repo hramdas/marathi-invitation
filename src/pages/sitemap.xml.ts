@@ -5,9 +5,13 @@ import { paths, locales, metadata } from "../site";
 // that changed it, or the build time when git history is unavailable.
 function lastmod() {
   try {
-    const date = execFileSync("git", ["log", "-1", "--format=%cI", "--", "src"], {
-      encoding: "utf8",
-    }).trim();
+    const date = execFileSync(
+      "git",
+      ["log", "-1", "--format=%cI", "--", "src"],
+      {
+        encoding: "utf8",
+      },
+    ).trim();
     if (date) return new Date(date).toISOString();
   } catch {}
   return new Date().toISOString();

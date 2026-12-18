@@ -1,7 +1,9 @@
+import { eventIds } from "./occasions";
 import { base, categories, sample, templates, type T } from "./data";
 import { occasions, readings, faqs } from "./content";
 import { overrides, pages } from "./landing";
 import { sampleDimensions } from "./draw";
+import { animatedIds } from "./animated";
 
 export const paths = [
   "",
@@ -61,9 +63,9 @@ export function info(path: string, en: boolean) {
             )
           : t(
               "मराठी लग्नपत्रिकेसाठी पारंपरिक किंवा आधुनिक डिझाइन निवडा. नावे, फोटो व मुहूर्त जोडा आणि वॉटरमार्कशिवाय फोटो, PDF किंवा व्हिडिओ मोफत डाउनलोड करा.",
-              `Choose from ${templates.length} Marathi wedding invitation designs. Add photos, names and ceremony details, then download a free image, PDF or video without a watermark.`,
+              `Choose from ${eventIds[0].length} Marathi wedding invitation designs. Add photos, names and ceremony details, then download a free image, PDF or video without a watermark.`,
             );
-  const featured = landing?.designs[0] ?? (cat >= 4 ? 8 : cat === 2 ? 5 : 0);
+  const featured = landing?.designs[0] ?? eventIds[cat][0];
   return { cat, c, r, landing, name, heading, summary, featured, t };
 }
 
@@ -79,17 +81,21 @@ export function metadata(path: string, en: boolean) {
     host +
     "samples/" +
     (landing ? landing.slug + ".webp" : imageName(featured, cat, !path));
-  const [imageWidth, imageHeight] = sampleDimensions(
-    { ...sample(cat, featured), ...overrides(landing) },
-    !path,
-  );
+  // Video designs use a 9:16 poster as their preview image.
+  const [imageWidth, imageHeight] =
+    path && animatedIds.includes(featured)
+      ? [480, 853]
+      : sampleDimensions(
+          { ...sample(cat, featured), ...overrides(landing) },
+          !path,
+        );
   const template = templates[featured];
   const imageAlt = landing
-      ? t(template.mr + " · " + name, template.en + " · " + name)
-      : t(
-          template.mr + " · " + c[1] + " नमुना",
-          template.en + " · " + c[2] + " invitation preview",
-        );
+    ? t(template.mr + " · " + name, template.en + " · " + name)
+    : t(
+        template.mr + " · " + c[1] + " नमुना",
+        template.en + " · " + c[2] + " invitation preview",
+      );
   const primaryImage = {
     "@type": "ImageObject",
     "@id": url + "#image",
@@ -101,8 +107,7 @@ export function metadata(path: string, en: boolean) {
     inLanguage: "mr-IN",
   };
   const page = {
-    "@type":
-      path === "privacy" || r ? "WebPage" : "CollectionPage",
+    "@type": path === "privacy" || r ? "WebPage" : "CollectionPage",
     "@id": url + "#page",
     name: heading,
     description: summary,
@@ -148,19 +153,17 @@ export function metadata(path: string, en: boolean) {
         { "@type": "ListItem", position: 2, name, item: url },
       ],
     });
-  if (landing || !path)
+  if (landing || !path || categories[cat][0] === path)
     graph.push({
       "@type": "ItemList",
-      itemListElement: (landing?.designs ?? templates.map((x) => x.id)).map(
-        (id, i) => ({
-          "@type": "ListItem",
-          position: i + 1,
-          name: t(templates[id].mr, templates[id].en),
-          // Designs open in the editor on this page instead of their own URL.
-          url: url + "#editor-" + id,
-          image: host + "samples/" + imageName(id),
-        }),
-      ),
+      itemListElement: (landing?.designs ?? eventIds[cat]).map((id, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: t(templates[id].mr, templates[id].en),
+        // Designs open in the editor on this page instead of their own URL.
+        url: url + "#editor-" + id,
+        image: host + "samples/" + imageName(id, cat),
+      })),
     });
   return {
     heading,
