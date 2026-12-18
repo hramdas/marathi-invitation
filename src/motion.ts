@@ -413,6 +413,9 @@ export function play(
   source?: HTMLCanvasElement,
 ) {
   const c = canvas.getContext("2d")!;
+  // Flames, fish and hanging ornaments are anchored to the original stationery.
+  // Keep those in the editor and use gold highlights on illustrated posters.
+  const effect = !source && [53, 65, 66, 67, 79, 82].includes(id) ? 62 : id;
   let raf = 0,
     started = -1,
     last = -100;
@@ -422,7 +425,7 @@ export function play(
       last = time;
       if (source) c.drawImage(source, 0, 0, canvas.width, canvas.height);
       else c.clearRect(0, 0, canvas.width, canvas.height);
-      motion(c, id, (time - started) / (1000 * seconds));
+      motion(c, effect, (time - started) / (1000 * seconds));
     }
     // Gallery thumbnails settle after a short preview.
     if (source || time - started < 4600) raf = requestAnimationFrame(tick);

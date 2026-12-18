@@ -1,5 +1,6 @@
-import { coverArt, portraits as coverPictures } from "./src/film-layout";
-import { newFilmIds, papers, setting } from "./src/stories";
+import { posterRenderer } from "./video-poster";
+import { animatedIds } from "./src/animated";
+import { papers } from "./src/stories";
 import { stationery } from "./art";
 import { galleryPhotos } from "./src/portraits";
 import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
@@ -80,10 +81,10 @@ export async function previews(out: string) {
     const scene = papers[t.id]
       ? await loadImage("public/films/" + papers[t.id] + ".webp")
       : undefined;
-    const movie = setting(t.id);
-    const poster = movie
-      ? await loadImage("public/films/" + movie.couple + ".webp")
-      : undefined;
+    const poster =
+      animatedIds.includes(t.id) && "slug" in t
+        ? await posterRenderer(t.id, t.slug, paper!)
+        : undefined;
     const variants = [
       ...Array.from({ length: t.id > 2 ? 10 : 11 }, (_, i) => ({
         cat: t.id > 2 ? i : i - 1,
@@ -96,6 +97,15 @@ export async function previews(out: string) {
     for (const { cat, landing } of variants) {
       const cover = cat === -1;
       const d = { ...sample(Math.max(0, cat), t.id), ...overrides(landing) };
+      const filename =
+        out +
+        "/" +
+        (landing?.slug ?? (cover ? "cover" : cat ? cat + "-" : "card") + t.id) +
+        ".webp";
+      if (poster) {
+        writeFileSync(filename, poster(d).toBuffer("image/webp", 84));
+        continue;
+      }
       if (t.portrait && cat < 4) d.photos = photos;
       if (t.id >= 37 && t.id <= 38 && cat < 4)
         d.photos = { couple: { ...photos.groom, url: "couple" } };
@@ -104,49 +114,20 @@ export async function previews(out: string) {
       const c = createCanvas(width, Math.round((width * size[1]) / size[0])),
         ctx = c.getContext("2d") as unknown as CanvasRenderingContext2D;
       const plan = layout(ctx, d, cover);
-      if (poster && newFilmIds.includes(t.id) && cat === 0) {
-        ctx.save();
-        ctx.scale(width / 720, c.height / 1280);
-        coverArt(
-          ctx,
-          d,
-          poster as any,
-          coverPictures({ ...d, photos }, { photos: portraits as any }),
-          3,
-        );
-        ctx.restore();
-      } else if (poster && cat === 0) {
-        ctx.drawImage(poster as any, 0, 0, width, c.height);
-        ctx.fillStyle = t.id === 70 ? "#ffe6a7" : t.accent;
-        ctx.textAlign = "center";
-        ctx.font = "700 27px SerifDev";
-        ctx.fillText(d.heading, width / 2, 136);
-        ctx.font = "700 50px SerifDev";
-        ctx.fillText(d.groom + " व " + d.bride, width / 2, 215, 340);
-        ctx.font = "600 23px SerifDev";
-        ctx.fillText("१४ फेब्रुवारी २०२७", width / 2, 265);
-      } else
-        paint(
-          ctx,
-          d,
-          {
-            scene,
-            paper,
-            ganesh,
-            photos: { ...portraits, couple: t.id === 38 ? backdrop : joint },
-          } as any,
-          plan,
-          0,
-          cover,
-        );
-      writeFileSync(
-        out +
-          "/" +
-          (landing?.slug ??
-            (cover ? "cover" : cat ? cat + "-" : "card") + t.id) +
-          ".webp",
-        c.toBuffer("image/webp", cover ? 93 : 82),
+      paint(
+        ctx,
+        d,
+        {
+          scene,
+          paper,
+          ganesh,
+          photos: { ...portraits, couple: t.id === 38 ? backdrop : joint },
+        } as any,
+        plan,
+        0,
+        cover,
       );
+      writeFileSync(filename, c.toBuffer("image/webp", cover ? 93 : 82));
       if (plan.pages.length > 1) console.warn("Multi-page preview", t.id, cat);
     }
   }

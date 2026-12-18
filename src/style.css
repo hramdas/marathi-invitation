@@ -476,6 +476,17 @@ h2 .flourish:last-child {
   background: var(--cream);
   aspect-ratio: 2/3;
 }
+.tile[data-animated] .thumb {
+  aspect-ratio: 9/16;
+}
+/* In mixed galleries, match the paper cards' height without cropping video art. */
+.grid:has(> .tile:not([hidden], [data-animated])) .tile[data-animated] .thumb {
+  width: calc(100% * 9 / 16 * 3 / 2);
+  margin-inline: auto;
+}
+.grid:has(> .tile:not([hidden], [data-animated])) .tile[data-animated] .fav {
+  margin-right: 7.8125%;
+}
 .thumb:hover {
   box-shadow: 0 5px 18px #58250132;
   transform: translateY(-3px);

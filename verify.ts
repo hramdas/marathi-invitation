@@ -82,6 +82,11 @@ for (const path of paths)
     assert.equal($("[data-filter='9']").length, 1);
     assert.equal($("[data-filter='10']").length, 1);
     assert.equal($(".tile[data-film]").length, filmIds.length);
+    assert.equal(
+      $('.tile[data-animated] .thumb img[width="480"][height="853"]').length,
+      animatedIds.length,
+      dir,
+    );
     assert.equal($("script[src*='mediabunny'],audio,video").length, 0);
     assert.equal($(".tile[data-pair]").length, setIds.length);
     for (const id of setIds)

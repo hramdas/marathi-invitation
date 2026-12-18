@@ -11,7 +11,10 @@ const hash = createHash("sha256");
 for (const p of [
   "artwork.ts",
   "src/stories.ts",
-  "src/film-layout.ts",
+  "video-poster.ts",
+  ...readdirSync("artwork/video")
+    .sort()
+    .map((file) => "artwork/video/" + file),
   "story-art.ts",
   ...readdirSync("public/films")
     .filter((f) => f.endsWith(".webp"))

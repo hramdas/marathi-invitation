@@ -52,8 +52,8 @@ function MotionBadge({ id, t }: { id: number; t: T }) {
       <canvas
         className="motion-overlay"
         data-motion={id}
-        width={320}
-        height={480}
+        width={288}
+        height={512}
         aria-hidden="true"
       />
       <span className="motion-badge">
@@ -199,6 +199,9 @@ export function Home({ path, en }: { path: string; en: boolean }) {
   const options = JSON.stringify(preset);
   const example = { ...sample(cat, featured), ...preset };
   const special = landing || design;
+  const [heroWidth, heroHeight] = animatedIds.includes(featured)
+    ? [480, 853]
+    : dimensions(example);
   const image = (id: number, cover = false, hero = false) => {
     const src = base + "samples/",
       file =
@@ -373,8 +376,8 @@ export function Home({ path, en }: { path: string; en: boolean }) {
               >
                 <img
                   {...image(featured, false, true)}
-                  width={dimensions(example)[0]}
-                  height={dimensions(example)[1]}
+                  width={heroWidth}
+                  height={heroHeight}
                   sizes="(max-width:760px) 200px, 290px"
                   alt={t(
                     templates[featured].mr + " लग्नपत्रिका नमुना",
@@ -617,7 +620,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                       {...image(id)}
                       sizes="(max-width: 960px) 44vw, (max-width: 1340px) 21vw, 288px"
                       width="480"
-                      height="720"
+                      height={animatedIds.includes(id) ? 853 : 720}
                       loading="lazy"
                       fetchPriority="low"
                       decoding="async"
