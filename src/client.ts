@@ -157,10 +157,11 @@ async function open(button: HTMLElement, restore?: Data) {
       window.scrollTo({ top: scroll, behavior: "instant" });
       button.focus({ preventScroll: true });
     };
-  } catch {
+  } catch (error) {
+    console.error("Failed to open the invitation editor", error);
     root.textContent = t(
-      "पत्रिका उघडता आली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.",
-      "Could not open the editor. Check your connection and try again.",
+      "पत्रिका उघडता आली नाही. पान पुन्हा लोड करून प्रयत्न करा.",
+      "Could not open the editor. Reload the page and try again.",
     );
   } finally {
     loading = false;

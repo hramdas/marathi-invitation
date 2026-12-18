@@ -1,3 +1,6 @@
+// This editor mounts outside Astro's island hydration. Initialize Fast Refresh
+// before importing any React components. Vite empties this module in production.
+import "@vitejs/plugin-react/preamble";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import Editor from "./Editor";
