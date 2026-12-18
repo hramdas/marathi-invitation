@@ -40,7 +40,7 @@ function normalize(value: Data | Entry): Entry {
   if (entry.card.font === "Yatra") entry.card.font = "SerifDev";
   return entry;
 }
-async function latest() {
+export async function latest() {
   const cursor = await transaction(false, (s) =>
     s.index("updated").openCursor(null, "prev"),
   );
@@ -54,9 +54,19 @@ export async function entries(): Promise<Entry[]> {
 }
 export const removeDraft = (id: string) =>
   transaction(true, (s) => s.delete(id));
+export async function readEntry(id: string, updated: number) {
+  const value = await transaction<Data | Entry | undefined>(false, (s) =>
+    s.get(id),
+  );
+  if (value) {
+    const item = normalize(value);
+    if (item.updated === updated) return item.card;
+  }
+}
 export async function draft(
   action: "put" | "get" | "delete" | "auto",
   data?: Data,
+  onSave?: (id: string, updated: number) => void,
 ): Promise<Data | undefined> {
   if (action === "get" || action === "delete") {
     const item = await latest();
@@ -64,9 +74,11 @@ export async function draft(
     if (item) await removeDraft(item.id);
   } else if (data) {
     const id = action === "auto" ? "autosave" : crypto.randomUUID();
+    const updated = Date.now();
     await transaction(true, (s) => {
       if (action === "put") s.delete("autosave");
-      return s.put({ id, card: data, updated: Date.now() }, id);
+      return s.put({ id, card: data, updated }, id);
     });
+    onSave?.(id, updated);
   }
 }

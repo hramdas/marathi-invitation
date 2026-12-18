@@ -1,5 +1,11 @@
+import { filmIds, newFilmIds, papers } from "./stories";
+import { setIds, sets } from "./sets";
 import { newTemplates } from "./collection";
-import { portraitDesigns, type PortraitDesign } from "./portraits";
+import {
+  galleryPhotos,
+  portraitDesigns,
+  type PortraitDesign,
+} from "./portraits";
 export const base = (
   import.meta.env?.BASE_URL ||
   process.env.BASE_PATH ||
@@ -348,18 +354,33 @@ export function timeText(time: string, p = period(time)) {
   );
 }
 export type Photo = { url: string; x: number; y: number; zoom: number };
-export type Extra = { name: string; date: string; time: string; place: string };
+export type Extra = {
+  name: string;
+  date: string;
+  time: string;
+  place: string;
+  photo?: Photo;
+};
 export function sample(cat = 0, id = 0) {
-  const c = categories[cat],
+  const theme =
+    cat === 0
+      ? sets.findIndex(([card, video]) => id === card || id === video)
+      : -1;
+  const occasion = theme === 1 ? 1 : theme === 2 ? 2 : theme === 5 ? 3 : cat;
+  const c = categories[occasion],
     pair = cat < 4,
     simple =
-      !!templates[id].portrait || [36, 37, 38, 42, 43, 46, 49].includes(id);
+      !!papers[id] ||
+      setIds.includes(id) ||
+      !!templates[id].portrait ||
+      [36, 37, 38, 42, 43, 46, 49].includes(id);
   return {
     cat,
     id,
     cover: false,
     open: "॥ श्री गणेशाय नमः ॥",
     ganesh: true,
+    ganeshImage: "",
     verse: "",
     heading: c[3],
     intro: "सस्नेह निमंत्रण",
@@ -399,6 +420,8 @@ export function sample(cat = 0, id = 0) {
     message: c[6],
     request: "",
     closing: "",
+    showSamples: true,
+    filmPhotos: {} as Record<string, Photo>,
     photos: {} as Record<string, Photo>,
     color: "",
     bg: "",
@@ -453,14 +476,83 @@ export function sample(cat = 0, id = 0) {
           ending: "",
           placeTitle: "",
           message:
-            cat === 0 ? "आपण सहकुटुंब उपस्थित राहून आम्हाला आशीर्वाद द्यावेत." : c[6],
+            occasion === 0
+              ? "आपण सहकुटुंब उपस्थित राहून आम्हाला आशीर्वाद द्यावेत."
+              : c[6],
           from: "",
           style: cat === 0 ? 2 : 0,
+        }
+      : {}),
+    ...(cat === 0 && filmIds.includes(id)
+      ? {
+          ganesh: true,
+          open: "॥ श्री गणेशाय नमः ॥",
+          intro: "सस्नेह निमंत्रण",
+          events: [
+            {
+              name: "हळद समारंभ",
+              date: "2027-02-13",
+              time: "09:00",
+              place: "पाटील निवास, पुणे",
+            },
+            {
+              name: "मेहंदी",
+              date: "2027-02-13",
+              time: "15:00",
+              place: "पाटील निवास, पुणे",
+            },
+            {
+              name: "संगीत संध्या",
+              date: "2027-02-13",
+              time: "19:00",
+              place: "श्री मंगल कार्यालय, पुणे",
+            },
+            {
+              name: "स्वागत समारंभ",
+              date: "2027-02-14",
+              time: "19:00",
+              place: "श्री मंगल कार्यालय, पुणे",
+            },
+          ],
+          compact: true,
+        }
+      : {}),
+    ...(cat === 0 && [74, 75, 76].includes(id)
+      ? {
+          heading: ["हळद समारंभ", "मेहंदी सोहळा", "संगीत संध्या"][id - 74],
+          message: "तुमच्या उपस्थितीने आमचा आनंद द्विगुणित होईल. नक्की या!",
+        }
+      : {}),
+    ...(theme === 3
+      ? {
+          heading: "मेहंदी सोहळा",
+          message: "मेहंदीच्या रंगात रंगायला आणि आमचा आनंद द्विगुणित करायला नक्की या!",
+        }
+      : {}),
+    ...(theme === 4
+      ? {
+          heading: "संगीत संध्या",
+          message: "गाणी, नृत्य आणि गप्पांनी रंगणाऱ्या या मैफलीत आपले सहर्ष स्वागत आहे.",
         }
       : {}),
   };
 }
 export type Data = ReturnType<typeof sample>;
+// Keep preview-only images out of the draft, batch renders and downloads.
+export function samplePhotosFor(d: Data): Data["photos"] | undefined {
+  if (d.product || d.cat >= 4 || Object.keys(d.photos).length) return;
+  if (templates[d.id].portrait || newFilmIds.includes(d.id)) return galleryPhotos(base);
+  if (d.id === 37 || d.id === 38)
+    return {
+      couple: {
+        url:
+          base + "samples/" + (d.id === 38 ? "backdrop" : "couple") + ".webp",
+        zoom: 1,
+        x: 0.5,
+        y: 0.5,
+      },
+    };
+}
 export const validMap = (link: string) => {
   try {
     const u = new URL(link);

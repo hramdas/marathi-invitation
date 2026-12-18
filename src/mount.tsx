@@ -1,12 +1,17 @@
+// This editor mounts outside Astro's island hydration. Initialize Fast Refresh
+// before importing any React components. Vite empties this module in production.
+import "@vitejs/plugin-react/preamble";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import Editor from "./Editor";
 import { sample, type Data } from "./data";
+import { resumeCard, type EditorEntry } from "./editor-state";
+export { resumeCard };
 
 export function mount(
   node: HTMLElement,
   button: HTMLElement,
-  english: boolean,
+  entry: EditorEntry,
   saved?: Data,
 ) {
   const main = document.querySelector("main")!;
@@ -15,17 +20,18 @@ export function mount(
     : {
         ...sample(Number(main.dataset.category), Number(button.dataset.start)),
         ...JSON.parse(main.dataset.preset!),
-        cover: button.hasAttribute("data-cover"),
+        cover: entry.cover,
       };
   const insert = button.dataset.insert;
-  if (insert === "verse" || insert === "message")
+  if (!saved && (insert === "verse" || insert === "message"))
     initial[insert] = button.parentElement!.querySelector("p")!.textContent!;
-  const preview = button.hasAttribute("data-preview");
+  const preview = entry.preview;
   function Studio() {
-    const [en, setEn] = useState(english);
+    const [en, setEn] = useState(entry.en);
     return (
       <Editor
         initial={initial}
+        entry={entry}
         source={saved ? "" : main.dataset.path}
         inserted={insert}
         preview={preview}
@@ -38,7 +44,17 @@ export function mount(
             localStorage.setItem("patrika-lang", en ? "mr" : "en");
           } catch {}
         }}
-        close={() => history.back()}
+        close={() => {
+          if (entry.back) history.back();
+          else {
+            history.replaceState(
+              null,
+              "",
+              location.pathname + location.search + "#designs",
+            );
+            window.dispatchEvent(new PopStateEvent("popstate"));
+          }
+        }}
       />
     );
   }

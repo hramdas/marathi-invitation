@@ -1,3 +1,8 @@
+import { filmIds, setting } from "./src/stories";
+import { scenes } from "./src/scenes";
+import { sets, setIds, companion } from "./src/sets";
+import { animatedIds } from "./src/animated";
+import { motion } from "./src/motion";
 import { audit, phonetic, remaining } from "./src/helpers";
 import { groups, optionsFor } from "./src/phrases";
 import { variant, formats, safeFile, message, guestRows } from "./src/batch";
@@ -10,6 +15,7 @@ import { maharashtraIds, maharashtra } from "./src/maharashtra";
 import { fonts } from "./artwork";
 import {
   sample,
+  samplePhotosFor,
   templates,
   sizes,
   categories,
@@ -18,6 +24,7 @@ import {
   dateText,
   timeText,
 } from "./src/data";
+import { ganeshSource } from "./src/render";
 import { galleryPhotos, portraitOrder } from "./src/portraits";
 import { layout, textOf, rows, paint } from "./src/draw";
 fonts();
@@ -41,7 +48,99 @@ assert.match(timeText("19:00"), /संध्याकाळी 7/);
 assert(validMap("https://maps.app.goo.gl/example"));
 assert(!validMap("javascript:alert(1)"));
 assert(!validMap("https://www.google.com.example.org/"));
-assert.equal(templates.length, 52);
+assert.equal(templates.length, 89);
+assert.equal(new Set(setIds).size, 12);
+assert.equal(animatedIds.length, 25);
+for (const [image, video] of sets) {
+  assert.equal(companion(image), video);
+  assert.equal(companion(video), image);
+  assert(!animatedIds.includes(image) && animatedIds.includes(video));
+  assert.equal(
+    templates[image].portrait?.frame,
+    templates[video].portrait?.frame,
+  );
+  assert.equal(sample(0, image).heading, sample(0, video).heading);
+  assert.notEqual(stationery(image), stationery(video));
+  for (const id of [image, video]) {
+    assert(!/NaN|undefined|<script|href="(?!#)/.test(stationery(id)));
+    for (let size = 0; size < sizes.length; size++)
+      assert.equal(layout(ctx, { ...sample(0, id), size }).pages.length, 1);
+  }
+}
+for (const id of filmIds) {
+  const d = sample(0, id),
+    timeline = scenes(d);
+  assert.equal(timeline.length, 8);
+  assert.equal(timeline[0].image, setting(id).couple);
+  assert.equal(timeline.find((s) => s.slot === "family")?.inset, "ganesh");
+  assert.deepEqual(
+    timeline
+      .filter((s) => s.slot.startsWith("event-"))
+      .slice(0, 3)
+      .map((s) => s.image),
+    ["haldi", "mehendi", "sangeet"],
+  );
+  assert.equal(
+    timeline.find((s) => s.slot === "wedding")?.image,
+    setting(id).venue,
+  );
+  assert.equal(
+    timeline.filter((s) => s.slot.startsWith("event-")).at(-1)?.title,
+    "स्वागत समारंभ",
+  );
+  assert.equal(scenes({ ...d, cover: true }).length, 2);
+  assert.equal(scenes({ ...d, events: [] }).length, 4);
+  const edited = {
+    ...d,
+    events: [
+      {
+        name: "Mehndi",
+        date: "2028-03-26",
+        time: "11:00",
+        place: "Test venue",
+      },
+    ],
+    photos: galleryPhotos("/"),
+    qr: true,
+    map: "https://maps.google.com/",
+    western: true,
+  };
+  const custom = scenes(edited);
+  assert.equal(
+    custom.some((s) => s.inset === "photos"),
+    id < 77,
+  );
+  const event = custom.find((s) => s.slot === "event-0")!;
+  assert.equal(event.image, "mehendi");
+  assert(event.rows.some(([v]) => v.includes("2028")));
+  assert.equal(custom.find((s) => s.slot === "wedding")?.inset, "qr");
+  const photo = edited.photos.groom;
+  const replaced = {
+    ...d,
+    filmPhotos: { opening: photo },
+    events: d.events.map((e, i) => (i === 0 ? { ...e, photo } : e)).reverse(),
+  };
+  assert.equal(scenes(replaced)[0].photo, photo);
+  assert.equal(scenes(replaced).find((s) => s.image === "haldi")?.photo, photo);
+  assert(!scenes({ ...replaced, hide: ["photos"] }).some((s) => s.photo));
+  const hidden = scenes({
+    ...edited,
+    hide: ["groom", "start", "date", "events", "photos", "host"],
+  });
+  assert(!JSON.stringify(hidden).includes(d.groom));
+  assert(!JSON.stringify(hidden).includes("Test venue"));
+  assert(!hidden.some((s) => s.inset));
+}
+for (const id of animatedIds) {
+  assert(!/NaN|undefined|<script/.test(stationery(id)));
+  const frame = (t: number) => {
+    const c = createCanvas(240, 360);
+    motion(c.getContext("2d") as unknown as CanvasRenderingContext2D, id, t);
+    return c.toBuffer("image/png");
+  };
+  assert(!frame(0).equals(frame(0.37)), "Artwork must move on design " + id);
+  assert(frame(0).equals(frame(1)), "Animation must loop on design " + id);
+}
 const frames = new Set<string>();
 for (const [i, id] of maharashtraIds.entries()) {
   assert.equal(templates[id].mr, maharashtra[i][1]);
@@ -109,6 +208,26 @@ assert.deepEqual(guests, ["राम, श्याम", "प्रियंक�
 assert(rows({ ...original, guest: guests[0] })[0].text === guests[0]);
 assert(!message({ ...original, hide: ["bride"] }).includes(original.bride));
 let count = 0;
+const emblem = {
+  ...sample(0, 1),
+  ganeshImage: "data:image/png;base64,example",
+};
+assert.equal(ganeshSource(emblem), emblem.ganeshImage);
+assert.match(ganeshSource(sample(0, 1)), /gold\.svg$/);
+assert.match(ganeshSource(sample()), /ganesh\.svg$/);
+assert(rows(emblem).some((r) => r.kind === "ganesh"));
+assert(!rows({ ...emblem, ganesh: false }).some((r) => r.kind === "ganesh"));
+assert(!samplePhotosFor(sample()));
+assert(!samplePhotosFor(sample(4, 12)));
+assert(!samplePhotosFor({ ...sample(0, 12), product: "banner" }));
+for (const id of [37, 38]) {
+  const card = sample(0, id);
+  assert.match(
+    samplePhotosFor(card)!.couple.url,
+    id === 37 ? /couple\.webp$/ : /backdrop\.webp$/,
+  );
+  assert.deepEqual(card.photos, {});
+}
 const portraits = galleryPhotos("public/");
 const reverse = { bride: portraits.bride, groom: portraits.groom };
 assert.deepEqual(portraitOrder(reverse), ["groom", "bride"]);
@@ -124,6 +243,14 @@ const testPhotos = Object.fromEntries(
 ) as unknown as Record<string, CanvasImageSource>;
 for (const t of templates.filter((t) => t.portrait)) {
   const initial = sample(0, t.id);
+  const previewPhotos = samplePhotosFor(initial)!;
+  assert.deepEqual(portraitOrder(previewPhotos), ["groom", "bride"]);
+  assert(
+    rows({ ...initial, photos: previewPhotos }).some(
+      (r) => r.kind === "photos",
+    ),
+  );
+  assert(!samplePhotosFor({ ...initial, photos: { groom: portraits.groom } }));
   assert.deepEqual(initial.photos, {}, "No demo photos in an editable draft");
   assert(!rows(initial).some((row) => row.kind === "photos"));
   for (const [size, [, , w, h]] of sizes.entries()) {
@@ -178,7 +305,7 @@ for (const { id } of templates) {
   for (let size = 0; size < sizes.length; size++) {
     const data = { ...sample(0, id), size };
     const plan = layout(ctx, data);
-    if (!size || maharashtraIds.includes(id))
+    if (!size || maharashtraIds.includes(id) || animatedIds.includes(id))
       assert.equal(plan.pages.length, 1, "default " + id + " size " + size);
     const long = {
       ...data,
@@ -186,7 +313,7 @@ for (const { id } of templates) {
       qr: true,
       map: "https://maps.google.com/",
       address: "मुख्य रस्ता, श्री गणेश मंगल कार्यालय, पुणे ".repeat(
-        templates[id].portrait || id >= 18 ? 95 : 40,
+        data.compact ? 175 : templates[id].portrait || id >= 18 ? 95 : 40,
       ),
       events: [
         { name: "हळद", date: "2027-02-13", time: "12:15", place: "कोथरूड" },

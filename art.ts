@@ -1,3 +1,9 @@
+import { papers } from "./src/stories";
+import { storyFrame } from "./story-art";
+import { setFrame } from "./set-art";
+import { setIds } from "./src/sets";
+import { animatedFrame } from "./animated-art";
+import { animatedIds } from "./src/animated";
 import { regionalFrame } from "./maharashtra-art";
 import { maharashtra } from "./src/maharashtra";
 import { newTemplates } from "./src/collection";
@@ -5,6 +11,10 @@ const repeat = (n: number, fn: (i: number) => string) =>
   Array.from({ length: n }, (_, i) => fn(i)).join("");
 export function stationery(id: number) {
   const { bg, ink, accent: a, slug } = newTemplates[id - 18];
+  if (papers[id]) return storyFrame(id, bg, a);
+  if (setIds.includes(id)) return setFrame(id, bg);
+  const animation = animatedIds.indexOf(id);
+  if (animation >= 0) return animatedFrame(animation);
   const regional = maharashtra.find(([key]) => key === slug);
   if (regional) return regionalFrame(regional[0], bg);
   const line = (path: string, w = 3, color: string = a) =>

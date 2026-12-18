@@ -1,5 +1,9 @@
+import { filmIds, filmSlug } from "./stories";
 import {
   ArrowRight,
+  Clapperboard,
+  Layers,
+  Play,
   FileUser,
   Landmark,
   BadgeCheck,
@@ -25,6 +29,8 @@ import {
   Check,
 } from "lucide-react";
 import { base, categories, templates, sample, type T } from "./data";
+import { setIds, setsSlug, companion } from "./sets";
+import { animatedIds, animatedSlug } from "./animated";
 import { maharashtraIds } from "./maharashtra";
 import { optionsFor } from "./phrases";
 import { faqs, readings } from "./content";
@@ -40,6 +46,23 @@ const shortcuts: [string, string][] = [
   ["WhatsApp", "WhatsApp"],
   ["मांडणी", "Wording format"],
 ];
+function MotionBadge({ id, t }: { id: number; t: T }) {
+  return (
+    <>
+      <canvas
+        className="motion-overlay"
+        data-motion={id}
+        width={320}
+        height={480}
+        aria-hidden="true"
+      />
+      <span className="motion-badge">
+        <Play size={13} fill="currentColor" />
+        {filmIds.includes(id) ? t("चित्रफीत", "Film") : t("व्हिडिओ", "Video")}
+      </span>
+    </>
+  );
+}
 function Logo({ en }: { en: boolean }) {
   return (
     <a className="brand" href={href("", en)}>
@@ -211,6 +234,9 @@ export function Home({ path, en }: { path: string; en: boolean }) {
     t("फोटोसह", "Photo"),
     t("आवडते", "Favourites"),
     t("महाराष्ट्रीय", "Maharashtrian"),
+    t("अ‍ॅनिमेटेड", "Animated"),
+    t("पत्रिका + व्हिडिओ", "Card + video"),
+    t("चित्रफीत", "Films"),
   ];
   const icons = [
     LayoutGrid,
@@ -221,9 +247,12 @@ export function Home({ path, en }: { path: string; en: boolean }) {
     Camera,
     Heart,
     Landmark,
+    Clapperboard,
+    Layers,
+    Play,
   ];
   // Put portrait designs within reach on narrow screens too.
-  const filters = [0, 7, 5, 1, 2, 3, 4, 6];
+  const filters = [0, 10, 8, 9, 7, 5, 1, 2, 3, 4, 6];
   const order =
     cat >= 4
       ? [8, 9, 5, 11, 4, 3, 10, 2, 6, 1, 7, 0]
@@ -237,24 +266,44 @@ export function Home({ path, en }: { path: string; en: boolean }) {
   galleryOrder.splice(4, 0, ...templates.slice(18, 22).map((d) => d.id));
   galleryOrder.splice(1, 0, 40, 50);
   galleryOrder.splice(6, 0, 42, 41);
+  galleryOrder.splice(2, 0, 52);
+  galleryOrder.splice(8, 0, 54);
+  // Surface a relevant pair in the first gallery row for each ceremony.
+  const firstSet = cat === 1 ? 57 : cat === 2 ? 58 : cat === 3 ? 61 : 56;
+  const orderedSets = [
+    firstSet,
+    companion(firstSet)!,
+    ...setIds.filter((id) => id !== firstSet && id !== companion(firstSet)),
+  ];
+  galleryOrder.splice(1, 0, ...orderedSets.slice(0, 2));
+  galleryOrder.splice(7, 0, ...orderedSets.slice(2, 4));
+  galleryOrder.splice(14, 0, ...orderedSets.slice(4));
+  if (cat === 0) {
+    galleryOrder.splice(1, 0, 78, 83, 68, 71);
+    galleryOrder.splice(7, 0, 81, 86, 69, 70, 72, 73);
+    galleryOrder.splice(13, 0, 74, 75, 76);
+  }
   galleryOrder.push(
     ...templates
       .slice(22)
       .filter((d) => !galleryOrder.includes(d.id))
       .map((d) => d.id),
   );
+  const matchingDesign = design && companion(design.id);
   const selected =
     landing?.designs ??
     (design
       ? [
           design.id,
+          ...(matchingDesign === undefined ? [] : [matchingDesign]),
           ...galleryOrder
             .filter(
               (id) =>
                 templates[id].group === templates[design.id].group &&
-                id !== design.id,
+                id !== design.id &&
+                id !== matchingDesign,
             )
-            .slice(0, 3),
+            .slice(0, matchingDesign === undefined ? 3 : 2),
         ]
       : []);
   const visible = [...new Set([...selected, ...galleryOrder])].map(
@@ -333,6 +382,9 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                   )}
                   fetchPriority="high"
                 />
+                {animatedIds.includes(featured) && (
+                  <MotionBadge id={featured} t={t} />
+                )}
               </button>
             </section>
             {landing && (
@@ -499,6 +551,9 @@ export function Home({ path, en }: { path: string; en: boolean }) {
             <a href={href("maharashtrian-lagna-patrika", en)}>
               {t("महाराष्ट्रीय", "Maharashtrian")}
             </a>
+            <a href={href(setsSlug, en)}>{names[9]}</a>
+            <a href={href(filmSlug, en)}>{names[10]}</a>
+            <a href={href(animatedSlug, en)}>{names[8]}</a>
             {pages.slice(0, 7).map((p, i) => (
               <a key={p.slug} href={href(p.slug, en)}>
                 {t(...shortcuts[i])}
@@ -543,6 +598,9 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                 key={id}
                 data-id={id}
                 data-group={templates[id].group}
+                data-film={filmIds.includes(id) ? "" : undefined}
+                data-pair={setIds.includes(id) ? "" : undefined}
+                data-animated={animatedIds.includes(id) ? "" : undefined}
                 data-maharashtrian={
                   maharashtraIds.includes(id) ? "" : undefined
                 }
@@ -566,6 +624,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                       alt={t(mr, english) + " · " + t(c[1], c[2])}
                     />
                   </picture>
+                  {animatedIds.includes(id) && <MotionBadge id={id} t={t} />}
                 </button>
                 <button
                   className="fav"
@@ -724,33 +783,38 @@ export function Home({ path, en }: { path: string; en: boolean }) {
           <p role="status" data-status=""></p>
         </div>
       </main>
-      <footer>
-        <div className="wrap">
-          <div className="footer-tools">
-            <Logo en={en} />
-            <BiodataLink t={t} />
-          </div>
-          <div className="links">
-            {[
-              ["calendar/", "मराठी दिनदर्शिका", "Marathi calendar"],
-              [
-                "edu/marathi-barakhadi-alphabets/",
-                "मराठी बाराखडी",
-                "Marathi alphabet",
-              ],
-              ["wishes/", "मराठी शुभेच्छा", "Marathi wishes"],
-            ].map((x) => (
-              <a key={x[0]} href={"https://marathit.in/" + x[0]}>
-                {t(x[1], x[2])}
-              </a>
-            ))}
-            <a href={href("privacy", en)}>{t("गोपनीयता धोरण", "Privacy")}</a>
-            <a href="https://marathit.in/contact-us/">
-              {t("आमच्याशी संपर्क", "Contact us")}
-            </a>
-          </div>
-        </div>
-      </footer>
     </>
+  );
+}
+export function Footer({ en }: { en: boolean }) {
+  const t: T = (mr, english) => (en ? english : mr);
+  return (
+    <footer>
+      <div className="wrap">
+        <div className="footer-tools">
+          <Logo en={en} />
+          <BiodataLink t={t} />
+        </div>
+        <div className="links">
+          {[
+            ["calendar/", "मराठी दिनदर्शिका", "Marathi calendar"],
+            [
+              "edu/marathi-barakhadi-alphabets/",
+              "मराठी बाराखडी",
+              "Marathi alphabet",
+            ],
+            ["wishes/", "मराठी शुभेच्छा", "Marathi wishes"],
+          ].map((x) => (
+            <a key={x[0]} href={"https://marathit.in/" + x[0]}>
+              {t(x[1], x[2])}
+            </a>
+          ))}
+          <a href={href("privacy", en)}>{t("गोपनीयता धोरण", "Privacy")}</a>
+          <a href="https://marathit.in/contact-us/">
+            {t("आमच्याशी संपर्क", "Contact us")}
+          </a>
+        </div>
+      </div>
+    </footer>
   );
 }

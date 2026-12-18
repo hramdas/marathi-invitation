@@ -10,6 +10,16 @@ for (const f of readdirSync(model))
 const hash = createHash("sha256");
 for (const p of [
   "artwork.ts",
+  "src/stories.ts",
+  "src/film-layout.ts",
+  "story-art.ts",
+  ...readdirSync("public/films")
+    .filter((f) => f.endsWith(".webp"))
+    .map((f) => "public/films/" + f),
+  "set-art.ts",
+  "src/sets.ts",
+  "animated-art.ts",
+  "src/animated.ts",
   "art.ts",
   "maharashtra-art.ts",
   "src/maharashtra.ts",

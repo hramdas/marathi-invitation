@@ -58,7 +58,7 @@ self.addEventListener("fetch", (event) => {
     return;
   if (
     req.mode !== "navigate" &&
-    !/\.(webp|svg|woff2|js|css|wasm|binarypb|tflite|data)$/.test(url.pathname)
+    !/\.(webp|m4a|svg|woff2|js|css|wasm|binarypb|tflite|data)$/.test(url.pathname)
   )
     return;
   event.respondWith(

@@ -1,3 +1,6 @@
+import { filmIds, filmSlug } from "./stories";
+import { setIds, setsSlug } from "./sets";
+import { animatedIds, animatedSlug } from "./animated";
 import { maharashtraIds } from "./maharashtra";
 import { collection } from "./collection";
 import { templates, type Data } from "./data";
@@ -47,7 +50,7 @@ export const pages: Landing[] = [
       "Line up the eyes in both portraits. Zoom out if the frame crops the turban or mundavalya. The fictional portraits are for previews only.",
     ],
     action: ["वधू-वरांचे फोटो जोडा", "Add your photos"],
-    designs: [13, 50, 51, 12, 37, 38, 14, 15, 16, 17, 11],
+    designs: [13, 56, 67, 61, 62, 50, 51, 55, 12, 37, 38, 14, 15, 16, 17, 11],
     preset: {},
     example:
       "आमच्या आयुष्यातील या सुंदर क्षणाचे साक्षीदार व्हायला आणि आम्हाला आशीर्वाद द्यायला नक्की या!",
@@ -125,7 +128,7 @@ export const pages: Landing[] = [
       "Check each page before downloading. Print one proof on A5 paper at actual size and check the borders and legibility. You can also save an image for phones.",
     ],
     action: ["A5 पत्रिका तयार करा", "Create an A5 card"],
-    designs: [1, 4, 3, 8, 2],
+    designs: [71, 72, 73, 74, 75, 76, 1, 4, 3, 8, 2],
     preset: { size: 4 },
     example:
       "विवाह सोहळ्यानंतर स्नेहभोजनाचे आयोजन केले आहे. आपण सर्वांनी भोजनाचा आस्वाद घ्यावा.",
@@ -319,6 +322,57 @@ export const pages: Landing[] = [
     example: "या मंगलप्रसंगी आपली उपस्थिती आम्हाला मोलाची आहे.",
   },
   {
+    slug: setsSlug,
+    title: [
+      "मराठी लग्नपत्रिका आणि व्हिडिओ संच",
+      "Marathi wedding card and video sets",
+    ],
+    intro: [
+      "साखरपुडा, हळद, मेहंदी, संगीत, लग्न आणि स्वागत समारंभासाठी पत्रिका व व्हिडिओच्या सहा जोड्या पाहा. नावे आणि फोटो एकदाच भरा.",
+      "Choose a card and video pair for engagement, haldi, mehendi, sangeet, wedding or reception. Enter names and add photos once for both designs.",
+    ],
+    tip: [
+      "डिझाइन निवडल्यावर ‘पत्रिका’ किंवा ‘व्हिडिओ’ दाबा. नाव, फोटो आणि तारीख तशीच राहतील. कार्यक्रमानुसार शीर्षक आणि मजकूर बदला.",
+      "Select Image or Video in the editor to switch between paired designs. Your wording, dates and photos carry over. Edit the heading for your celebration.",
+    ],
+    action: ["संच तयार करा", "Create a matching set"],
+    designs: setIds,
+    preset: {},
+    example: "आमच्या आनंदात सहभागी होण्यासाठी आपण सहकुटुंब अवश्य यावे.",
+  },
+  {
+    slug: filmSlug,
+    title: ["मराठी लग्नपत्रिका व्हिडिओ बनवा", "Marathi wedding invitation films"],
+    intro: [
+      "हळद, मेहंदी, संगीत, लग्न आणि स्वागत समारंभासाठी स्वतंत्र दृश्ये असलेली चित्रफीत तयार करा. पैठणी, कोकण, लग्नवार्ता किंवा आठवणींची वही निवडा आणि प्रत्येक दृश्यात तुमचे फोटो लावा.",
+      "Choose from 15 Marathi wedding films including a coastal postcard, a newspaper and a photo album. Replace photos for each ceremony and save your vertical MP4.",
+    ],
+    tip: [
+      "‘इतर कार्यक्रम’ मध्ये प्रत्येक सोहळ्याची वेळ व ठिकाण भरा. नको असलेले कार्यक्रम काढा, चित्रफीत पाहा आणि MP4 डाउनलोड करा.",
+      "Edit dates and venues under Other events. Remove ceremonies you do not need, review each scene, then save the MP4 with or without music.",
+    ],
+    action: ["चित्रफीत बनवा", "Make a wedding film"],
+    designs: filmIds,
+    preset: {},
+    example: "आपण सहकुटुंब उपस्थित राहून वधू-वरांना शुभाशीर्वाद द्यावेत.",
+  },
+  {
+    slug: animatedSlug,
+    title: ["अ‍ॅनिमेटेड मराठी लग्नपत्रिका", "Animated Marathi wedding invitations"],
+    intro: [
+      "गुलाबाच्या पाकळ्या, मोरपैठणी, फुलपाखरे किंवा आकाशकंदील निवडा. नावे, फोटो आणि विवाहाचा मुहूर्त घालून लग्नपत्रिकेचा व्हिडिओ मोफत बनवा.",
+      "Make a Marathi wedding video with fireworks, peacocks, butterflies, glowing lamps or lanterns. Add your names, photos and wedding details, then download an MP4 or looping GIF.",
+    ],
+    tip: [
+      "डिझाइन उघडून अ‍ॅनिमेशन पाहा. WhatsApp वर पाठवण्यासाठी डाउनलोडमध्ये MP4 निवडा. छपाईसाठी PDF वापरा.",
+      "Open a design to preview the animation. Choose MP4 under Download for WhatsApp, or use PDF for printing.",
+    ],
+    action: ["व्हिडिओ बनवा", "Create video invitation"],
+    designs: animatedIds,
+    preset: {},
+    example: "या आनंदाच्या क्षणी आपली उपस्थिती आणि शुभाशीर्वाद लाभावेत, ही नम्र विनंती.",
+  },
+  {
     slug: "maharashtrian-lagna-patrika",
     title: [
       "महाराष्ट्रीय लग्नपत्रिका डिझाइन्स",
@@ -437,7 +491,13 @@ for (const [slug, , , , , , , mr, en] of collection)
   designs.push([slug, mr, en]);
 export const templatePages = templates.map(({ id, mr, en }) => ({
   slug: "templates/" + designs[id][0],
-  title: [mr + " · मराठी लग्नपत्रिका", en + " Marathi wedding card"] as Copy,
+  title: [
+    mr + " · मराठी लग्नपत्रिका",
+    en +
+      (filmIds.includes(id)
+        ? " · Marathi wedding video"
+        : " Marathi wedding card"),
+  ] as Copy,
   intro: designs[id].slice(1) as Copy,
   id,
 }));

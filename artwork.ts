@@ -1,3 +1,5 @@
+import { coverArt, portraits as coverPictures } from "./src/film-layout";
+import { newFilmIds, papers, setting } from "./src/stories";
 import { stationery } from "./art";
 import { galleryPhotos } from "./src/portraits";
 import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
@@ -69,8 +71,19 @@ export async function previews(out: string) {
                 : "public/art/" + t.id + ".webp",
             ),
       ganesh = await loadImage(
-        "public/" + ([1, 3, 6, 7].includes(t.id) ? "gold" : "ganesh") + ".svg",
+        "public/" +
+          ([1, 3, 6, 7, 56, 60, 62, 63, 65, 66, 67].includes(t.id)
+            ? "gold"
+            : "ganesh") +
+          ".svg",
       );
+    const scene = papers[t.id]
+      ? await loadImage("public/films/" + papers[t.id] + ".webp")
+      : undefined;
+    const movie = setting(t.id);
+    const poster = movie
+      ? await loadImage("public/films/" + movie.couple + ".webp")
+      : undefined;
     const variants = [
       ...Array.from({ length: t.id > 2 ? 10 : 11 }, (_, i) => ({
         cat: t.id > 2 ? i : i - 1,
@@ -91,18 +104,41 @@ export async function previews(out: string) {
       const c = createCanvas(width, Math.round((width * size[1]) / size[0])),
         ctx = c.getContext("2d") as unknown as CanvasRenderingContext2D;
       const plan = layout(ctx, d, cover);
-      paint(
-        ctx,
-        d,
-        {
-          paper,
-          ganesh,
-          photos: { ...portraits, couple: t.id === 38 ? backdrop : joint },
-        } as any,
-        plan,
-        0,
-        cover,
-      );
+      if (poster && newFilmIds.includes(t.id) && cat === 0) {
+        ctx.save();
+        ctx.scale(width / 720, c.height / 1280);
+        coverArt(
+          ctx,
+          d,
+          poster as any,
+          coverPictures({ ...d, photos }, { photos: portraits as any }),
+          3,
+        );
+        ctx.restore();
+      } else if (poster && cat === 0) {
+        ctx.drawImage(poster as any, 0, 0, width, c.height);
+        ctx.fillStyle = t.id === 70 ? "#ffe6a7" : t.accent;
+        ctx.textAlign = "center";
+        ctx.font = "700 27px SerifDev";
+        ctx.fillText(d.heading, width / 2, 136);
+        ctx.font = "700 50px SerifDev";
+        ctx.fillText(d.groom + " व " + d.bride, width / 2, 215, 340);
+        ctx.font = "600 23px SerifDev";
+        ctx.fillText("१४ फेब्रुवारी २०२७", width / 2, 265);
+      } else
+        paint(
+          ctx,
+          d,
+          {
+            scene,
+            paper,
+            ganesh,
+            photos: { ...portraits, couple: t.id === 38 ? backdrop : joint },
+          } as any,
+          plan,
+          0,
+          cover,
+        );
       writeFileSync(
         out +
           "/" +

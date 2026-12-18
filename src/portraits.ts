@@ -69,10 +69,14 @@ export const portraitDesigns = [
   },
 ] as const;
 
-export type PortraitDesign = (typeof portraitDesigns)[number];
+type PortraitPreset = (typeof portraitDesigns)[number];
+export type PortraitDesign = Omit<PortraitPreset, "bg" | "line"> & {
+  bg: string;
+  line: string;
+};
 type Context = CanvasRenderingContext2D;
 
-// The sample portraits are only used to illustrate gallery cards.
+// Fictional portraits for the gallery and editor previews.
 export function galleryPhotos(base: string): Data["photos"] {
   const photo = (key: string): Photo => ({
     url: base + "art/sample-" + key + ".webp",

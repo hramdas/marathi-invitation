@@ -1,4 +1,4 @@
-import { draft, hasDraft } from "./storage";
+import { latest, hasDraft } from "./storage";
 import type { Data } from "./data";
 import { prepareMarathiFonts } from "./typography";
 
@@ -83,6 +83,9 @@ function filter(value: number, limit = 12) {
       (value === 4 && group === 5) ||
       (value === 6 && likes.has(id)) ||
       (value === 7 && card.hasAttribute("data-maharashtrian")) ||
+      (value === 8 && card.hasAttribute("data-animated")) ||
+      (value === 10 && card.hasAttribute("data-film")) ||
+      (value === 9 && card.hasAttribute("data-pair")) ||
       (value === -1 && card.hasAttribute("data-selected"))
     );
   }
@@ -128,18 +131,44 @@ void refresh();
 
 let loading = false,
   closeEditor: (() => void) | undefined;
-async function open(button: HTMLElement, restore?: Data) {
+async function open(button: HTMLElement, restore?: Data, resuming = false) {
   if (loading || closeEditor) return;
   loading = true;
+  if (resuming) site.hidden = true;
   button.setAttribute("aria-busy", "true");
   root.setAttribute("role", "status");
   root.textContent = t("पत्रिका उघडत आहे…", "Opening invitation…");
   try {
-    const { mount } = await import("./mount");
+    const { mount, resumeCard } = await import("./mount");
+    const id = restore?.id ?? Number(button.dataset.start);
+    const hash = "#editor-" + id;
+    const entry =
+      resuming && history.state?.editor && history.state.id === id
+        ? history.state
+        : {
+            editor: true,
+            id,
+            key: crypto.getRandomValues(new Uint32Array(3)).join("-"),
+            back: !resuming,
+            preview: button.hasAttribute("data-preview"),
+            cover: button.hasAttribute("data-cover"),
+            en,
+          };
+    if (resuming) {
+      restore = await resumeCard(entry);
+      if (location.hash !== hash) {
+        site.hidden = false;
+        root.removeAttribute("role");
+        root.textContent = "";
+        return;
+      }
+    }
     const scroll = window.scrollY;
     root.removeAttribute("role");
-    const unmount = mount(root, button, en, restore);
-    history.pushState({ editor: true }, "", "#editor");
+    const unmount = mount(root, button, entry, restore);
+    if (resuming) history.replaceState(entry, "", hash);
+    else history.pushState(entry, "", hash);
+    document.documentElement.lang = entry.en ? "en" : "mr";
     site.hidden = true;
     window.scrollTo({ top: 0, behavior: "instant" });
     closeEditor = () => {
@@ -154,10 +183,12 @@ async function open(button: HTMLElement, restore?: Data) {
       window.scrollTo({ top: scroll, behavior: "instant" });
       button.focus({ preventScroll: true });
     };
-  } catch {
+  } catch (error) {
+    site.hidden = false;
+    console.error("Failed to open the invitation editor", error);
     root.textContent = t(
-      "पत्रिका उघडता आली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.",
-      "Could not open the editor. Check your connection and try again.",
+      "पत्रिका उघडता आली नाही. पान पुन्हा लोड करून प्रयत्न करा.",
+      "Could not open the editor. Reload the page and try again.",
     );
   } finally {
     loading = false;
@@ -167,12 +198,31 @@ async function open(button: HTMLElement, restore?: Data) {
 for (const button of all("[data-start],[data-restore]")) {
   button.onclick = async () => {
     if (!button.hasAttribute("data-restore")) return open(button);
-    const saved = await draft("get").catch(() => undefined);
-    if (saved) return open(button, saved);
+    const saved = await latest().catch(() => undefined);
+    if (saved) {
+      await open(button, saved.card);
+      if (history.state?.editor)
+        history.replaceState(
+          { ...history.state, savedId: saved.id, updated: saved.updated },
+          "",
+        );
+      return;
+    }
     await refresh();
   };
 }
-window.addEventListener("popstate", () => closeEditor?.());
+function route() {
+  const match = /^#editor-(\d+)$/.exec(location.hash);
+  const button = match
+    ? one<HTMLButtonElement>(
+        '.tile[data-id="' + match[1] + '"] .choose .primary[data-start]',
+      )
+    : null;
+  if (closeEditor) closeEditor();
+  if (button) void open(button, undefined, true);
+}
+window.addEventListener("popstate", route);
+route();
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   const button = one<HTMLButtonElement>("[data-offline]");
@@ -200,4 +250,24 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
       };
     } catch {}
   });
+}
+
+// Load the small motion renderer only when an animated design comes into view.
+if (
+  "IntersectionObserver" in window &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const motionCards = new IntersectionObserver((entries) => {
+    for (const entry of entries)
+      if (entry.isIntersecting) {
+        const canvas = entry.target as HTMLCanvasElement;
+        motionCards.unobserve(canvas);
+        void import("./motion")
+          .then(({ play }) => play(canvas, Number(canvas.dataset.motion)))
+          .catch(() => {
+            /* Keep the static poster when offline. */
+          });
+      }
+  });
+  for (const card of all("canvas[data-motion]")) motionCards.observe(card);
 }

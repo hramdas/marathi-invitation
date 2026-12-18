@@ -1,3 +1,6 @@
+import { stories, papers } from "./stories";
+import { images, videos } from "./sets";
+import { animated } from "./animated";
 import { maharashtra } from "./maharashtra";
 import { portraitDesigns } from "./portraits";
 // Stable IDs follow the original 18 designs. Artwork is generated at build time.
@@ -245,6 +248,10 @@ export const collection = [
     "Write a note of thanks between two olive vines.",
   ],
   ...maharashtra,
+  ...animated,
+  ...images,
+  ...videos,
+  ...stories,
 ] as const;
 // Vertical margins for the illustrations at the head and foot of each card.
 const margins: Partial<
@@ -262,6 +269,22 @@ const margins: Partial<
   "puneri-pagdi": [0.172, 0.185],
   "kolhapuri-saaj": [0.17, 0.16],
   "khan-kath": [0.14, 0.14],
+  "manik-haar": [0.178, 0.116],
+  "zari-peacocks": [0.115, 0.246],
+  "sakharpuda-rings": [0.18, 0.163],
+  "diamond-orbit": [0.174, 0.117],
+  "halad-paat": [0.177, 0.21],
+  "chafa-butterflies": [0.18, 0.196],
+  "mehendi-koyari": [0.166, 0.166],
+  "mehendi-chakra": [0.152, 0.152],
+  "dholki-sangeet": [0.15, 0.233],
+  "kandil-sangeet": [0.192, 0.215],
+  "lotus-sarovar": [0.117, 0.241],
+  "lotus-moon": [0.14, 0.168],
+  "rose-shower": [0.14, 0.115],
+  "diya-glow": [0.14, 0.17],
+  "fort-fireworks": [0.17, 0.252],
+  "marigold-portraits": [0.154, 0.105],
 };
 export const newTemplates = collection.map(
   ([slug, mr, en, group, bg, ink, accent], i) => ({
@@ -279,14 +302,22 @@ export const newTemplates = collection.map(
         : ["puneri-pagdi", "nath-mundavalya", "peshwai-wada"].includes(slug)
           ? "Tiro"
           : "SerifDev",
-    top: margins[slug]?.[0] ?? 0.188,
-    bottom: margins[slug]?.[1] ?? 0.19,
-    width: 0.78,
+    top: papers[i + 18] ? 0.11 : (margins[slug]?.[0] ?? 0.188),
+    bottom: [74, 75, 76].includes(i + 18)
+      ? 0.36
+      : papers[i + 18]
+        ? 0.205
+        : (margins[slug]?.[1] ?? 0.19),
+    width: papers[i + 18] ? 0.735 : 0.78,
     portrait:
-      slug === "kolhapuri-saaj"
-        ? portraitDesigns[0]
-        : slug === "khan-kath"
-          ? portraitDesigns[1]
-          : undefined,
+      slug === "manik-haar" || slug === "zari-peacocks"
+        ? { ...portraitDesigns[1], bg, line: "#edbf69" }
+        : slug === "lotus-sarovar" || slug === "lotus-moon"
+          ? { ...portraitDesigns[0], bg, line: accent }
+          : slug === "kolhapuri-saaj" || slug === "marigold-portraits"
+            ? portraitDesigns[0]
+            : slug === "khan-kath"
+              ? portraitDesigns[1]
+              : undefined,
   }),
 );
