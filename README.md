@@ -13,6 +13,8 @@ npm run dev
 
 The first run builds gallery images locally with Skia. Wait for the Astro URL. Later runs reuse matching artwork. Astro and TypeScript checks run before the layout tests. Run `npm run check` to exercise Marathi layout, date formatting, pagination, map validation, templates and sizes.
 
+Refreshing the editor keeps the selected template, open section and preview state. The URL fragment identifies the design. Autosaved details and photos remain local to this browser. A copied URL opens the design without personal details. Turn off autosave to keep unsaved changes out of reload recovery.
+
 ## Cloudflare Workers deployment
 
 Connect this repository to Cloudflare Workers Builds and set the production branch to `master`. Use the repository root, Worker name `marathi-invitation`, build command `npm run build:invitation` and deploy command `npx wrangler deploy`. The build reads Node 24 from `.node-version` and defaults to the canonical URL `https://marathit.in/invitation/`.
@@ -38,7 +40,7 @@ Open `http://localhost:8787/invitation/` and test a nested page such as `/invita
 
 ## Static pages and search
 
-Astro builds 114 routes in Marathi and another 114 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
+Astro builds 126 routes in Marathi and another 126 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
 
 The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editable sample and selected designs. Their URLs are relative to the deployment path.
 
@@ -55,7 +57,7 @@ The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editabl
 - `personalized-marathi-invitations/` and `marathi-wedding-invitation-kit/` start with a card you can personalise before exporting.
 - The wording guides `lagna-patrika-majkur/`, `lagna-patrika-mayna/` and `lagna-patrika-charolya/` link Marathi messages and verses directly to the editor.
 
-All 77 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 226 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
+All 89 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 250 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
 
 ## Matching cards and videos
 
@@ -74,7 +76,7 @@ The wedding and reception pairs support two portrait frames. The SVG illustratio
 
 ## Animated invitations
 
-Select **चित्रफीत** or **Films** in the gallery or visit `marathi-wedding-invitation-video/`. The Mangalashtak, Himalayan vows and Palace by moonlight designs open with eight six-second scenes. Use **Other events** to add, remove and edit ceremonies. Reception and dinner follow the wedding. Adding photos creates a portrait scene. Use the scene selector to jump, the speaker to preview the original instrumental score, and **Card** to check the static design. **Include music in MP4** controls the downloaded soundtrack independently. MP4 films are always vertical at 720 × 1280. Paper sizes, colour settings and manual placement apply to static output. The locally bundled illustrations, score and encoder work without an upload.
+Select **चित्रफीत** or **Films** in the gallery or visit `marathi-wedding-invitation-video/`. The 15 films include a Konkan postcard, a Marathi newspaper, a boarding pass, an unfolding Paithani scroll, an animated calendar and a cinema countdown. The three original films open with palace doors, mountain mist and a circular reveal. Use **Other events** to add, remove and edit ceremonies. Reception and dinner follow the wedding. Open **Photos and scenes** to replace a scene illustration, adjust its crop or restore the artwork. A ceremony photo follows that event when you move it. In the new films you can use a couple portrait or separate bride and groom photos on the opening frame. Sample photos are preview-only. Use the scene selector to jump, the speaker to preview the original instrumental score, and **Card** to check the static design. **Include music in MP4** controls the downloaded soundtrack independently. MP4 films are always vertical at 720 × 1280. Paper sizes, colour settings and manual placement apply to static output. The locally bundled illustrations, score and encoder work without an upload.
 
 For the ten short animations, select **अ‍ॅनिमेटेड** or **Animated** in the gallery, or open `animated-marathi-lagna-patrika/` in either language. Short animations use the same canvas motion effects in the gallery, editor and exports. The editor has a pause control. Reduced motion preferences disable autoplay.
 

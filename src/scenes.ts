@@ -1,8 +1,10 @@
-import { Data, dateText, timeText, digits, validMap } from "./data";
+import { Data, type Photo, dateText, timeText, digits, validMap } from "./data";
 import { setting } from "./stories";
 
 type Row = [string, number];
 export type Scene = {
+  slot: string;
+  photo?: Photo;
   title: string;
   image: string;
   effect: number;
@@ -24,6 +26,7 @@ export function scenes(d: Data) {
   const date = (s: string) => dateText(s).replace("दिनांक ", "");
   const result: Scene[] = [];
   const add = (
+    slot: string,
     title: string,
     image: string,
     fx: number,
@@ -34,14 +37,26 @@ export function scenes(d: Data) {
       .filter(([value]) => value.trim())
       .map(([v, size]): Row => [digits(v.trim(), d.western), size]);
     if (rows.length || inset)
-      result.push({ title, image, effect: fx, rows, inset });
+      result.push({
+        slot,
+        title,
+        image,
+        effect: fx,
+        rows,
+        inset,
+        photo: show("photos")
+          ? slot.startsWith("event-")
+            ? d.events[Number(slot.slice(6))]?.photo
+            : d.filmPhotos?.[slot]
+          : undefined,
+      });
   };
   const heading = opening ? d.heading : "";
   const hero = pair ? couple : venue;
-  add(heading || names, hero, effect, [
+  add("opening", heading || names, hero, effect, [
     [heading, 50],
     [names, 79],
-    [show("date") ? date(d.date) : "", 33],
+    [show("date") ? d.when || date(d.date) : "", 33],
   ]);
   const photos = show("photos") && Object.keys(d.photos).length > 0;
   if (!d.cover) {
@@ -70,6 +85,7 @@ export function scenes(d: Data) {
         ],
       );
     add(
+      "family",
       "निमंत्रण",
       venue,
       52,
@@ -83,10 +99,14 @@ export function scenes(d: Data) {
       opening && d.ganesh ? "ganesh" : undefined,
     );
   }
-  if (photos) add("छायाचित्रे", venue, effect, [[names, 68]], "photos");
+  if (
+    photos &&
+    (d.id < 77 || (!!d.photos.couple && Object.keys(d.photos).length > 1))
+  )
+    add("portraits", "छायाचित्रे", venue, effect, [[names, 68]], "photos");
   const after: Scene[] = [];
   if (!d.cover && show("events"))
-    for (const e of d.events) {
+    for (const [index, e] of d.events.entries()) {
       const reception = /स्वागत|भोजन|reception|dinner/i.test(e.name);
       const [image, fx]: [string, number] = /हळ|हल्द|haldi/i.test(e.name)
         ? ["haldi", 55]
@@ -98,7 +118,7 @@ export function scenes(d: Data) {
               ? [d.id === 70 ? "lake" : "palace", 54]
               : [venue, effect];
       const before = result.length;
-      add(e.name || "कार्यक्रम", image, fx, [
+      add("event-" + index, e.name || "कार्यक्रम", image, fx, [
         [e.name, 66],
         [date(e.date), 36],
         [timeText(e.time), 36],
@@ -108,6 +128,7 @@ export function scenes(d: Data) {
     }
   if (show("date"))
     add(
+      "wedding",
       d.placeTitle || "मुहूर्त",
       venue,
       effect,
@@ -124,7 +145,7 @@ export function scenes(d: Data) {
     );
   result.push(...after);
   if (!d.cover && show("host"))
-    add("निमंत्रक", hero, effect, [
+    add("closing", "निमंत्रक", hero, effect, [
       [d.message, 39],
       [d.from, 30],
       [d.host, 42],
@@ -133,6 +154,21 @@ export function scenes(d: Data) {
       [d.request, 30],
       [d.closing, 36],
     ]);
-  if (!result.length) result.push({ title: "", image: hero, effect, rows: [] });
+  // A destination film announces the place early. An album and a premiere
+  // reserve the family credits for the end. Keep the user's event order.
+  function move(slot: string, before: string) {
+    const from = result.findIndex((s) => s.slot === slot);
+    if (from < 0 || !result.some((s) => s.slot === before)) return;
+    const [s] = result.splice(from, 1);
+    result.splice(
+      result.findIndex((o) => o.slot === before),
+      0,
+      s,
+    );
+  }
+  if ([77, 84, 86].includes(d.id)) move("wedding", "family");
+  if ([83, 85, 87].includes(d.id)) move("family", "closing");
+  if (!result.length)
+    result.push({ slot: "opening", title: "", image: hero, effect, rows: [] });
   return result;
 }

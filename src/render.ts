@@ -3,7 +3,14 @@ import { prepareMarathiFonts, checkCanvasFace } from "./typography";
 import { base, Data, validMap, templates } from "./data";
 import { dimensions, layout, paint, Assets } from "./draw";
 const cache = new Map<string, Promise<HTMLImageElement>>();
-export function load(src: string) {
+export async function load(src: string) {
+  // Photo data URLs belong to a draft. Never retain them in the asset cache.
+  if (src.startsWith("data:")) {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return img;
+  }
   if (!cache.has(src))
     cache.set(
       src,

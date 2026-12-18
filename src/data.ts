@@ -1,4 +1,4 @@
-import { filmIds, papers } from "./stories";
+import { filmIds, newFilmIds, papers } from "./stories";
 import { setIds, sets } from "./sets";
 import { newTemplates } from "./collection";
 import {
@@ -354,7 +354,13 @@ export function timeText(time: string, p = period(time)) {
   );
 }
 export type Photo = { url: string; x: number; y: number; zoom: number };
-export type Extra = { name: string; date: string; time: string; place: string };
+export type Extra = {
+  name: string;
+  date: string;
+  time: string;
+  place: string;
+  photo?: Photo;
+};
 export function sample(cat = 0, id = 0) {
   const theme =
     cat === 0
@@ -415,6 +421,7 @@ export function sample(cat = 0, id = 0) {
     request: "",
     closing: "",
     showSamples: true,
+    filmPhotos: {} as Record<string, Photo>,
     photos: {} as Record<string, Photo>,
     color: "",
     bg: "",
@@ -534,7 +541,7 @@ export type Data = ReturnType<typeof sample>;
 // Keep preview-only images out of the draft, batch renders and downloads.
 export function samplePhotosFor(d: Data): Data["photos"] | undefined {
   if (d.product || d.cat >= 4 || Object.keys(d.photos).length) return;
-  if (templates[d.id].portrait) return galleryPhotos(base);
+  if (templates[d.id].portrait || newFilmIds.includes(d.id)) return galleryPhotos(base);
   if (d.id === 37 || d.id === 38)
     return {
       couple: {

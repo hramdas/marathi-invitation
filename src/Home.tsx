@@ -279,8 +279,8 @@ export function Home({ path, en }: { path: string; en: boolean }) {
   galleryOrder.splice(7, 0, ...orderedSets.slice(2, 4));
   galleryOrder.splice(14, 0, ...orderedSets.slice(4));
   if (cat === 0) {
-    galleryOrder.splice(1, 0, 68, 71);
-    galleryOrder.splice(6, 0, 69, 70, 72, 73);
+    galleryOrder.splice(1, 0, 78, 83, 68, 71);
+    galleryOrder.splice(7, 0, 81, 86, 69, 70, 72, 73);
     galleryOrder.splice(13, 0, 74, 75, 76);
   }
   galleryOrder.push(
@@ -783,33 +783,38 @@ export function Home({ path, en }: { path: string; en: boolean }) {
           <p role="status" data-status=""></p>
         </div>
       </main>
-      <footer>
-        <div className="wrap">
-          <div className="footer-tools">
-            <Logo en={en} />
-            <BiodataLink t={t} />
-          </div>
-          <div className="links">
-            {[
-              ["calendar/", "मराठी दिनदर्शिका", "Marathi calendar"],
-              [
-                "edu/marathi-barakhadi-alphabets/",
-                "मराठी बाराखडी",
-                "Marathi alphabet",
-              ],
-              ["wishes/", "मराठी शुभेच्छा", "Marathi wishes"],
-            ].map((x) => (
-              <a key={x[0]} href={"https://marathit.in/" + x[0]}>
-                {t(x[1], x[2])}
-              </a>
-            ))}
-            <a href={href("privacy", en)}>{t("गोपनीयता धोरण", "Privacy")}</a>
-            <a href="https://marathit.in/contact-us/">
-              {t("आमच्याशी संपर्क", "Contact us")}
-            </a>
-          </div>
-        </div>
-      </footer>
     </>
+  );
+}
+export function Footer({ en }: { en: boolean }) {
+  const t: T = (mr, english) => (en ? english : mr);
+  return (
+    <footer>
+      <div className="wrap">
+        <div className="footer-tools">
+          <Logo en={en} />
+          <BiodataLink t={t} />
+        </div>
+        <div className="links">
+          {[
+            ["calendar/", "मराठी दिनदर्शिका", "Marathi calendar"],
+            [
+              "edu/marathi-barakhadi-alphabets/",
+              "मराठी बाराखडी",
+              "Marathi alphabet",
+            ],
+            ["wishes/", "मराठी शुभेच्छा", "Marathi wishes"],
+          ].map((x) => (
+            <a key={x[0]} href={"https://marathit.in/" + x[0]}>
+              {t(x[1], x[2])}
+            </a>
+          ))}
+          <a href={href("privacy", en)}>{t("गोपनीयता धोरण", "Privacy")}</a>
+          <a href="https://marathit.in/contact-us/">
+            {t("आमच्याशी संपर्क", "Contact us")}
+          </a>
+        </div>
+      </div>
+    </footer>
   );
 }

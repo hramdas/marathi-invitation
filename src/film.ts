@@ -1,3 +1,4 @@
+import { chapter, coverArt, portraits, framed } from "./film-layout";
 import { type Data, base } from "./data";
 import { assets, load } from "./render";
 import { motion, seconds } from "./motion";
@@ -12,6 +13,12 @@ const ease = (x: number) => {
   return u * u * (3 - 2 * u);
 };
 const colors: Record<string, string> = {
+  konkan: "#85291f",
+  wada: "#792612",
+  monsoon: "#123f35",
+  mor: "#ffdb88",
+  diwali: "#ffdf9c",
+  silk: "#ffe7b9",
   temple: "#193968",
   lake: "#53184f",
   sangeet: "#542259",
@@ -22,6 +29,12 @@ const colors: Record<string, string> = {
 };
 // Keep the clear sky above each illustration free for Marathi type.
 const safe: Record<string, [number, number, number]> = {
+  konkan: [228, 719, 539],
+  wada: [257, 707, 464],
+  monsoon: [72, 529, 578],
+  mor: [194, 844, 531],
+  diwali: [255, 805, 545],
+  silk: [165, 865, 546],
   mandap: [225, 688, 487],
   temple: [135, 615, 540],
   lake: [229, 705, 545],
@@ -34,14 +47,26 @@ const safe: Record<string, [number, number, number]> = {
 };
 
 function caption(d: Data, s: Scene, a: Assets) {
-  const [top, bottom, width] = safe[s.image];
+  const [top, bottom, width] =
+    s.photo || d.id >= 83 ? [91, 583, 546] : safe[s.image];
   const buf = document.createElement("canvas");
   buf.lang = "mr";
   buf.width = 720;
   buf.height = bottom + 35;
   const c = buf.getContext("2d")!;
-  const accent = colors[s.image] || "#8c1835";
-  const ink = s.image === "palace" ? "#fff7e1" : "#3e2230";
+  const accent =
+    d.id === 87
+      ? "#ffdc99"
+      : d.id >= 83 || s.photo
+        ? "#7b1837"
+        : colors[s.image] || "#8c1835";
+  const ink =
+    d.id === 87 ||
+    (d.id < 83 &&
+      !s.photo &&
+      ["mor", "silk", "diwali", "palace"].includes(s.image))
+      ? "#fff7e1"
+      : "#3e2230";
   const font = canvasTypeface(d.font || "SerifDev");
   const rows = s.rows.flatMap(([value, size]) => {
     const face = (size >= 43 ? "700 " : "400 ") + size + "px " + font;
@@ -60,7 +85,15 @@ function caption(d: Data, s: Scene, a: Assets) {
   const k = Math.min(1, (bottom - top) / Math.max(1, total));
   c.translate(360, (top + bottom - total * k) / 2);
   c.scale(k, k);
-  if (s.inset === "ganesh" && a.ganesh) c.drawImage(a.ganesh, -55, 0, 110, 110);
+  if (s.inset === "ganesh" && a.ganesh) {
+    if (ink === "#fff7e1") {
+      c.fillStyle = "#fff2d8";
+      c.beginPath();
+      c.arc(0, 52, 66, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.drawImage(a.ganesh, -55, 0, 110, 110);
+  }
   if (s.inset === "qr" && a.qr) c.drawImage(a.qr, -84, 0, 168, 168);
   if (s.inset === "photos") {
     const ids = portraitOrder(d.photos),
@@ -170,10 +203,23 @@ function doors(c: C, p: number, color: string) {
 }
 export async function createFilm(d: Data) {
   const timeline = scenes(d);
-  const [a, images] = await Promise.all([
+  const [a, images, replacements] = await Promise.all([
     assets(d),
     Promise.all(timeline.map((s) => load(base + "films/" + s.image + ".webp"))),
+    Promise.all(
+      timeline.map(async (s) =>
+        s.photo
+          ? { photo: s.photo, image: await load(s.photo.url) }
+          : undefined,
+      ),
+    ),
   ]);
+  const pictures = portraits(d, a);
+  const coverPictures = d.photos.couple
+    ? pictures.filter((p) => p.photo === d.photos.couple)
+    : pictures;
+  const backdrop =
+    images[timeline.findIndex((s) => s.slot === "opening")] || images[0];
   // Only retain the current caption canvas, even for long guest programmes.
   let cachedIndex = -1;
   let drawCaption: ReturnType<typeof caption>;
@@ -188,22 +234,65 @@ export async function createFilm(d: Data) {
     const scale = 1.008 + 0.055 * (i % 2 ? 1 - move : move);
     c.save();
     c.scale(c.canvas.width / 720, c.canvas.height / 1280);
-    c.drawImage(
-      images[i],
-      360 * (1 - scale),
-      740 * (1 - scale),
-      720 * scale,
-      1280 * scale,
-    );
+    const custom = replacements[i];
+    const intro = s.slot === "opening" && d.id >= 77;
+    if (intro)
+      coverArt(c, d, images[i], custom ? [custom] : coverPictures, local);
+    else if (d.id >= 83) chapter(c, d.id, backdrop, images[i], custom, local);
+    else if (custom) {
+      c.drawImage(images[i], 0, 0, 720, 1280);
+      c.fillStyle = "#fff6e9ed";
+      c.beginPath();
+      c.roundRect(45, 54, 630, 556, 26);
+      c.fill();
+      framed(
+        c,
+        custom,
+        360,
+        914 + 146 * (1 - ease(local / 0.86)),
+        588,
+        562,
+        33,
+        "#ffe4b5",
+      );
+    } else
+      c.drawImage(
+        images[i],
+        360 * (1 - scale),
+        740 * (1 - scale),
+        720 * scale,
+        1280 * scale,
+      );
     c.restore();
-    motion(c, s.effect, u);
+    if (!intro && d.id < 83) motion(c, s.effect, u);
     c.save();
     c.scale(c.canvas.width / 720, c.canvas.height / 1280);
     if (cachedIndex !== i) {
       drawCaption = caption(d, s, a);
       cachedIndex = i;
     }
-    drawCaption(c, local);
+    if (!intro) drawCaption(c, local);
+    if (!intro && d.id >= 77) {
+      // Repeat the stationery motif on the inside pages.
+      const y = 1226;
+      c.fillStyle = "#281422cc";
+      c.beginPath();
+      c.roundRect(294, y - 23, 132, 49, 24);
+      c.fill();
+      c.font = "600 25px SansDev";
+      c.fillStyle = "#fff6d8";
+      c.textAlign = "center";
+      c.fillText(i + 1 + " / " + timeline.length, 360, y + 9);
+      if (d.id === 87) {
+        for (const x of [0, 682]) {
+          c.fillStyle = "#170e19";
+          c.fillRect(x, 0, 38, 1280);
+          c.fillStyle = "#fff4d9";
+          for (let n = 0; n < 29; n++)
+            c.fillRect(x + 8, ((n * 48 + t * 48) % 1344) - 32, 22, 27);
+        }
+      }
+    }
     // Staggered pinpoints of reflected light follow the horizon.
     for (let j = 0; j < 31; j++) {
       const q = (u + j * 0.618) % 1;
@@ -218,12 +307,31 @@ export async function createFilm(d: Data) {
       c.ellipse(x, y, r * 1.5, r * 0.5, 0, 0, Math.PI * 2);
       c.fill();
     }
-    if (i === 0 && local < 1.12)
-      doors(
-        c,
-        ease(local / 1.12),
-        ["#941d3b", "#195561", "#252265"][d.id - 68],
-      );
+    if (i === 0 && local < 1.55) {
+      const reveal = ease(local / 1.55);
+      if (d.id === 68 && local < 1.12) doors(c, ease(local / 1.12), "#941d3b");
+      if (d.id === 69) {
+        // A moving bank of mountain mist clears from the summit downwards.
+        const y = reveal * 1720 - 360;
+        const fog = c.createLinearGradient(0, y, 0, y + 360);
+        fog.addColorStop(0, "#e5f5ff00");
+        fog.addColorStop(1, "#f9f7f1");
+        c.fillStyle = fog;
+        c.fillRect(0, 0, 720, 1280);
+      }
+      if (d.id === 70) {
+        c.fillStyle = "#0d1636";
+        c.beginPath();
+        c.rect(0, 0, 720, 1280);
+        c.arc(360, 648, 760 * reveal, 0, Math.PI * 2);
+        c.fill("evenodd");
+        c.strokeStyle = "#ffdb83";
+        c.lineWidth = 5;
+        c.beginPath();
+        c.arc(360, 648, 760 * reveal, 0, Math.PI * 2);
+        c.stroke();
+      }
+    }
     const fade = Math.max(
       i === 0 ? 0 : 1 - ease(local / 0.51),
       ease((local - 5.45) / 0.55),
@@ -232,7 +340,27 @@ export async function createFilm(d: Data) {
       c.globalAlpha = fade;
       c.fillStyle =
         i === timeline.length - 1 && local > 5 ? "#260e21" : "#ffefd8";
-      c.fillRect(0, 0, 720, 1280);
+      if (d.id >= 77 && !(i === timeline.length - 1 && local > 5)) {
+        c.globalAlpha = 1;
+
+        switch (d.id % 4) {
+          case 0:
+            c.fillRect(0, 0, 720 * fade, 1280);
+            break;
+          case 1:
+            c.fillRect(0, 0, 720, 1280 * fade);
+            break;
+          case 2:
+            c.beginPath();
+            c.rect(0, 0, 720, 1280);
+            c.arc(360, 640, 750 * (1 - fade), 0, Math.PI * 2);
+            c.fill("evenodd");
+            break;
+          default:
+            c.fillRect(0, 0, 720, 640 * fade);
+            c.fillRect(0, 1280 - 640 * fade, 720, 640 * fade);
+        }
+      } else c.fillRect(0, 0, 720, 1280);
     }
     c.restore();
   }

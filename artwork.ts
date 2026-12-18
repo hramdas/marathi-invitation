@@ -1,4 +1,5 @@
-import { papers, setting } from "./src/stories";
+import { coverArt, portraits as coverPictures } from "./src/film-layout";
+import { newFilmIds, papers, setting } from "./src/stories";
 import { stationery } from "./art";
 import { galleryPhotos } from "./src/portraits";
 import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
@@ -103,7 +104,18 @@ export async function previews(out: string) {
       const c = createCanvas(width, Math.round((width * size[1]) / size[0])),
         ctx = c.getContext("2d") as unknown as CanvasRenderingContext2D;
       const plan = layout(ctx, d, cover);
-      if (poster && cat === 0) {
+      if (poster && newFilmIds.includes(t.id) && cat === 0) {
+        ctx.save();
+        ctx.scale(width / 720, c.height / 1280);
+        coverArt(
+          ctx,
+          d,
+          poster as any,
+          coverPictures({ ...d, photos }, { photos: portraits as any }),
+          3,
+        );
+        ctx.restore();
+      } else if (poster && cat === 0) {
         ctx.drawImage(poster as any, 0, 0, width, c.height);
         ctx.fillStyle = t.id === 70 ? "#ffe6a7" : t.accent;
         ctx.textAlign = "center";

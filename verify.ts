@@ -72,6 +72,12 @@ for (const path of paths)
     );
     assert.equal($("h1").length, 1, dir);
     assert.equal($(".tile").length, templates.length, dir);
+    assert.equal($("#editor-root ~ footer").length, 1, dir);
+    assert.equal(
+      $(".tile .choose .primary[data-start]:not([data-preview])").length,
+      templates.length,
+      dir,
+    );
     assert.equal($("[data-filter='8']").length, 1);
     assert.equal($("[data-filter='9']").length, 1);
     assert.equal($("[data-filter='10']").length, 1);

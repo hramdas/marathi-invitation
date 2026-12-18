@@ -8,13 +8,21 @@ import { scenes } from "./scenes";
 const clock = (n: number) =>
   Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
 type Props = {
+  focusScene?: { slot: string };
   d: Data;
   t: T;
   scale: number;
   playing: boolean;
   toggle: () => void;
 };
-export default function FilmPlayer({ d, t, scale, playing, toggle }: Props) {
+export default function FilmPlayer({
+  d,
+  t,
+  scale,
+  playing,
+  toggle,
+  focusScene,
+}: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     audio = useRef<HTMLAudioElement>(null);
   const time = useRef(playing ? 0 : 2.4);
@@ -25,6 +33,13 @@ export default function FilmPlayer({ d, t, scale, playing, toggle }: Props) {
     [visible, show] = useState(false);
   const list = React.useMemo(() => scenes(d), [d]);
   const length = list.length * seconds;
+  const design = useRef(d.id);
+  useEffect(() => {
+    if (design.current !== d.id) {
+      time.current = playing ? 0 : 2.5;
+      design.current = d.id;
+    }
+  }, [d.id]);
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) =>
       show(entry.isIntersecting),
@@ -83,6 +98,11 @@ export default function FilmPlayer({ d, t, scale, playing, toggle }: Props) {
       track.pause();
     };
   }, [film, playing, visible, music]);
+  useEffect(() => {
+    if (!focusScene) return;
+    const index = list.findIndex((s) => s.slot === focusScene.slot);
+    if (index >= 0) jump(index * seconds + 2.4);
+  }, [focusScene]);
   function jump(next: number) {
     time.current = next;
     seek(next);

@@ -884,3 +884,64 @@ small {
   width: 18px;
   height: 18px;
 }
+.scene-photos {
+  padding: 14px;
+  background: #fff7ed;
+  border: 1px solid #ebd9c4;
+  border-radius: 15px;
+}
+.scene-photos p {
+  font-size: 14px;
+  margin: 5px 0 12px;
+}
+.scene-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: 12px;
+}
+.scene-slot {
+  min-width: 0;
+  text-align: center;
+}
+.scene-slot .upload-slot {
+  height: auto;
+  width: 100%;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+.scene-slot .upload-slot img {
+  display: block;
+  object-fit: cover;
+  object-position: center 62%;
+  height: 95px;
+  width: 100%;
+  border-radius: 8px;
+}
+.scene-slot .tools {
+  justify-content: center;
+  margin: 4px 0;
+}
+.scene-slot button {
+  gap: 3px;
+  font-size: 14px;
+  padding: 6px;
+}
+.scene-slot summary {
+  font-size: 14px;
+  color: var(--wine);
+  cursor: pointer;
+}
+.scene-slot input[type="range"] {
+  width: 100%;
+  min-width: 0;
+}
+@media print {
+  footer {
+    display: none !important;
+  }
+}
+@media (max-width: 800px) {
+  #editor-root:not(:empty) ~ footer {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}

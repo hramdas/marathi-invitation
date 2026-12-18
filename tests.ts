@@ -48,9 +48,9 @@ assert.match(timeText("19:00"), /संध्याकाळी 7/);
 assert(validMap("https://maps.app.goo.gl/example"));
 assert(!validMap("javascript:alert(1)"));
 assert(!validMap("https://www.google.com.example.org/"));
-assert.equal(templates.length, 77);
+assert.equal(templates.length, 89);
 assert.equal(new Set(setIds).size, 12);
-assert.equal(animatedIds.length, 13);
+assert.equal(animatedIds.length, 25);
 for (const [image, video] of sets) {
   assert.equal(companion(image), video);
   assert.equal(companion(video), image);
@@ -72,13 +72,22 @@ for (const id of filmIds) {
     timeline = scenes(d);
   assert.equal(timeline.length, 8);
   assert.equal(timeline[0].image, setting(id).couple);
-  assert.equal(timeline[1].inset, "ganesh");
+  assert.equal(timeline.find((s) => s.slot === "family")?.inset, "ganesh");
   assert.deepEqual(
-    timeline.slice(2, 5).map((s) => s.image),
+    timeline
+      .filter((s) => s.slot.startsWith("event-"))
+      .slice(0, 3)
+      .map((s) => s.image),
     ["haldi", "mehendi", "sangeet"],
   );
-  assert.equal(timeline[5].image, setting(id).venue);
-  assert.equal(timeline[6].title, "स्वागत समारंभ");
+  assert.equal(
+    timeline.find((s) => s.slot === "wedding")?.image,
+    setting(id).venue,
+  );
+  assert.equal(
+    timeline.filter((s) => s.slot.startsWith("event-")).at(-1)?.title,
+    "स्वागत समारंभ",
+  );
   assert.equal(scenes({ ...d, cover: true }).length, 2);
   assert.equal(scenes({ ...d, events: [] }).length, 4);
   const edited = {
@@ -97,10 +106,23 @@ for (const id of filmIds) {
     western: true,
   };
   const custom = scenes(edited);
-  assert.equal(custom[2].inset, "photos");
-  assert.equal(custom[3].image, "mehendi");
-  assert(custom[3].rows.some(([v]) => v.includes("2028")));
-  assert.equal(custom[4].inset, "qr");
+  assert.equal(
+    custom.some((s) => s.inset === "photos"),
+    id < 77,
+  );
+  const event = custom.find((s) => s.slot === "event-0")!;
+  assert.equal(event.image, "mehendi");
+  assert(event.rows.some(([v]) => v.includes("2028")));
+  assert.equal(custom.find((s) => s.slot === "wedding")?.inset, "qr");
+  const photo = edited.photos.groom;
+  const replaced = {
+    ...d,
+    filmPhotos: { opening: photo },
+    events: d.events.map((e, i) => (i === 0 ? { ...e, photo } : e)).reverse(),
+  };
+  assert.equal(scenes(replaced)[0].photo, photo);
+  assert.equal(scenes(replaced).find((s) => s.image === "haldi")?.photo, photo);
+  assert(!scenes({ ...replaced, hide: ["photos"] }).some((s) => s.photo));
   const hidden = scenes({
     ...edited,
     hide: ["groom", "start", "date", "events", "photos", "host"],

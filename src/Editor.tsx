@@ -1,4 +1,4 @@
-import { filmIds } from "./stories";
+import { filmIds, newFilmIds } from "./stories";
 import { scenes } from "./scenes";
 import { companion } from "./sets";
 import { animatedIds } from "./animated";
@@ -44,6 +44,7 @@ import {
   Languages,
 } from "lucide-react";
 import {
+  base,
   samplePhotosFor,
   T,
   Data,
@@ -60,6 +61,7 @@ import {
   digits,
   validMap,
 } from "./data";
+import { updateEntry, bufferPending, type EditorEntry } from "./editor-state";
 import { draft } from "./storage";
 import { textOf } from "./draw";
 import {
@@ -77,6 +79,7 @@ const FilmPlayer = React.lazy(() => import("./FilmPlayer"));
 const Workshop = React.lazy(() => import("./Workshop"));
 export default function Editor({
   source,
+  entry,
   inserted,
   initial,
   preview,
@@ -85,6 +88,7 @@ export default function Editor({
   toggle,
   close,
 }: {
+  entry: EditorEntry;
   initial: Data;
   source?: string;
   inserted?: string;
@@ -97,7 +101,7 @@ export default function Editor({
   const [d, set] = useState(initial),
     [past, history] = useState<Data[]>([]),
     [future, redo] = useState<Data[]>([]);
-  const [view, tab] = useState(false),
+  const [view, tab] = useState(entry.view ?? false),
     [modal, dialog] = useState(preview ? "sample" : ""),
     [scale, zoom] = useState(1);
   const [pages, setPages] = useState<HTMLCanvasElement[]>([]),
@@ -109,13 +113,16 @@ export default function Editor({
     [saved, savedSet] = useState<Data>(),
     [format, choose] = useState("png");
   const [panel, expand] = useState(
-      inserted
-        ? inserted === "verse"
-          ? "start"
-          : "host"
-        : templates[initial.id].portrait || [37, 38].includes(initial.id)
-          ? "photos"
-          : "groom",
+      entry.panel ??
+        (inserted
+          ? inserted === "verse"
+            ? "start"
+            : "host"
+          : templates[initial.id].portrait ||
+              [37, 38].includes(initial.id) ||
+              newFilmIds.includes(initial.id)
+            ? "photos"
+            : "groom"),
     ),
     [manual, showText] = useState(false);
   const overlay = useRef<HTMLDialogElement>(null),
@@ -139,9 +146,17 @@ export default function Editor({
   useEffect(() => () => job.current?.abort(), []);
   const samples = React.useMemo(() => samplePhotosFor(d), [d]);
   const demo =
-    samples && d.showSamples && !d.hide.includes("photos")
+    samples &&
+    d.showSamples &&
+    !(film && d.filmPhotos?.opening) &&
+    !d.hide.includes("photos")
       ? samples
       : undefined;
+  const filmPreview = React.useMemo(
+    () => (demo ? { ...d, photos: demo } : d),
+    [d, demo],
+  );
+  const [focusScene, focus] = useState<{ slot: string }>();
   const sampleHint = t(
     "नमुन्यातील फोटो फक्त पूर्वावलोकनासाठी आहेत. डाउनलोड आणि छपाईसाठी स्वतःचे फोटो निवडा.",
     "Sample photos are for preview only. Add your own photos to include them in downloads and prints.",
@@ -275,7 +290,22 @@ export default function Editor({
       }
     });
   const [autoLabel, status] = useState("");
-  const persisted = useRef(initial);
+  useEffect(() => {
+    updateEntry(entry, {
+      id: d.id,
+      cover: d.cover,
+      preview: sampleMode,
+      en,
+      panel,
+      view,
+    });
+  }, [entry, d.id, d.cover, sampleMode, en, panel, view]);
+  const linkDraft = (savedId: string, updated: number) =>
+    updateEntry(entry, { savedId, updated });
+  const persisted = useRef<Data | undefined>(
+    entry.pending ? undefined : initial,
+  );
+  const committed = useRef<Data | undefined>(persisted.current);
   const pending = useRef<number | undefined>(undefined);
   const refresh = () =>
     draft("get")
@@ -287,8 +317,9 @@ export default function Editor({
     const card = latest.current;
     if (!auto || card === persisted.current || sampleMode) return;
     persisted.current = card;
-    void draft("auto", card)
+    void draft("auto", card, linkDraft)
       .then(() => {
+        committed.current = card;
         status(t("जतन झाले", "Saved"));
         savedSet(card);
       })
@@ -304,16 +335,26 @@ export default function Editor({
     return clearPending;
   }, [d, auto, sampleMode]);
   const lastFlush = useRef(flush);
+
+  const pendingRefresh = useRef(() => {});
+  pendingRefresh.current = () => {
+    if (auto && !sampleMode && latest.current !== committed.current)
+      bufferPending(entry, latest.current);
+  };
   lastFlush.current = flush;
   useEffect(() => {
     const saveNow = () => lastFlush.current();
     const background = () => {
       if (document.visibilityState === "hidden") saveNow();
     };
-    window.addEventListener("pagehide", saveNow);
+    const pageHide = () => {
+      pendingRefresh.current();
+      saveNow();
+    };
+    window.addEventListener("pagehide", pageHide);
     document.addEventListener("visibilitychange", background);
     return () => {
-      window.removeEventListener("pagehide", saveNow);
+      window.removeEventListener("pagehide", pageHide);
       document.removeEventListener("visibilitychange", background);
       saveNow();
     };
@@ -321,7 +362,8 @@ export default function Editor({
   const save = async () => {
     clearPending();
     try {
-      await draft("put", d);
+      await draft("put", d, linkDraft);
+      committed.current = d;
       persisted.current = d;
       savedSet(d);
       status(t("जतन झाले", "Saved"));
@@ -336,6 +378,8 @@ export default function Editor({
       persisted.current = d;
       try {
         await draft("delete");
+        committed.current = d;
+        updateEntry(entry, { savedId: undefined, updated: undefined });
         await refresh();
         status("");
         tell(t("मसुदा हटवला.", "Draft deleted."));
@@ -680,7 +724,10 @@ export default function Editor({
         e.currentTarget.value = "";
         if (!file) return;
         try {
-          if (key === "ganesh") {
+          if (key.startsWith("scene:")) {
+            const url = await photoUrl(file);
+            scenePhoto(key.slice(6), { url, x: 0.5, y: 0.5, zoom: 1 });
+          } else if (key === "ganesh") {
             const ganeshImage = await photoUrl(file, "icon");
             change({
               ganeshImage,
@@ -701,7 +748,29 @@ export default function Editor({
       }}
     />
   );
-  const portraitUploads = pair && current.portrait;
+  const portraitUploads = pair && (current.portrait || film);
+  const selectScene = (slot: string) => {
+    showPaper(false);
+    setPlaying(false);
+    focus({ slot });
+  };
+  const scenePhoto = (slot: string, photo?: Photo) => {
+    const card = latest.current;
+    if (slot.startsWith("event-")) {
+      const eventIndex = Number(slot.slice(6));
+      change({
+        events: card.events.map((e, i) =>
+          eventIndex === i ? { ...e, photo } : e,
+        ),
+      });
+    } else {
+      const filmPhotos = { ...card.filmPhotos };
+      if (photo) filmPhotos[slot] = photo;
+      else delete filmPhotos[slot];
+      change({ filmPhotos });
+    }
+    selectScene(slot);
+  };
   const portraitLabel = (key: string) =>
     key === "groom"
       ? t("वराचा फोटो", "Groom photo")
@@ -960,7 +1029,7 @@ export default function Editor({
     ],
     [
       "photos",
-      t("फोटो", "Photos"),
+      film ? t("फोटो आणि दृश्ये", "Photos and scenes") : t("फोटो", "Photos"),
       Camera,
       <>
         {samples &&
@@ -997,6 +1066,86 @@ export default function Editor({
                 </label>
               );
             })}
+          </div>
+        )}
+        {film && !d.hide.includes("photos") && (
+          <div className="wide scene-photos">
+            <strong>{t("प्रत्येक दृश्यासाठी फोटो", "Photos by scene")}</strong>
+            <p>
+              {t(
+                "फोटो बदलण्यासाठी चित्रावर दाबा. हे फोटो फक्त चित्रफितीत दिसतील.",
+                "Tap a picture to replace it in the video. Your printable card stays the same.",
+              )}
+            </p>
+            <div className="scene-grid">
+              {scenes(d)
+                .filter((s) => s.slot !== "portraits")
+                .map(({ slot, title, image, photo }) => (
+                  <div key={slot} className="scene-slot">
+                    <label className="upload-slot">
+                      <img
+                        alt=""
+                        src={photo?.url || base + "films/" + image + ".webp"}
+                      />
+                      <strong>{title}</strong>
+                      <span>{t("फोटो बदला", "Replace photo")}</span>
+                      {fileInput(
+                        "scene:" + slot,
+                        t("दृश्याचा फोटो", "Scene photo") + " · " + title,
+                      )}
+                    </label>
+                    <div className="tools">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectScene(slot);
+                          if (matchMedia("(max-width: 800px)").matches)
+                            tab(true);
+                        }}
+                      >
+                        <Eye size={14} />
+                        {t("पाहा", "View")}
+                      </button>
+                      {photo && (
+                        <button
+                          aria-label={
+                            t("मूळ चित्र", "Reset image") + " · " + title
+                          }
+                          onClick={() => scenePhoto(slot)}
+                        >
+                          <RotateCcw size={17} />
+                        </button>
+                      )}
+                    </div>
+                    {photo && (
+                      <details>
+                        <summary>{t("फोटो जुळवा", "Adjust crop")}</summary>
+                        {(["zoom", "x", "y"] as const).map((k, i) => (
+                          <label key={k}>
+                            {t(
+                              ["आकार", "आडवे", "उभे"][i],
+                              ["Zoom", "Horizontal", "Vertical"][i],
+                            )}
+                            <input
+                              type="range"
+                              min={i ? 0 : 1}
+                              max={i ? 1 : 3}
+                              step=".01"
+                              value={photo[k]}
+                              onChange={(e) =>
+                                scenePhoto(slot, {
+                                  ...photo,
+                                  [k]: Number(e.target.value),
+                                })
+                              }
+                            />
+                          </label>
+                        ))}
+                      </details>
+                    )}
+                  </div>
+                ))}
+            </div>
           </div>
         )}
         {(portraitUploads
@@ -1234,7 +1383,8 @@ export default function Editor({
           fallback={<p>{t("चित्रफीत तयार होत आहे…", "Preparing film…")}</p>}
         >
           <FilmPlayer
-            d={d}
+            d={filmPreview}
+            focusScene={focusScene}
             t={t}
             scale={scale}
             playing={playing}
@@ -1497,7 +1647,11 @@ export default function Editor({
               onChange={(e) => {
                 const id = +e.target.value;
                 change({ id, shifts: {} });
-                if (templates[id].portrait || [37, 38].includes(id))
+                if (
+                  templates[id].portrait ||
+                  [37, 38].includes(id) ||
+                  filmIds.includes(id)
+                )
                   expand("photos");
               }}
             >
@@ -1554,7 +1708,7 @@ export default function Editor({
           {sections
             .filter(([key]) => !d.product || ["design", "photos"].includes(key))
             .sort(([a], [b]) =>
-              current.portrait
+              current.portrait || film
                 ? Number(b === "photos") - Number(a === "photos")
                 : 0,
             )

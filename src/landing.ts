@@ -344,8 +344,8 @@ export const pages: Landing[] = [
     slug: filmSlug,
     title: ["मराठी लग्नपत्रिका व्हिडिओ बनवा", "Marathi wedding invitation films"],
     intro: [
-      "हळद, मेहंदी, संगीत, लग्न आणि स्वागत समारंभासाठी स्वतंत्र दृश्ये असलेली चित्रफीत तयार करा. फुलांचा मंडप, हिमालय किंवा राजवाडा निवडा.",
-      "Make a vertical Marathi wedding invitation video with a rose mandap, a Himalayan temple or a moonlit palace. Give each ceremony its own illustrated scene.",
+      "हळद, मेहंदी, संगीत, लग्न आणि स्वागत समारंभासाठी स्वतंत्र दृश्ये असलेली चित्रफीत तयार करा. पैठणी, कोकण, लग्नवार्ता किंवा आठवणींची वही निवडा आणि प्रत्येक दृश्यात तुमचे फोटो लावा.",
+      "Choose from 15 Marathi wedding films including a coastal postcard, a newspaper and a photo album. Replace photos for each ceremony and save your vertical MP4.",
     ],
     tip: [
       "‘इतर कार्यक्रम’ मध्ये प्रत्येक सोहळ्याची वेळ व ठिकाण भरा. नको असलेले कार्यक्रम काढा, चित्रफीत पाहा आणि MP4 डाउनलोड करा.",

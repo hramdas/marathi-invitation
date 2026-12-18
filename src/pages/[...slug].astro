@@ -1,7 +1,7 @@
 ---
 import { paths, locales, route, canonical, metadata } from "../site";
 import { base } from "../data";
-import { Home } from "../Home";
+import { Home, Footer } from "../Home";
 import "../fonts.css";
 import "../style.css";
 import sans from "@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2?url";
@@ -68,6 +68,7 @@ const { heading, summary, url, image, language, json } = metadata(path, en);
       <Home path={path} en={en} />
     </div>
     <div id="editor-root"></div>
+    <Footer en={en} />
     <script>
       import "../client";
     </script>

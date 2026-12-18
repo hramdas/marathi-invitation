@@ -390,7 +390,13 @@ export function motion(c: Context, id: number, t: number) {
     c.translate(0, 1620 * (1 - k));
     c.scale(1, k);
   }
-  if (id === 68) flowers(c, unit(t), false);
+  if (id >= 77 && id <= 88) {
+    const effects = [52, 55, 64, 62, 54, 65, 62, 64, 52, 52, 54, 52];
+    const effect = effects[id - 77];
+    if (effect === 52 || effect === 55) flowers(c, unit(t), effect === 55);
+    else if (effect === 54) fireworks(c, unit(t));
+    else matchingMotion(c, effect, unit(t), h, w);
+  } else if (id === 68) flowers(c, unit(t), false);
   else if (id === 69) butterflies(c, unit(t));
   else if (id === 70) fireworks(c, unit(t));
   else if (id >= 62) matchingMotion(c, id, unit(t), h, w);
