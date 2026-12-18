@@ -290,6 +290,11 @@ export function dimensions(d: Data) {
   if (d.product === "banner" && !d.cover) return [1920, 1080];
   return [sizes[d.size][2], sizes[d.size][3]];
 }
+export function sampleDimensions(d: Data, cover = false) {
+  const width = cover ? 648 : 480;
+  const [w, h] = dimensions(d);
+  return [width, Math.round((width * h) / w)] as const;
+}
 export function layout(ctx: C, d: Data, cover = false) {
   const t = templates[d.id],
     height = (dimensions(d)[1] * 1080) / dimensions(d)[0];

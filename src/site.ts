@@ -1,14 +1,15 @@
 import { eventIds } from "./occasions";
-import { base, categories, templates, type T } from "./data";
-import { title, description, readings, faqs } from "./content";
-import { pages, templatePages } from "./landing";
+import { base, categories, sample, templates, type T } from "./data";
+import { occasions, readings, faqs } from "./content";
+import { overrides, pages } from "./landing";
+import { sampleDimensions } from "./draw";
+import { animatedIds } from "./animated";
 
 export const paths = [
   "",
   ...categories.map((c) => c[0]),
   ...readings.map((r) => r[0]),
   ...pages.map((p) => p.slug),
-  ...templatePages.map((p) => p.slug),
   "privacy",
 ];
 export const locales = [false, true];
@@ -23,19 +24,15 @@ export const imageName = (id: number, cat = 0, cover = false) =>
   (cover ? "cover" : cat ? cat + "-" : "card") + id + ".webp";
 export function info(path: string, en: boolean) {
   const t: T = (mr, eng) => (en ? eng : mr);
-  const design = templatePages.find((x) => x.slug === path);
-  const cat =
-    design?.cat ??
-    Math.max(
-      0,
-      categories.findIndex((c) => c[0] === path),
-    );
+  const cat = Math.max(
+    0,
+    categories.findIndex((c) => c[0] === path),
+  );
   const c = categories[cat],
     r = readings.find((x) => x[0] === path);
   const landing = pages.find((x) => x.slug === path);
-  const special = landing || design;
-  const name = special
-    ? t(...special.title)
+  const name = landing
+    ? t(...landing.title)
     : r
       ? t(r[1], r[2])
       : path === "privacy"
@@ -43,43 +40,37 @@ export function info(path: string, en: boolean) {
         : !path
           ? t("मराठी लग्नपत्रिका", "Marathi invitation maker")
           : t(c[1], c[2]);
-  const heading = !path
-    ? t(title, "Free Marathi Wedding Invitation Maker | Marathit.in")
-    : r || special || path === "privacy"
-      ? name + " | Marathit.in"
-      : t(
-          name + " ऑनलाइन बनवा | Marathi " + c[2] + " Invitation",
-          "Marathi " + name + " Invitation Maker | Marathit.in",
-        );
-  const summary = special
-    ? t(...special.intro)
+  const occasion = occasions[path];
+  const pageTitle = !path
+    ? t(
+        "मराठी लग्नपत्रिका मोफत ऑनलाइन बनवा",
+        "Free Marathi Wedding Invitation Maker",
+      )
+    : occasion
+      ? t(...occasion.title)
+      : name;
+  const heading = pageTitle + " | Marathit.in";
+  const summary = landing
+    ? t(...landing.intro)
     : r
       ? t(r[3], r[5])
-      : !path
-        ? t(
-            description,
-            `Create Marathi wedding invitations online for free. Choose from ${eventIds[0].length} designs, add photos and download a PDF or image without a watermark.`,
-          )
+      : occasion
+        ? t(...occasion.description)
         : path === "privacy"
           ? t(
               "तुमची पत्रिका, फोटो व मसुदे या उपकरणावर कसे साठवले जातात ते जाणून घ्या.",
               "Learn how invitation photos, favourites and drafts are stored locally and how to remove them.",
             )
           : t(
-              c[1] +
-                " निमंत्रणासाठी मराठी डिझाइन निवडा. " +
-                c[6].replace(/\s+/g, " ") +
-                " फोटो किंवा PDF मोफत डाउनलोड करा.",
-              "Create a Marathi " +
-                c[2].toLowerCase() +
-                " invitation with editable wording, a date, venue and directions. Download your card as an image or PDF.",
+              "मराठी लग्नपत्रिकेसाठी पारंपरिक किंवा आधुनिक डिझाइन निवडा. नावे, फोटो व मुहूर्त जोडा आणि वॉटरमार्कशिवाय फोटो, PDF किंवा व्हिडिओ मोफत डाउनलोड करा.",
+              `Choose from ${eventIds[0].length} Marathi wedding invitation designs. Add photos, names and ceremony details, then download a free image, PDF or video without a watermark.`,
             );
-  const featured = design?.id ?? landing?.designs[0] ?? eventIds[cat][0];
-  return { cat, c, r, landing, design, name, heading, summary, featured, t };
+  const featured = landing?.designs[0] ?? eventIds[cat][0];
+  return { cat, c, r, landing, name, heading, summary, featured, t };
 }
 
 export function metadata(path: string, en: boolean) {
-  const { heading, summary, name, t, featured, landing, design, cat } = info(
+  const { heading, summary, name, t, featured, landing, cat, c, r } = info(
     path,
     en,
   );
@@ -90,17 +81,43 @@ export function metadata(path: string, en: boolean) {
     host +
     "samples/" +
     (landing ? landing.slug + ".webp" : imageName(featured, cat, !path));
+  // Video designs use a 9:16 poster as their preview image.
+  const [imageWidth, imageHeight] =
+    path && animatedIds.includes(featured)
+      ? [480, 853]
+      : sampleDimensions(
+          { ...sample(cat, featured), ...overrides(landing) },
+          !path,
+        );
+  const template = templates[featured];
+  const imageAlt = landing
+    ? t(template.mr + " · " + name, template.en + " · " + name)
+    : t(
+        template.mr + " · " + c[1] + " नमुना",
+        template.en + " · " + c[2] + " invitation preview",
+      );
+  const primaryImage = {
+    "@type": "ImageObject",
+    "@id": url + "#image",
+    contentUrl: image,
+    url: image,
+    caption: imageAlt,
+    width: imageWidth,
+    height: imageHeight,
+    inLanguage: "mr-IN",
+  };
   const page = {
-    "@type":
-      path === "privacy" ? "WebPage" : design ? "ItemPage" : "CollectionPage",
+    "@type": path === "privacy" || r ? "WebPage" : "CollectionPage",
     "@id": url + "#page",
     name: heading,
     description: summary,
     inLanguage: language,
     url,
     image,
+    primaryImageOfPage: { "@id": primaryImage["@id"] },
+    ...(path && { breadcrumb: { "@id": url + "#breadcrumbs" } }),
   };
-  const graph: object[] = [page];
+  const graph: object[] = [page, primaryImage];
   if (!path)
     graph.push(
       {
@@ -125,6 +142,7 @@ export function metadata(path: string, en: boolean) {
   else
     graph.push({
       "@type": "BreadcrumbList",
+      "@id": url + "#breadcrumbs",
       itemListElement: [
         {
           "@type": "ListItem",
@@ -142,26 +160,19 @@ export function metadata(path: string, en: boolean) {
         "@type": "ListItem",
         position: i + 1,
         name: t(templates[id].mr, templates[id].en),
-        url:
-          templatePages[id].cat === cat
-            ? canonical(templatePages[id].slug, en)
-            : url + "#editor-" + id,
+        // Designs open in the editor on this page instead of their own URL.
+        url: url + "#editor-" + id,
         image: host + "samples/" + imageName(id, cat),
       })),
-    });
-  if (design)
-    graph.push({
-      "@type": "ImageObject",
-      name,
-      caption: summary,
-      contentUrl: image,
-      inLanguage: "mr-IN",
     });
   return {
     heading,
     summary,
     url,
     image,
+    imageAlt,
+    imageWidth,
+    imageHeight,
     language,
     json: JSON.stringify({
       "@context": "https://schema.org",

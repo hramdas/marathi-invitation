@@ -1,0 +1,7 @@
+---
+import Redirect from "../../Redirect.astro";
+import { legacyRedirects } from "../../legacy";
+export const getStaticPaths = () => legacyRedirects(false);
+---
+
+<Redirect {...Astro.props} />

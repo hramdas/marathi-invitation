@@ -30,13 +30,13 @@ import {
   Check,
 } from "lucide-react";
 import { base, categories, templates, sample, type T } from "./data";
-import { setIds, setsSlug, companion } from "./sets";
+import { setIds, setsSlug } from "./sets";
 import { animatedIds, animatedSlug } from "./animated";
 import { maharashtraIds } from "./maharashtra";
 import { optionsFor } from "./phrases";
 import { faqs, readings } from "./content";
 import { info, href, imageName } from "./site";
-import { pages, templatePages, overrides } from "./landing";
+import { pages, overrides } from "./landing";
 import { dimensions, textOf } from "./draw";
 const shortcuts: [string, string][] = [
   ["नमुने", "Wedding cards"],
@@ -87,6 +87,15 @@ function BiodataLink({ t, compact = false }: { t: T; compact?: boolean }) {
   );
 }
 
+// Pages where readers are planning a wedding, so a biodata is a likely need.
+export const biodataPaths = [
+  "",
+  "wedding",
+  "engagement",
+  "lagna-patrika-majkur",
+  "lagna-patrika-format-in-marathi",
+  "maharashtrian-lagna-patrika",
+];
 function BiodataBanner({ t }: { t: T }) {
   return (
     <aside className="bio-banner wrap" aria-labelledby="bio-heading">
@@ -191,15 +200,11 @@ function Flourish({ ganesh = false }: { ganesh?: boolean }) {
   );
 }
 export function Home({ path, en }: { path: string; en: boolean }) {
-  const { cat, c, r, design, landing, name, summary, featured, t } = info(
-    path,
-    en,
-  );
+  const { cat, c, r, landing, name, summary, featured, t } = info(path, en);
   const choices = optionsFor(path);
   const preset = overrides(landing);
   const options = JSON.stringify(preset);
   const example = { ...sample(cat, featured), ...preset };
-  const special = landing || design;
   const [heroWidth, heroHeight] = animatedIds.includes(featured)
     ? [480, 853]
     : dimensions(example);
@@ -273,23 +278,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
         );
       }),
   );
-  const matchingDesign = design && companion(design.id);
-  const selected =
-    landing?.designs ??
-    (design
-      ? [
-          design.id,
-          ...(matchingDesign === undefined ? [] : [matchingDesign]),
-          ...order
-            .filter(
-              (id) =>
-                templates[id].group === templates[design.id].group &&
-                id !== design.id &&
-                id !== matchingDesign,
-            )
-            .slice(0, matchingDesign === undefined ? 3 : 2),
-        ]
-      : []);
+  const selected = landing?.designs ?? [];
   const visible = [...new Set([...selected, ...order])].map(
     (id) => templates[id],
   );
@@ -323,7 +312,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
             <span aria-hidden="true">›</span> {name}
           </div>
         )}
-        {special ? (
+        {landing ? (
           <>
             <section className="feature wrap">
               <div>
@@ -333,9 +322,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                 <div className="actions">
                   <button className="primary" data-start={featured}>
                     <PenLine size={19} />
-                    {landing
-                      ? t(...landing.action)
-                      : t("हे डिझाइन निवडा", "Use this design")}
+                    {t(...landing.action)}
                   </button>
                   <a className="secondary" href="#designs">
                     {t("डिझाइन्स पाहा", "See designs")}
@@ -371,11 +358,9 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                 )}
               </button>
             </section>
-            {landing && (
-              <aside className="tip wrap">
-                <p>{t(...landing.tip)}</p>
-              </aside>
-            )}
+            <aside className="tip wrap">
+              <p>{t(...landing.tip)}</p>
+            </aside>
             <details
               className="example wrap"
               open={path === "lagna-patrika-format-in-marathi"}
@@ -633,15 +618,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                 >
                   <Heart size={20} />
                 </button>
-                <h3>
-                  {templatePages[id].cat !== cat ? (
-                    t(mr, english)
-                  ) : (
-                    <a href={href(templatePages[id].slug, en)}>
-                      {t(mr, english)}
-                    </a>
-                  )}
-                </h3>
+                <h3>{t(mr, english)}</h3>
                 <div className="choose">
                   <button
                     className="secondary"
@@ -675,9 +652,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
             )}
           </p>
         </section>
-        {["", "wedding", "engagement"].includes(path) && (
-          <BiodataBanner t={t} />
-        )}
+        {biodataPaths.includes(path) && <BiodataBanner t={t} />}
         {path && categories.some((a) => a[0] === path) && (
           <article className="narrow">
             <h2>{t(c[1] + " मजकूर नमुना", c[2] + " invitation sample")}</h2>
@@ -807,6 +782,8 @@ export function Footer({ en }: { en: boolean }) {
         </div>
         <div className="links">
           {[
+            ["", "मराठीत.in मुखपृष्ठ", "Marathit.in home"],
+            ["blog/", "मराठी लेख", "Marathi articles"],
             ["calendar/", "मराठी दिनदर्शिका", "Marathi calendar"],
             [
               "edu/marathi-barakhadi-alphabets/",
@@ -820,7 +797,7 @@ export function Footer({ en }: { en: boolean }) {
             </a>
           ))}
           <a href={href("privacy", en)}>{t("गोपनीयता धोरण", "Privacy")}</a>
-          <a href="https://marathit.in/contact-us/">
+          <a href="https://marathit.in/contact/">
             {t("आमच्याशी संपर्क", "Contact us")}
           </a>
         </div>

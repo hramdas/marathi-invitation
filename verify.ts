@@ -5,10 +5,12 @@ import { animatedIds } from "./src/animated";
 import { strict as assert } from "node:assert";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { load } from "cheerio";
+import { loadImage } from "@napi-rs/canvas";
 import { paths, locales, canonical, host, route, href, info } from "./src/site";
 import { pages, templatePages } from "./src/landing";
 import { maharashtraIds } from "./src/maharashtra";
 import { templates, base, categories } from "./src/data";
+import { biodataPaths } from "./src/Home";
 
 const read = (file: string) => readFileSync("dist/" + file, "utf8");
 const titles = new Set<string>(),
@@ -30,6 +32,7 @@ for (const node of root.children().toArray()) {
   const loc = item.children("loc");
   const image = item.find("image\\:image > image\\:loc");
   assert.equal(loc.length, 1);
+  assert(!isNaN(Date.parse(item.children("lastmod").text())), "lastmod");
   assert.equal(image.length, 1);
   const url = loc.text();
   assert(!sitemap.has(url), "Duplicate sitemap URL " + url);
@@ -73,8 +76,25 @@ for (const path of paths)
     for (const button of $("[data-start]").toArray())
       assert(supports(cat, Number($(button).attr("data-start"))), dir);
 
-    const title = $("title").first().text(),
-      desc = $("meta[name=description]").attr("content")!;
+    const meta = (key: string) => {
+      const attr = key.startsWith("og:") ? "property" : "name";
+      const tag = $(`head > meta[${attr}="${key}"]`);
+      assert.equal(tag.length, 1, dir + " " + key);
+      const value = tag.attr("content")?.trim();
+      assert(value, dir + " empty " + key);
+      return value;
+    };
+    assert.equal($("head > title").length, 1, dir);
+    assert.equal($("head > link[rel=canonical]").length, 1, dir);
+    const title = $("head > title").text().trim(),
+      desc = meta("description");
+    assert(title.endsWith(" | Marathit.in"), title);
+    assert(!/undefined|null|\[object Object\]/.test(title + desc), dir);
+    assert.equal(meta("og:title"), title);
+    assert.equal(meta("twitter:title"), title);
+    assert.equal(meta("og:description"), desc);
+    assert.equal(meta("twitter:description"), desc);
+    assert.equal(meta("og:locale"), en ? "en_IN" : "mr_IN");
     assert(title && !titles.has(title), title);
     assert(desc && !descriptions.has(desc), desc);
     titles.add(title);
@@ -86,7 +106,7 @@ for (const path of paths)
     }
     assert.equal(
       $("main").find(biodata).length,
-      ["", "wedding", "engagement"].includes(path) ? 1 : 0,
+      biodataPaths.includes(path) ? 1 : 0,
       dir,
     );
     assert.equal($("h1").length, 1, dir);
@@ -127,19 +147,34 @@ for (const path of paths)
     }
     assert.equal($("link[rel=canonical]").attr("href"), url);
     assert.equal($(".lang").attr("href"), href(path, !en));
-    assert.equal($("meta[property='og:url']").attr("content"), url);
-    const image = $("meta[property='og:image']").attr("content")!;
+    assert.equal(meta("og:url"), url);
+    const image = meta("og:image");
     if (path !== "privacy") assert.equal(sitemap.get(url), image, url);
     assert(
       image.startsWith(host) && existsSync("dist/" + image.slice(host.length)),
       image,
     );
-    assert.equal($("meta[name='twitter:image']").attr("content"), image);
-    assert(
-      JSON.parse($("script[type='application/ld+json']").text())["@graph"].some(
-        (item: { url: string }) => item.url === url,
-      ),
+    assert.equal(meta("twitter:image"), image);
+    assert.equal(meta("twitter:image:alt"), meta("og:image:alt"));
+    assert.equal(meta("og:image:type"), "image/webp");
+    const { width, height } = await loadImage(
+      "dist/" + image.slice(host.length),
     );
+    assert.equal(meta("og:image:width"), String(width), image);
+    assert.equal(meta("og:image:height"), String(height), image);
+    const graph = JSON.parse(
+      $("head > script[type='application/ld+json']").text(),
+    )["@graph"];
+    const byId = (id: string) =>
+      graph.find((item: { "@id"?: string }) => item["@id"] === id);
+    const page = byId(url + "#page");
+    assert.equal(page.url, url);
+    assert.equal(page.name, title);
+    assert.equal(page.description, desc);
+    assert.equal(page.inLanguage, en ? "en-IN" : "mr-IN");
+    assert.equal(byId(page.primaryImageOfPage["@id"]).contentUrl, image);
+    if (path)
+      assert.equal(byId(page.breadcrumb["@id"])["@type"], "BreadcrumbList");
     for (const lang of ["mr-IN", "en-IN", "x-default"])
       assert.equal(
         $(`link[hreflang="${lang}"]`).attr("href"),
@@ -167,17 +202,18 @@ for (const path of paths)
     assert(js > 0 && js < 16000, "Initial JS budget exceeded on " + dir);
     maxJs = Math.max(js, maxJs);
     if (!path) {
-      for (const p of [...pages, ...templatePages.filter((p) => !p.cat)])
+      for (const p of pages)
         assert(
           $(`a[href="${href(p.slug, en)}"]`).length,
           "missing link to " + p.slug,
         );
     }
-    if (cat && path === categories[cat][0]) {
-      for (const p of templatePages.filter((p) => p.cat === cat))
-        assert($(`a[href="${href(p.slug, en)}"]`).length, p.slug);
-    }
-    if (landing || path.startsWith("templates/")) {
+    assert.equal(
+      $(`a[href^="${base}templates/"],a[href^="${base}en/templates/"]`).length,
+      0,
+      dir,
+    );
+    if (landing) {
       assert.equal($(".feature .primary").attr("data-start"), String(featured));
       assert.equal(
         $(".featuredCard img").attr("src"),
@@ -203,6 +239,25 @@ for (const path of paths)
       );
     }
   }
+// Retired design pages must forward to a live gallery page and open the design.
+for (const { slug, id } of templatePages)
+  for (const en of locales) {
+    const dir = route(slug, en);
+    assert(!listed.includes(canonical(slug, en)), "Sitemap lists " + dir);
+    const $ = load(read(dir + "index.html"));
+    const refresh = $('meta[http-equiv="refresh"]').attr("content") ?? "";
+    const target = refresh.replace(/^0; url=/, "");
+    assert(target.endsWith("#editor-" + id), dir + " " + refresh);
+    const page = target.slice(base.length).split("#")[0];
+    assert(existsSync("dist/" + page + "index.html"), dir + " -> " + target);
+    assert.equal($("link[rel=canonical]").attr("href"), host + page, dir);
+    const live = load(read(page + "index.html"));
+    assert.equal(
+      live(`.tile[data-id="${id}"] .choose .primary[data-start]`).length,
+      1,
+      dir,
+    );
+  }
 console.log(
-  `Verified ${titles.size} pages, ${listed.length} sitemap entries, bilingual alternates, links, image assets, SEO and editor presets. Initial JS up to ${maxJs} bytes.`,
+  `Verified ${titles.size} pages, ${templatePages.length * 2} redirects, ${listed.length} sitemap entries, bilingual alternates, links, image assets, SEO and editor presets. Initial JS up to ${maxJs} bytes.`,
 );

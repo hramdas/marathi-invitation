@@ -1,0 +1,25 @@
+---
+// An instant meta refresh is treated by search engines as a permanent
+// redirect, and it works on static hosting where the target keeps its
+// #editor- fragment.
+interface Props {
+  en: boolean;
+  target: string;
+  canonical: string;
+}
+const { en, target, canonical } = Astro.props;
+---
+
+<!doctype html>
+<html lang={en ? "en" : "mr"}>
+  <head>
+    <meta charset="utf-8" />
+    <title>{en ? "Redirecting…" : "पुढे जात आहे…"}</title>
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={"0; url=" + target} />
+    <script is:inline define:vars={{ target }}>location.replace(target);</script>
+  </head>
+  <body>
+    <a href={target}>{en ? "Open this design" : "हे डिझाइन उघडा"}</a>
+  </body>
+</html>

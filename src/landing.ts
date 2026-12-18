@@ -1,7 +1,7 @@
 import { occasionDesign, occasionDesigns } from "./occasions";
 import { filmIds, filmSlug } from "./stories";
 import { setIds, setsSlug } from "./sets";
-import { weddingAnimatedIds, animatedSlug } from "./animated";
+import { weddingAnimatedIds, animatedIds, animatedSlug } from "./animated";
 import { maharashtraIds } from "./maharashtra";
 import { collection } from "./collection";
 import { templates, categories, type Data } from "./data";
@@ -343,10 +343,13 @@ export const pages: Landing[] = [
   },
   {
     slug: filmSlug,
-    title: ["मराठी लग्नपत्रिका व्हिडिओ बनवा", "Marathi wedding invitation films"],
+    title: [
+      "मराठी लग्नपत्रिका व्हिडिओ बनवा",
+      "Marathi wedding invitation video maker",
+    ],
     intro: [
-      "हळद, मेहंदी, संगीत, लग्न आणि स्वागत समारंभासाठी स्वतंत्र दृश्ये असलेली चित्रफीत तयार करा. पैठणी, कोकण, लग्नवार्ता किंवा आठवणींची वही निवडा आणि प्रत्येक दृश्यात तुमचे फोटो लावा.",
-      "Choose from 15 Marathi wedding films including a coastal postcard, a newspaper and a photo album. Replace photos for each ceremony and save your vertical MP4.",
+      "लग्नपत्रिकेचा व्हिडिओ बनवण्यासाठी पैठणी, कोकण किंवा लग्नवार्ता यांसारखे डिझाइन निवडा. प्रत्येक सोहळ्याचे फोटो जोडा आणि संगीतासह MP4 जतन करा.",
+      "Make a Marathi wedding invitation video with a Konkan postcard, newspaper or photo album. Add ceremony photos and download an MP4 with music.",
     ],
     tip: [
       "‘इतर कार्यक्रम’ मध्ये प्रत्येक सोहळ्याची वेळ व ठिकाण भरा. नको असलेले कार्यक्रम काढा, चित्रफीत पाहा आणि MP4 डाउनलोड करा.",
@@ -362,7 +365,7 @@ export const pages: Landing[] = [
     title: ["अ‍ॅनिमेटेड मराठी लग्नपत्रिका", "Animated Marathi wedding invitations"],
     intro: [
       "गुलाबाच्या पाकळ्या, मोरपैठणी, फुलपाखरे किंवा आकाशकंदील निवडा. नावे, फोटो आणि विवाहाचा मुहूर्त घालून लग्नपत्रिकेचा व्हिडिओ मोफत बनवा.",
-      "Make a Marathi wedding video with fireworks, peacocks, butterflies, glowing lamps or lanterns. Add your names, photos and wedding details, then download an MP4 or looping GIF.",
+      "Animate your Marathi wedding invitation with petals, peacocks or glowing lamps. Add names and dates, then download the animation as an MP4 or GIF.",
     ],
     tip: [
       "डिझाइन उघडून अ‍ॅनिमेशन पाहा. WhatsApp वर पाठवण्यासाठी डाउनलोडमध्ये MP4 निवडा. छपाईसाठी PDF वापरा.",
@@ -492,23 +495,57 @@ for (const [slug, , , , , , , mr, en] of collection)
   designs.push([slug, mr, en]);
 for (const card of occasionDesigns)
   designs.push([card.slug, card.tip, card.english]);
+// The gallery names describe the artwork. The page title also identifies
+// the invitation guests will receive.
+const occasionNames: Record<string, Copy> = {
+  "sakharpuda-rings": ["साखरपुडा", "engagement"],
+  "diamond-orbit": ["साखरपुडा", "engagement"],
+  "halad-paat": ["हळद", "haldi"],
+  "chafa-butterflies": ["हळद", "haldi"],
+  "haldi-portrait": ["हळद", "haldi"],
+  "mehendi-koyari": ["मेहंदी", "mehendi"],
+  "mehendi-chakra": ["मेहंदी", "mehendi"],
+  "jasmine-swing": ["मेहंदी", "mehendi"],
+  "dholki-sangeet": ["संगीत", "sangeet"],
+  "kandil-sangeet": ["संगीत", "sangeet"],
+  "violet-dance": ["संगीत", "sangeet"],
+  "lotus-sarovar": ["स्वागत समारंभ", "reception"],
+  "lotus-moon": ["स्वागत समारंभ", "reception"],
+  "fort-fireworks": ["स्वागत समारंभ", "reception"],
+};
+
 export const templatePages = templates.map(({ id, mr, en }) => {
+  const [slug, introMr, introEn] = designs[id];
+  // Designs made for another occasion (birthday, housewarming…) carry its
+  // category; the rest are wedding designs, some for a pre-wedding event.
   const cat = occasionDesign(id)?.cat ?? 0;
+  const occasion: Copy | undefined = cat
+    ? [categories[cat][1], categories[cat][2].toLowerCase()]
+    : occasionNames[slug];
+  const video = animatedIds.includes(id);
+  const kindMr = occasion
+    ? occasion[0] + (video ? " निमंत्रण व्हिडिओ" : " निमंत्रणपत्रिका")
+    : video
+      ? "मराठी लग्नपत्रिका व्हिडिओ"
+      : "मराठी लग्नपत्रिका";
+  const eventEn = occasion?.[1] ?? "wedding";
+  const kindEn =
+    (en.toLowerCase().includes(eventEn) ? "" : eventEn + " ") +
+    (video ? "video invitation" : "invitation");
+  const title: Copy = [
+    slug === "wisteria"
+      ? "जांभळ्या फुलांची मराठी फोटो लग्नपत्रिका"
+      : mr.replace(/ चित्रफीत$/, "") + " · " + kindMr,
+    en.replace(/ film$/, "") + " · Marathi " + kindEn,
+  ];
   return {
-    cat,
-    slug: "templates/" + designs[id][0],
-    title: [
-      mr +
-        (cat ? " · " + categories[cat][1] + " निमंत्रण" : " · मराठी लग्नपत्रिका"),
-      en +
-        (cat
-          ? " · Marathi " + categories[cat][2] + " invitation"
-          : filmIds.includes(id)
-            ? " · Marathi wedding video"
-            : " Marathi wedding card"),
-    ] as Copy,
-    intro: designs[id].slice(1) as Copy,
+    slug: "templates/" + slug,
+    title,
+    intro: [introMr, introEn] as Copy,
     id,
+    // Legacy redirects send the page to this occasion's gallery.
+    event: cat ? categories[cat][0] : eventEn,
+    cat,
   };
 });
 

@@ -70,7 +70,7 @@ export const readings = [
   [
     "lagna-patrika-majkur",
     "मराठी लग्नपत्रिका मजकूर नमुने",
-    "Wedding wording",
+    "Marathi wedding invitation wording",
     "नावे, दिवस, वेळ आणि स्थळ ठळक लिहा. घरची पद्धत पाहून आईवडिलांची नावे आणि मूळ गाव जोडा.",
     "चि. आदित्य आणि चि. सौ. कां. सायली यांचा शुभविवाह रविवार, दिनांक १४ फेब्रुवारी २०२७ रोजी पुणे येथे संपन्न होणार आहे. या मंगलप्रसंगी आपण सहकुटुंब उपस्थित राहून वधू-वरांना शुभाशीर्वाद द्यावेत.",
     "Include the names, date, time and venue first. Add family names and hometowns as appropriate.",
@@ -78,45 +78,146 @@ export const readings = [
   [
     "lagna-patrika-mayna",
     "लग्नपत्रिका मायना",
-    "Formal invitation",
+    "Formal Marathi wedding invitation wording (Mayna)",
     "मायना म्हणजे पाहुण्यांना आदराने आमंत्रण देणारा मजकूर. वडीलधाऱ्यांसाठी नम्र शब्द आणि मित्रांसाठी सहज भाषा निवडा.",
     "सप्रेम नमस्कार विनंती विशेष. आमच्या घरी मंगलकार्य ठरले आहे. आपण सहकुटुंब पधारून या सोहळ्याची शोभा वाढवावी, ही आग्रहाची विनंती.",
-    "Use a respectful opening for elders and a personal note for friends.",
+    "Read a traditional Marathi wedding invitation opening for elders and adapt the wording for your family.",
   ],
   [
     "lagna-patrika-charolya",
     "लग्नपत्रिकेसाठी चारोळ्या",
-    "Wedding verses",
+    "Marathi wedding invitation verses (Charolya)",
     "शीर्षकाखाली किंवा पत्रिकेच्या शेवटी एकच चारोळी ठेवा. मोबाईलवर चारही ओळी स्पष्ट दिसतात का ते तपासा.",
     "दाराशी आंब्याचे तोरण, अंगणी रंगांची रांगोळी,\nआज जुळल्या दोन मनांच्या नाजूक रेशीमगाठी,\nसुखाच्या या वाटेवरती पहिलं पाऊल टाकताना,\nहवी आम्हाला तुमची सोबत, आशीर्वादाची शिदोरी.",
-    "Place one four-line verse below your heading or before the sign-off.",
+    "Try a four-line Marathi wedding verse below the invitation heading or before the sign-off. Check how the lines fit on a phone.",
   ],
   [
     "mangal-shlok",
     "लग्नपत्रिकेतील मंगल श्लोक",
-    "Auspicious verse",
+    "Ganesh shlok for a Marathi wedding invitation",
     "गणेशवंदनेने सुरुवात करायची असल्यास हा श्लोक सुरुवातीच्या मजकुरात भरा. आपल्या कुलदैवताचे स्मरणही लिहू शकता.",
     "वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥",
-    "Use this traditional verse or a blessing of your choice.",
+    "Open your Marathi wedding invitation with the Vakratunda Mahakaya shlok or a family blessing. Copy the verse into your card.",
   ],
   [
     "whatsapp-lagna-nimantran",
     "WhatsApp लग्न निमंत्रण संदेश",
-    "WhatsApp invitation",
+    "Marathi wedding invitation message for WhatsApp",
     "फोटोसोबत थोडक्यात दिनांक, वेळ आणि पत्ता लिहा. नकाशाची लिंक दिल्यास पाहुण्यांना मार्ग शोधता येतो.",
     "आमचं लग्न ठरलंय! १४ फेब्रुवारीला दुपारी १२:३५ वाजता श्री मंगल कार्यालय, पुणे येथे भेटूया. हीच आमची प्रेमाची पत्रिका समजून नक्की या. – आदित्य आणि सायली",
-    "Include the date, time, address and map link in the accompanying message.",
+    "Copy a short Marathi wedding invitation for WhatsApp and add your date, time, venue and map link before sending it to guests.",
   ],
   [
     "digital-patrika",
     "डिजिटल लग्नपत्रिकेचे फायदे",
-    "Digital invitations",
+    "Benefits of digital Marathi wedding invitations",
     "एकाच मसुद्यातून छपाईसाठी PDF आणि फोनसाठी फोटो तयार होतो. बदल झाल्यास नव्या पत्रिकेसोबत नेमका बदलही लिहून पाठवा.",
     "वेळेत बदल झाल्यास जुन्या व नव्या वेळेचा स्पष्ट उल्लेख करा. खाजगी पत्ता असलेली पत्रिका फक्त निमंत्रितांनाच पाठवा.",
     "Create print and phone versions from one draft. Send updated details privately to guests.",
   ],
 ];
-export const title =
-  "मराठी लग्नपत्रिका बनवा मोफत | Marathi Wedding Invitation Maker";
-export const description =
-  "मोफत मराठी लग्नपत्रिका ऑनलाइन बनवा. सुंदर पारंपरिक आणि आधुनिक डिझाइन्स निवडा व लग्नपत्रिका फोटो किंवा PDF स्वरूपात डाउनलोड करा.";
+export const occasions: Record<
+  string,
+  {
+    title: [string, string];
+    description: [string, string];
+  }
+> = {
+  wedding: {
+    title: [
+      "कुटुंबाच्या वतीने मराठी लग्नपत्रिका बनवा",
+      "Marathi Wedding Invitations from Both Families",
+    ],
+    description: [
+      "वधू-वरांची व आईवडिलांची नावे, मूळ गाव, विवाहाचा मुहूर्त आणि इतर कार्यक्रमांसह मराठी लग्नपत्रिका तयार करा. फोटो किंवा PDF मोफत डाउनलोड करा.",
+      "Make a Marathi wedding invitation from both families. Include parents’ names, hometowns, the muhurta and other ceremonies, then save an image or PDF.",
+    ],
+  },
+  engagement: {
+    title: [
+      "साखरपुड्याची निमंत्रणपत्रिका मराठीत बनवा",
+      "Marathi Engagement Invitation Maker",
+    ],
+    description: [
+      "वधू-वरांचे फोटो, साखरपुड्याची तारीख, वेळ आणि सभागृहाचा पत्ता घालून मराठी निमंत्रण तयार करा. पत्रिका फोटो किंवा PDF स्वरूपात जतन करा.",
+      "Add the couple’s photos, ring ceremony time and hall address to a Marathi sakharpuda invitation. Download a free image or PDF.",
+    ],
+  },
+  haldi: {
+    title: ["हळदीचे निमंत्रण मराठीत बनवा", "Marathi Haldi Invitation Maker"],
+    description: [
+      "हळदीच्या सोहळ्यासाठी झेंडूच्या फुलांचे डिझाइन निवडा. वेळ, पत्ता आणि पिवळ्या पोशाखाची विनंती लिहून निमंत्रण WhatsApp वर पाठवा.",
+      "Choose a marigold design for your Marathi haldi invitation. Add the venue, time and a yellow dress code, then save a card for WhatsApp.",
+    ],
+  },
+  reception: {
+    title: [
+      "विवाह स्वागत समारंभाचे मराठी निमंत्रण",
+      "Marathi Wedding Reception Invitation Maker",
+    ],
+    description: [
+      "नवदांपत्याचा फोटो, स्वागत समारंभाची वेळ, स्नेहभोजन आणि सभागृहाचा पत्ता यांसह मराठी निमंत्रणपत्रिका मोफत बनवा.",
+      "Create a Marathi wedding reception invitation with a couple photo, dinner time and venue directions. Save the card as an image or printable PDF.",
+    ],
+  },
+  "haldi-kunku": {
+    title: [
+      "हळदीकुंकवाचे निमंत्रण मराठीत बनवा",
+      "Marathi Haldi Kunku Invitation Maker",
+    ],
+    description: [
+      "हळदीकुंकवासाठी मैत्रिणींना मराठीत आमंत्रण द्या. वाण, तिळगूळ, कार्यक्रमाची वेळ आणि घरचा पत्ता लिहून पत्रिका जतन करा.",
+      "Invite friends to haldi kunku with a Marathi card. Personalise the tilgul greeting, host’s name, date and home address for sharing on WhatsApp.",
+    ],
+  },
+  housewarming: {
+    title: [
+      "वास्तुशांती व गृहप्रवेश निमंत्रणपत्रिका",
+      "Marathi Housewarming Invitation Maker",
+    ],
+    description: [
+      "वास्तुशांती व गृहप्रवेशासाठी मराठी निमंत्रण तयार करा. पूजेची वेळ, प्रसाद, नव्या घराचा पत्ता आणि नकाशाची लिंक जोडा.",
+      "Make a Marathi vastu shanti and housewarming invitation. Include the puja time, prasad details and a map link to your new home.",
+    ],
+  },
+  naming: {
+    title: [
+      "बारशाचे निमंत्रण मराठीत बनवा",
+      "Marathi Naming Ceremony Invitation Maker",
+    ],
+    description: [
+      "बाळाच्या बारशासाठी मराठी निमंत्रणपत्रिका बनवा. नामकरण सोहळ्याची तारीख, वेळ आणि ठिकाण भरा व कुटुंबाच्या वतीने आमंत्रण द्या.",
+      "Create a Marathi barse invitation for your baby’s naming ceremony. Add the date, venue and family names, then share the card as an image or PDF.",
+    ],
+  },
+  birthday: {
+    title: [
+      "वाढदिवसाचे निमंत्रण मराठीत बनवा",
+      "Marathi Birthday Invitation Maker",
+    ],
+    description: [
+      "वाढदिवसासाठी आवडते डिझाइन निवडा. नाव, वाढदिवसाची तारीख, वेळ आणि ठिकाण घालून मराठी निमंत्रणपत्रिका मोफत डाउनलोड करा.",
+      "Personalise a Marathi birthday invitation with a name, party message, time and address. Download an image for WhatsApp or a PDF for printing.",
+    ],
+  },
+  munj: {
+    title: [
+      "मुंज व उपनयन सोहळ्याची निमंत्रणपत्रिका",
+      "Marathi Munj Invitation Maker",
+    ],
+    description: [
+      "मुंजीच्या पत्रिकेत बटूचे नाव, मौंजीबंधनाचा मुहूर्त, स्थळ आणि निमंत्रकांची नावे लिहा. उपनयन सोहळ्याचे मराठी निमंत्रण PDF मध्ये जतन करा.",
+      "Make a Marathi invitation for a munj or thread ceremony. Add the child’s name, upanayan muhurta, venue and hosts, then save a printable PDF.",
+    ],
+  },
+  "baby-shower": {
+    title: [
+      "डोहाळे जेवणाचे निमंत्रण मराठीत बनवा",
+      "Marathi Baby Shower Invitation Maker",
+    ],
+    description: [
+      "डोहाळे जेवणासाठी मराठी आमंत्रण बनवा. होणाऱ्या आईचे नाव, ओटी भरण्याची वेळ आणि पत्ता लिहा. पत्रिका फोटो किंवा PDF स्वरूपात जतन करा.",
+      "Create a Marathi dohale jevan invitation with the mother-to-be’s name, ceremony time and address. Save a baby shower card for WhatsApp or print.",
+    ],
+  },
+};
