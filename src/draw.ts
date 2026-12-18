@@ -1,3 +1,4 @@
+import { papers } from "./stories";
 import { setIds } from "./sets";
 import { animatedIds } from "./animated";
 import { maharashtraIds } from "./maharashtra";
@@ -234,6 +235,7 @@ export const textOf = (d: Data) =>
 type C = CanvasRenderingContext2D;
 type Item = Row & { height: number; font: string };
 export type Assets = {
+  scene?: CanvasImageSource;
   custom?: HTMLImageElement;
   paper?: CanvasImageSource;
   ganesh?: CanvasImageSource;
@@ -244,7 +246,7 @@ const segmenter =
   typeof Intl.Segmenter === "function"
     ? new Intl.Segmenter("mr", { granularity: "grapheme" })
     : null;
-function wrap(ctx: C, str: string, max: number) {
+export function wrap(ctx: C, str: string, max: number) {
   const out: string[] = [];
   for (const p of str.split("\n")) {
     let line = "";
@@ -283,6 +285,7 @@ export function layout(ctx: C, d: Data, cover = false) {
     height = (dimensions(d)[1] * 1080) / dimensions(d)[0];
   // Preserve the proportions of the illustrated header and foot on tall paper.
   const regional =
+    !!papers[t.id] ||
     maharashtraIds.includes(t.id) ||
     animatedIds.includes(t.id) ||
     setIds.includes(t.id);
@@ -442,6 +445,37 @@ export function paint(
   } else if (d.decor && t.portrait && !a.paper)
     drawPaper(ctx, t.portrait, height);
   if (d.decor && a.paper && (d.product !== "banner" || _cover)) {
+    if (a.scene) {
+      ctx.drawImage(a.scene, 0, 0, 1080, height);
+      if ([74, 75, 76].includes(d.id)) {
+        // Reserve a full-width vignette for the ceremony below the wording.
+        const h = height * ratio * 0.36;
+        ctx.fillStyle = t.bg;
+        ctx.fillRect(0, height - h * 1.4, 1080, h * 1.4);
+        const v = h / 0.95;
+        ctx.drawImage(
+          a.scene,
+          0,
+          340,
+          536,
+          614,
+          540 - v / 2,
+          height - (v * 614) / 536,
+          v,
+          (v * 614) / 536,
+        );
+        const sides = ctx.createLinearGradient(540 - v / 2, 0, 540 + v / 2, 0);
+        for (const [n, col] of [
+          [0, t.bg],
+          [0.15, t.bg + "00"],
+          [0.85, t.bg + "00"],
+          [1, t.bg],
+        ] as const)
+          sides.addColorStop(n, col);
+        ctx.fillStyle = sides;
+        ctx.fillRect(0, height - h * 1.4, 1080, h * 1.4);
+      }
+    }
     const p = a.paper as HTMLImageElement,
       w = p.width,
       h = p.height;

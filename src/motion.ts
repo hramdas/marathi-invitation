@@ -390,7 +390,10 @@ export function motion(c: Context, id: number, t: number) {
     c.translate(0, 1620 * (1 - k));
     c.scale(1, k);
   }
-  if (id >= 62) matchingMotion(c, id, unit(t), h, w);
+  if (id === 68) flowers(c, unit(t), false);
+  else if (id === 69) butterflies(c, unit(t));
+  else if (id === 70) fireworks(c, unit(t));
+  else if (id >= 62) matchingMotion(c, id, unit(t), h, w);
   else if (id === 53) diya(c, unit(t));
   else if (id === 54) fireworks(c, unit(t));
   else if (id === 52 || id === 55) flowers(c, unit(t), id === 55);

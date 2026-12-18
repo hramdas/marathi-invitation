@@ -1,3 +1,5 @@
+import { filmIds, setting } from "./src/stories";
+import { scenes } from "./src/scenes";
 import { sets, setIds, companion } from "./src/sets";
 import { animatedIds } from "./src/animated";
 import { motion } from "./src/motion";
@@ -46,9 +48,9 @@ assert.match(timeText("19:00"), /संध्याकाळी 7/);
 assert(validMap("https://maps.app.goo.gl/example"));
 assert(!validMap("javascript:alert(1)"));
 assert(!validMap("https://www.google.com.example.org/"));
-assert.equal(templates.length, 68);
+assert.equal(templates.length, 77);
 assert.equal(new Set(setIds).size, 12);
-assert.equal(animatedIds.length, 10);
+assert.equal(animatedIds.length, 13);
 for (const [image, video] of sets) {
   assert.equal(companion(image), video);
   assert.equal(companion(video), image);
@@ -64,6 +66,48 @@ for (const [image, video] of sets) {
     for (let size = 0; size < sizes.length; size++)
       assert.equal(layout(ctx, { ...sample(0, id), size }).pages.length, 1);
   }
+}
+for (const id of filmIds) {
+  const d = sample(0, id),
+    timeline = scenes(d);
+  assert.equal(timeline.length, 8);
+  assert.equal(timeline[0].image, setting(id).couple);
+  assert.equal(timeline[1].inset, "ganesh");
+  assert.deepEqual(
+    timeline.slice(2, 5).map((s) => s.image),
+    ["haldi", "mehendi", "sangeet"],
+  );
+  assert.equal(timeline[5].image, setting(id).venue);
+  assert.equal(timeline[6].title, "स्वागत समारंभ");
+  assert.equal(scenes({ ...d, cover: true }).length, 2);
+  assert.equal(scenes({ ...d, events: [] }).length, 4);
+  const edited = {
+    ...d,
+    events: [
+      {
+        name: "Mehndi",
+        date: "2028-03-26",
+        time: "11:00",
+        place: "Test venue",
+      },
+    ],
+    photos: galleryPhotos("/"),
+    qr: true,
+    map: "https://maps.google.com/",
+    western: true,
+  };
+  const custom = scenes(edited);
+  assert.equal(custom[2].inset, "photos");
+  assert.equal(custom[3].image, "mehendi");
+  assert(custom[3].rows.some(([v]) => v.includes("2028")));
+  assert.equal(custom[4].inset, "qr");
+  const hidden = scenes({
+    ...edited,
+    hide: ["groom", "start", "date", "events", "photos", "host"],
+  });
+  assert(!JSON.stringify(hidden).includes(d.groom));
+  assert(!JSON.stringify(hidden).includes("Test venue"));
+  assert(!hidden.some((s) => s.inset));
 }
 for (const id of animatedIds) {
   assert(!/NaN|undefined|<script/.test(stationery(id)));
@@ -247,7 +291,7 @@ for (const { id } of templates) {
       qr: true,
       map: "https://maps.google.com/",
       address: "मुख्य रस्ता, श्री गणेश मंगल कार्यालय, पुणे ".repeat(
-        templates[id].portrait || id >= 18 ? 95 : 40,
+        data.compact ? 175 : templates[id].portrait || id >= 18 ? 95 : 40,
       ),
       events: [
         { name: "हळद", date: "2027-02-13", time: "12:15", place: "कोथरूड" },

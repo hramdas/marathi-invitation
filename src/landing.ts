@@ -1,3 +1,4 @@
+import { filmIds, filmSlug } from "./stories";
 import { setIds, setsSlug } from "./sets";
 import { animatedIds, animatedSlug } from "./animated";
 import { maharashtraIds } from "./maharashtra";
@@ -127,7 +128,7 @@ export const pages: Landing[] = [
       "Check each page before downloading. Print one proof on A5 paper at actual size and check the borders and legibility. You can also save an image for phones.",
     ],
     action: ["A5 पत्रिका तयार करा", "Create an A5 card"],
-    designs: [1, 4, 3, 8, 2],
+    designs: [71, 72, 73, 74, 75, 76, 1, 4, 3, 8, 2],
     preset: { size: 4 },
     example:
       "विवाह सोहळ्यानंतर स्नेहभोजनाचे आयोजन केले आहे. आपण सर्वांनी भोजनाचा आस्वाद घ्यावा.",
@@ -340,6 +341,22 @@ export const pages: Landing[] = [
     example: "आमच्या आनंदात सहभागी होण्यासाठी आपण सहकुटुंब अवश्य यावे.",
   },
   {
+    slug: filmSlug,
+    title: ["मराठी लग्नपत्रिका व्हिडिओ बनवा", "Marathi wedding invitation films"],
+    intro: [
+      "हळद, मेहंदी, संगीत, लग्न आणि स्वागत समारंभासाठी स्वतंत्र दृश्ये असलेली चित्रफीत तयार करा. फुलांचा मंडप, हिमालय किंवा राजवाडा निवडा.",
+      "Make a vertical Marathi wedding invitation video with a rose mandap, a Himalayan temple or a moonlit palace. Give each ceremony its own illustrated scene.",
+    ],
+    tip: [
+      "‘इतर कार्यक्रम’ मध्ये प्रत्येक सोहळ्याची वेळ व ठिकाण भरा. नको असलेले कार्यक्रम काढा, चित्रफीत पाहा आणि MP4 डाउनलोड करा.",
+      "Edit dates and venues under Other events. Remove ceremonies you do not need, review each scene, then save the MP4 with or without music.",
+    ],
+    action: ["चित्रफीत बनवा", "Make a wedding film"],
+    designs: filmIds,
+    preset: {},
+    example: "आपण सहकुटुंब उपस्थित राहून वधू-वरांना शुभाशीर्वाद द्यावेत.",
+  },
+  {
     slug: animatedSlug,
     title: ["अ‍ॅनिमेटेड मराठी लग्नपत्रिका", "Animated Marathi wedding invitations"],
     intro: [
@@ -474,7 +491,13 @@ for (const [slug, , , , , , , mr, en] of collection)
   designs.push([slug, mr, en]);
 export const templatePages = templates.map(({ id, mr, en }) => ({
   slug: "templates/" + designs[id][0],
-  title: [mr + " · मराठी लग्नपत्रिका", en + " Marathi wedding card"] as Copy,
+  title: [
+    mr + " · मराठी लग्नपत्रिका",
+    en +
+      (filmIds.includes(id)
+        ? " · Marathi wedding video"
+        : " Marathi wedding card"),
+  ] as Copy,
   intro: designs[id].slice(1) as Copy,
   id,
 }));

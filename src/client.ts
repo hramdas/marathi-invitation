@@ -84,6 +84,7 @@ function filter(value: number, limit = 12) {
       (value === 6 && likes.has(id)) ||
       (value === 7 && card.hasAttribute("data-maharashtrian")) ||
       (value === 8 && card.hasAttribute("data-animated")) ||
+      (value === 10 && card.hasAttribute("data-film")) ||
       (value === 9 && card.hasAttribute("data-pair")) ||
       (value === -1 && card.hasAttribute("data-selected"))
     );

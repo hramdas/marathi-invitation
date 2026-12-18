@@ -38,7 +38,7 @@ Open `http://localhost:8787/invitation/` and test a nested page such as `/invita
 
 ## Static pages and search
 
-Astro builds 104 routes in Marathi and another 104 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
+Astro builds 114 routes in Marathi and another 114 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
 
 The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editable sample and selected designs. Their URLs are relative to the deployment path.
 
@@ -55,7 +55,7 @@ The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editabl
 - `personalized-marathi-invitations/` and `marathi-wedding-invitation-kit/` start with a card you can personalise before exporting.
 - The wording guides `lagna-patrika-majkur/`, `lagna-patrika-mayna/` and `lagna-patrika-charolya/` link Marathi messages and verses directly to the editor.
 
-All 68 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 206 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
+All 77 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 226 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
 
 ## Matching cards and videos
 
@@ -74,9 +74,11 @@ The wedding and reception pairs support two portrait frames. The SVG illustratio
 
 ## Animated invitations
 
-Select **अ‍ॅनिमेटेड** or **Animated** in the gallery, or open `animated-marathi-lagna-patrika/` in either language. All ten video designs use the same canvas motion effects in the gallery, editor and exports. The editor has a pause control. Reduced motion preferences disable autoplay.
+Select **चित्रफीत** or **Films** in the gallery or visit `marathi-wedding-invitation-video/`. The Mangalashtak, Himalayan vows and Palace by moonlight designs open with eight six-second scenes. Use **Other events** to add, remove and edit ceremonies. Reception and dinner follow the wedding. Adding photos creates a portrait scene. Use the scene selector to jump, the speaker to preview the original instrumental score, and **Card** to check the static design. **Include music in MP4** controls the downloaded soundtrack independently. MP4 films are always vertical at 720 × 1280. Paper sizes, colour settings and manual placement apply to static output. The locally bundled illustrations, score and encoder work without an upload.
 
-Under **Download**, select **MP4 video** (H.264, 720 px wide, 20 fps) or **GIF** (looping, 480 px wide, 10 fps). Each page lasts six seconds without sound. All pages are included in order. The encoders load on demand and run locally. Cancel stops the export. To share a video on WhatsApp, attach the downloaded MP4. PNG, JPG and PDF remain static, and preview-only portraits stay out of all exports.
+For the ten short animations, select **अ‍ॅनिमेटेड** or **Animated** in the gallery, or open `animated-marathi-lagna-patrika/` in either language. Short animations use the same canvas motion effects in the gallery, editor and exports. The editor has a pause control. Reduced motion preferences disable autoplay.
+
+For short animations, under **Download**, select **MP4 video** (H.264, 720 px wide, 20 fps) or **GIF** (looping, 480 px wide, 10 fps). Each page lasts six seconds without sound. All pages are included in order. The encoders load on demand and run locally. Cancel stops the export. To share a video on WhatsApp, attach the downloaded MP4. PNG, JPG and PDF remain static, and preview-only portraits stay out of all exports.
 
 ## Photo invitations
 

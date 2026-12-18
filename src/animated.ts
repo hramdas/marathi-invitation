@@ -1,3 +1,4 @@
+import { filmIds } from "./stories";
 import { sets } from "./sets";
 // Template IDs are stored in browser drafts. Append new designs after these.
 export const animated = [
@@ -48,6 +49,7 @@ export const animated = [
 ] as const;
 export const animatedIds = [
   ...animated.map((_, i) => 52 + i),
+  ...filmIds,
   ...sets.map(([, video]) => video),
 ];
 export const animatedSlug = "animated-marathi-lagna-patrika";

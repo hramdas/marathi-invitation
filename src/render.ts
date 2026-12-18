@@ -1,8 +1,9 @@
+import { papers } from "./stories";
 import { prepareMarathiFonts, checkCanvasFace } from "./typography";
 import { base, Data, validMap, templates } from "./data";
 import { dimensions, layout, paint, Assets } from "./draw";
 const cache = new Map<string, Promise<HTMLImageElement>>();
-function load(src: string) {
+export function load(src: string) {
   if (!cache.has(src))
     cache.set(
       src,
@@ -37,11 +38,16 @@ export function ganeshSource(d: Data) {
         : "ganesh.svg")
   );
 }
-async function assets(d: Data) {
+export async function assets(d: Data) {
   const a: Assets = { photos: {} };
   await Promise.all([
     prepareMarathiFonts(),
     prepareTiro(),
+    d.decor &&
+      papers[d.id] &&
+      load(base + "films/" + papers[d.id] + ".webp").then(
+        (img) => (a.scene = img),
+      ),
     d.paper &&
       load(d.paper).then((img) => {
         a.custom = img;

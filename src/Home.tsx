@@ -1,3 +1,4 @@
+import { filmIds, filmSlug } from "./stories";
 import {
   ArrowRight,
   Clapperboard,
@@ -57,7 +58,7 @@ function MotionBadge({ id, t }: { id: number; t: T }) {
       />
       <span className="motion-badge">
         <Play size={13} fill="currentColor" />
-        {t("व्हिडिओ", "Video")}
+        {filmIds.includes(id) ? t("चित्रफीत", "Film") : t("व्हिडिओ", "Video")}
       </span>
     </>
   );
@@ -235,6 +236,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
     t("महाराष्ट्रीय", "Maharashtrian"),
     t("अ‍ॅनिमेटेड", "Animated"),
     t("पत्रिका + व्हिडिओ", "Card + video"),
+    t("चित्रफीत", "Films"),
   ];
   const icons = [
     LayoutGrid,
@@ -247,9 +249,10 @@ export function Home({ path, en }: { path: string; en: boolean }) {
     Landmark,
     Clapperboard,
     Layers,
+    Play,
   ];
   // Put portrait designs within reach on narrow screens too.
-  const filters = [0, 8, 9, 7, 5, 1, 2, 3, 4, 6];
+  const filters = [0, 10, 8, 9, 7, 5, 1, 2, 3, 4, 6];
   const order =
     cat >= 4
       ? [8, 9, 5, 11, 4, 3, 10, 2, 6, 1, 7, 0]
@@ -275,6 +278,11 @@ export function Home({ path, en }: { path: string; en: boolean }) {
   galleryOrder.splice(1, 0, ...orderedSets.slice(0, 2));
   galleryOrder.splice(7, 0, ...orderedSets.slice(2, 4));
   galleryOrder.splice(14, 0, ...orderedSets.slice(4));
+  if (cat === 0) {
+    galleryOrder.splice(1, 0, 68, 71);
+    galleryOrder.splice(6, 0, 69, 70, 72, 73);
+    galleryOrder.splice(13, 0, 74, 75, 76);
+  }
   galleryOrder.push(
     ...templates
       .slice(22)
@@ -544,6 +552,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
               {t("महाराष्ट्रीय", "Maharashtrian")}
             </a>
             <a href={href(setsSlug, en)}>{names[9]}</a>
+            <a href={href(filmSlug, en)}>{names[10]}</a>
             <a href={href(animatedSlug, en)}>{names[8]}</a>
             {pages.slice(0, 7).map((p, i) => (
               <a key={p.slug} href={href(p.slug, en)}>
@@ -589,6 +598,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                 key={id}
                 data-id={id}
                 data-group={templates[id].group}
+                data-film={filmIds.includes(id) ? "" : undefined}
                 data-pair={setIds.includes(id) ? "" : undefined}
                 data-animated={animatedIds.includes(id) ? "" : undefined}
                 data-maharashtrian={

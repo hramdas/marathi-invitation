@@ -1,3 +1,4 @@
+import type { Film } from "./film";
 import { motion, seconds } from "./motion";
 import hmeUrl from "h264-mp4-encoder/embuild/dist/h264-mp4-encoder.web.js?url";
 type Codec = typeof import("h264-mp4-encoder");
@@ -31,15 +32,20 @@ export async function encodeAnimation(
   format: "gif" | "mp4",
   signal: AbortSignal,
   progress: (value: number) => void,
+  movie?: Film,
+  music = false,
 ) {
   signal.throwIfAborted();
+  // Films have one continuous timeline regardless of the printed page count.
+  if (movie) pages = pages.slice(0, 1);
   const video = format === "mp4",
     fps = video ? 20 : 10,
-    frames = fps * seconds;
+    frames = fps * (movie?.duration ?? seconds);
   const output = document.createElement("canvas");
   const width = (output.width = video ? 720 : 480);
-  const height = (output.height =
-    2 * Math.round((width * pages[0].height) / pages[0].width / 2));
+  const height = (output.height = movie
+    ? 1280
+    : 2 * Math.round((width * pages[0].height) / pages[0].width / 2));
   const c = output.getContext("2d", {
     willReadFrequently: true,
     alpha: false,
@@ -56,7 +62,10 @@ export async function encodeAnimation(
       encoder.height = height;
       encoder.frameRate = fps;
       encoder.speed = 8;
-      encoder.quantizationParameter = 19;
+      if (movie) {
+        encoder.kbps = 2050;
+        encoder.groupOfPictures = fps * 3;
+      } else encoder.quantizationParameter = 19;
       encoder.initialize();
     }
     // Render one frame at a time. Slow devices still get an exact duration.
@@ -64,8 +73,11 @@ export async function encodeAnimation(
       let palette: number[][] | undefined;
       for (let i = 0; i < frames; i++) {
         signal.throwIfAborted();
-        c.drawImage(page, 0, 0, width, height);
-        motion(c, id, i / frames);
+        if (movie) movie.draw(c, i / fps);
+        else {
+          c.drawImage(page, 0, 0, width, height);
+          motion(c, id, i / frames);
+        }
         const pixels = c.getImageData(0, 0, width, height).data;
         if (encoder) encoder.addFrameRgba(pixels);
         if (gif && gifLib) {
@@ -88,7 +100,10 @@ export async function encodeAnimation(
       encoder.finalize();
       const data = encoder.FS.readFile(encoder.outputFilename);
       encoder.FS.unlink(encoder.outputFilename);
-      return new Blob([new Uint8Array(data)], { type: "video/mp4" });
+      const file = new Blob([new Uint8Array(data)], { type: "video/mp4" });
+      if (movie && music)
+        return (await import("./music")).score(file, movie.duration, signal);
+      return file;
     }
     gif!.finish();
     return new Blob([new Uint8Array(gif!.bytes())], { type: "image/gif" });

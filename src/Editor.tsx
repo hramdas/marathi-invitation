@@ -1,3 +1,5 @@
+import { filmIds } from "./stories";
+import { scenes } from "./scenes";
 import { companion } from "./sets";
 import { animatedIds } from "./animated";
 import { play, seconds } from "./motion";
@@ -71,6 +73,7 @@ import {
 import "./editor.css";
 
 import { phonetic, audit } from "./helpers";
+const FilmPlayer = React.lazy(() => import("./FilmPlayer"));
 const Workshop = React.lazy(() => import("./Workshop"));
 export default function Editor({
   source,
@@ -124,6 +127,10 @@ export default function Editor({
   const sampleMode = modal === "sample";
   const pairedId = companion(d.id);
   const animated = animatedIds.includes(d.id) && !d.product;
+  const film = animated && filmIds.includes(d.id);
+  const [music, sound] = useState(true),
+    [paper, showPaper] = useState(false);
+  const screen = film && !paper && modal !== "download";
   const [playing, setPlaying] = useState(
     () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -217,7 +224,7 @@ export default function Editor({
     const host = pageRef.current;
     if (!host) return;
     const stops: Array<() => void> = [];
-    const loop = animated && playing && modal !== "download" && !tool;
+    const loop = animated && !film && playing && modal !== "download" && !tool;
     const proof = loop
       ? visiblePages.map((page) => {
           const canvas = document.createElement("canvas");
@@ -240,7 +247,7 @@ export default function Editor({
       window.removeEventListener("beforeprint", showOutput);
       window.removeEventListener("afterprint", showPreview);
     };
-  }, [pages, visiblePages, modal, view, animated, playing, d.id, tool]);
+  }, [pages, visiblePages, modal, view, animated, film, playing, d.id, tool]);
   const dismiss = () => {
     job.current?.abort();
     if (modal === "sample") close();
@@ -419,6 +426,8 @@ export default function Editor({
         type,
         controller.signal,
         setProgress,
+        film ? await (await import("./film")).createFilm(d) : undefined,
+        music,
       );
       if (!controller.signal.aborted) download(file, "patrika." + type);
     } catch {
@@ -1219,13 +1228,28 @@ export default function Editor({
   const downloadLabel = t("डाउनलोड करा", "Download"),
     photoLabel = t("फोटो डाउनलोड करा", "Download image");
   const pageList = (
-    <div
-      className="canvaslist"
-      style={{ "--zoom": scale } as React.CSSProperties}
-      ref={pageRef}
-      aria-label={textOf(d) || t("पत्रिकेचे पूर्वावलोकन", "Invitation preview")}
-      role="img"
-    />
+    <>
+      {screen && !tool && (
+        <React.Suspense
+          fallback={<p>{t("चित्रफीत तयार होत आहे…", "Preparing film…")}</p>}
+        >
+          <FilmPlayer
+            d={d}
+            t={t}
+            scale={scale}
+            playing={playing}
+            toggle={() => setPlaying(!playing)}
+          />
+        </React.Suspense>
+      )}
+      <div
+        className={screen ? "canvaslist print-proof" : "canvaslist"}
+        style={{ "--zoom": scale } as React.CSSProperties}
+        ref={pageRef}
+        aria-label={textOf(d) || t("पत्रिकेचे पूर्वावलोकन", "Invitation preview")}
+        role="img"
+      />
+    </>
   );
   const zoomBar = (
     <div className="tools zoom">
@@ -1244,7 +1268,12 @@ export default function Editor({
       >
         <Plus size={18} />
       </button>
-      {animated && (
+      {film && (
+        <button className="paper-toggle" onClick={() => showPaper(!paper)}>
+          {paper ? t("चित्रफीत", "Film") : t("पत्रिका", "Card")}
+        </button>
+      )}
+      {animated && !film && (
         <button
           className="play-motion"
           aria-label={
@@ -1262,7 +1291,7 @@ export default function Editor({
           {t("नमुन्यातील फोटो", "Sample photos")}
         </small>
       )}
-      {visiblePages.length > 1 && (
+      {!screen && visiblePages.length > 1 && (
         <span>
           {visiblePages.length} {t("पाने", "pages")}
         </span>
@@ -1503,10 +1532,15 @@ export default function Editor({
           {animated && (
             <div className="motion-hint">
               <Film size={20} />
-              {t(
-                "पूर्वावलोकनात अ‍ॅनिमेशन पाहा. डाउनलोडमध्ये MP4 किंवा GIF निवडा.",
-                "Preview the animation, then choose MP4 or GIF under Download.",
-              )}
+              {film
+                ? t(
+                    "‘इतर कार्यक्रम’ मध्ये वेळ व ठिकाण बदला किंवा कार्यक्रम काढा. चित्रफीत पाहून MP4 डाउनलोड करा.",
+                    "Update or remove sample ceremonies under Other events. Preview the scenes, then download your MP4.",
+                  )
+                : t(
+                    "पूर्वावलोकनात अ‍ॅनिमेशन पाहा. डाउनलोडमध्ये MP4 किंवा GIF निवडा.",
+                    "Preview the animation, then choose MP4 or GIF under Download.",
+                  )}
             </div>
           )}
           {d.cover && (
@@ -1644,17 +1678,39 @@ export default function Editor({
               <div className="motion-options">
                 <strong>
                   <Film size={19} />
-                  {t("अ‍ॅनिमेशन", "Animation")}
+                  {film
+                    ? t("चित्रफीत", "Wedding film")
+                    : t("अ‍ॅनिमेशन", "Animation")}
                 </strong>
-                <p>
-                  {t(
-                    "प्रत्येक पानासाठी " +
-                      digits(String(seconds), false) +
-                      " सेकंद · आवाजाशिवाय",
-                    seconds + " seconds per page · Silent",
-                  )}
-                </p>
-                <small>{t("रुंदी", "Width")} · MP4 720 px · GIF 480 px</small>
+                {film ? (
+                  <>
+                    <p>
+                      {scenes(d).length} {t("दृश्ये", "scenes")} ·{" "}
+                      {scenes(d).length * seconds} s · 720 × 1280
+                    </p>
+                    <label>
+                      <input
+                        type="checkbox"
+                        disabled={busy}
+                        checked={music}
+                        onChange={(e) => sound(e.target.checked)}
+                      />{" "}
+                      {t("MP4 मध्ये संगीत जोडा", "Include music in MP4")}
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      {t(
+                        "प्रत्येक पानासाठी " +
+                          digits(String(seconds), false) +
+                          " सेकंद · आवाजाशिवाय",
+                        seconds + " seconds per page · Silent",
+                      )}
+                    </p>
+                    <small>{t("रुंदी", "Width")} · MP4 720 px · GIF 480 px</small>
+                  </>
+                )}
                 {progress !== null ? (
                   <div className="encoding">
                     <progress
@@ -1677,19 +1733,22 @@ export default function Editor({
                       <Download size={17} />
                       {t("MP4 व्हिडिओ", "MP4 video")}
                     </button>
-                    <button
-                      className="secondary"
-                      disabled={busy || ready !== d}
-                      onClick={() => exportMotion("gif")}
-                    >
-                      <Download size={17} />
-                      GIF
-                    </button>
+                    {!film && (
+                      <button
+                        className="secondary"
+                        disabled={busy || ready !== d}
+                        onClick={() => exportMotion("gif")}
+                      >
+                        <Download size={17} />
+                        GIF
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
             )}
             <fieldset disabled={busy}>
+              {film && <strong>{t("फोटो व PDF", "Image and PDF")}</strong>}
               {sizePicker}
               <div className="modes">
                 {["png", "jpg"].map((f) => (

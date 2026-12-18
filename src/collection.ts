@@ -1,3 +1,4 @@
+import { stories, papers } from "./stories";
 import { images, videos } from "./sets";
 import { animated } from "./animated";
 import { maharashtra } from "./maharashtra";
@@ -250,6 +251,7 @@ export const collection = [
   ...animated,
   ...images,
   ...videos,
+  ...stories,
 ] as const;
 // Vertical margins for the illustrations at the head and foot of each card.
 const margins: Partial<
@@ -300,9 +302,13 @@ export const newTemplates = collection.map(
         : ["puneri-pagdi", "nath-mundavalya", "peshwai-wada"].includes(slug)
           ? "Tiro"
           : "SerifDev",
-    top: margins[slug]?.[0] ?? 0.188,
-    bottom: margins[slug]?.[1] ?? 0.19,
-    width: 0.78,
+    top: papers[i + 18] ? 0.11 : (margins[slug]?.[0] ?? 0.188),
+    bottom: [74, 75, 76].includes(i + 18)
+      ? 0.36
+      : papers[i + 18]
+        ? 0.205
+        : (margins[slug]?.[1] ?? 0.19),
+    width: papers[i + 18] ? 0.735 : 0.78,
     portrait:
       slug === "manik-haar" || slug === "zari-peacocks"
         ? { ...portraitDesigns[1], bg, line: "#edbf69" }

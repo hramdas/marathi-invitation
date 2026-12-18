@@ -1,3 +1,4 @@
+import { filmIds, papers } from "./stories";
 import { setIds, sets } from "./sets";
 import { newTemplates } from "./collection";
 import {
@@ -363,6 +364,7 @@ export function sample(cat = 0, id = 0) {
   const c = categories[occasion],
     pair = cat < 4,
     simple =
+      !!papers[id] ||
       setIds.includes(id) ||
       !!templates[id].portrait ||
       [36, 37, 38, 42, 43, 46, 49].includes(id);
@@ -472,6 +474,46 @@ export function sample(cat = 0, id = 0) {
               : c[6],
           from: "",
           style: cat === 0 ? 2 : 0,
+        }
+      : {}),
+    ...(cat === 0 && filmIds.includes(id)
+      ? {
+          ganesh: true,
+          open: "॥ श्री गणेशाय नमः ॥",
+          intro: "सस्नेह निमंत्रण",
+          events: [
+            {
+              name: "हळद समारंभ",
+              date: "2027-02-13",
+              time: "09:00",
+              place: "पाटील निवास, पुणे",
+            },
+            {
+              name: "मेहंदी",
+              date: "2027-02-13",
+              time: "15:00",
+              place: "पाटील निवास, पुणे",
+            },
+            {
+              name: "संगीत संध्या",
+              date: "2027-02-13",
+              time: "19:00",
+              place: "श्री मंगल कार्यालय, पुणे",
+            },
+            {
+              name: "स्वागत समारंभ",
+              date: "2027-02-14",
+              time: "19:00",
+              place: "श्री मंगल कार्यालय, पुणे",
+            },
+          ],
+          compact: true,
+        }
+      : {}),
+    ...(cat === 0 && [74, 75, 76].includes(id)
+      ? {
+          heading: ["हळद समारंभ", "मेहंदी सोहळा", "संगीत संध्या"][id - 74],
+          message: "तुमच्या उपस्थितीने आमचा आनंद द्विगुणित होईल. नक्की या!",
         }
       : {}),
     ...(theme === 3
