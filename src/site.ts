@@ -1,3 +1,4 @@
+import { eventIds } from "./occasions";
 import { base, categories, templates, type T } from "./data";
 import { title, description, readings, faqs } from "./content";
 import { pages, templatePages } from "./landing";
@@ -22,14 +23,16 @@ export const imageName = (id: number, cat = 0, cover = false) =>
   (cover ? "cover" : cat ? cat + "-" : "card") + id + ".webp";
 export function info(path: string, en: boolean) {
   const t: T = (mr, eng) => (en ? eng : mr);
-  const cat = Math.max(
-    0,
-    categories.findIndex((c) => c[0] === path),
-  );
+  const design = templatePages.find((x) => x.slug === path);
+  const cat =
+    design?.cat ??
+    Math.max(
+      0,
+      categories.findIndex((c) => c[0] === path),
+    );
   const c = categories[cat],
     r = readings.find((x) => x[0] === path);
   const landing = pages.find((x) => x.slug === path);
-  const design = templatePages.find((x) => x.slug === path);
   const special = landing || design;
   const name = special
     ? t(...special.title)
@@ -55,7 +58,7 @@ export function info(path: string, en: boolean) {
       : !path
         ? t(
             description,
-            `Create Marathi wedding invitations online for free. Choose from ${templates.length} designs, add photos and download a PDF or image without a watermark.`,
+            `Create Marathi wedding invitations online for free. Choose from ${eventIds[0].length} designs, add photos and download a PDF or image without a watermark.`,
           )
         : path === "privacy"
           ? t(
@@ -71,8 +74,7 @@ export function info(path: string, en: boolean) {
                 c[2].toLowerCase() +
                 " invitation with editable wording, a date, venue and directions. Download your card as an image or PDF.",
             );
-  const featured =
-    design?.id ?? landing?.designs[0] ?? (cat >= 4 ? 8 : cat === 2 ? 5 : 0);
+  const featured = design?.id ?? landing?.designs[0] ?? eventIds[cat][0];
   return { cat, c, r, landing, design, name, heading, summary, featured, t };
 }
 
@@ -133,18 +135,19 @@ export function metadata(path: string, en: boolean) {
         { "@type": "ListItem", position: 2, name, item: url },
       ],
     });
-  if (landing || !path)
+  if (landing || !path || categories[cat][0] === path)
     graph.push({
       "@type": "ItemList",
-      itemListElement: (landing?.designs ?? templates.map((x) => x.id)).map(
-        (id, i) => ({
-          "@type": "ListItem",
-          position: i + 1,
-          name: t(templates[id].mr, templates[id].en),
-          url: canonical(templatePages[id].slug, en),
-          image: host + "samples/" + imageName(id),
-        }),
-      ),
+      itemListElement: (landing?.designs ?? eventIds[cat]).map((id, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: t(templates[id].mr, templates[id].en),
+        url:
+          templatePages[id].cat === cat
+            ? canonical(templatePages[id].slug, en)
+            : url + "#editor-" + id,
+        image: host + "samples/" + imageName(id, cat),
+      })),
     });
   if (design)
     graph.push({

@@ -1,3 +1,4 @@
+import { occasionEffects } from "./occasions";
 import { filmIds } from "./stories";
 import { sets } from "./sets";
 // Template IDs are stored in browser drafts. Append new designs after these.
@@ -47,9 +48,13 @@ export const animated = [
     "Marigolds spin beneath mango-leaf torans. Upload both portraits and check the crop before saving the video.",
   ],
 ] as const;
-export const animatedIds = [
+export const weddingAnimatedIds = [
   ...animated.map((_, i) => 52 + i),
   ...filmIds,
   ...sets.map(([, video]) => video),
+];
+export const animatedIds = [
+  ...weddingAnimatedIds,
+  ...Object.keys(occasionEffects).map(Number),
 ];
 export const animatedSlug = "animated-marathi-lagna-patrika";

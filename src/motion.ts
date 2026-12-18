@@ -1,3 +1,4 @@
+import { occasionEffects } from "./occasions";
 // The gallery, live proof and encoders use the same six-second timeline.
 export const seconds = 6;
 type Context = CanvasRenderingContext2D;
@@ -380,6 +381,7 @@ function matchingMotion(
 }
 
 export function motion(c: Context, id: number, t: number) {
+  id = occasionEffects[id] ?? id;
   c.save();
   const w = c.canvas.width,
     h = c.canvas.height;

@@ -14,10 +14,10 @@ self.addEventListener("message", (event) => {
           ...assets.map((file) => new URL(file, self.registration.scope).href),
           page.href,
         ]);
-        const category = page.pathname.split("/").filter(Boolean).pop();
-        const index = __CATEGORIES__.indexOf(category);
-        if (index > 0)
-          for (let i = 0; i < __COUNT__; i++)
+        const index = Number(event.data.category);
+        const designs = __DESIGNS__[index];
+        if (index > 0 && designs)
+          for (const i of designs)
             for (const prefix of ["", "s-"])
               urls.add(
                 new URL(
@@ -58,7 +58,9 @@ self.addEventListener("fetch", (event) => {
     return;
   if (
     req.mode !== "navigate" &&
-    !/\.(webp|m4a|svg|woff2|js|css|wasm|binarypb|tflite|data)$/.test(url.pathname)
+    !/\.(webp|m4a|svg|woff2|js|css|wasm|binarypb|tflite|data)$/.test(
+      url.pathname,
+    )
   )
     return;
   event.respondWith(

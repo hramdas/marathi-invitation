@@ -1,3 +1,4 @@
+import { occasionArt, occasionDesign, supports } from "./src/occasions";
 import { posterRenderer } from "./video-poster";
 import { animatedIds } from "./src/animated";
 import { papers } from "./src/stories";
@@ -61,15 +62,17 @@ export async function previews(out: string) {
   writeFileSync(out + "/backdrop.webp", backdrop.toBuffer("image/webp", 84));
   writeFileSync(out + "/couple.webp", joint.toBuffer("image/webp", 84));
   for (const t of templates) {
-    if (t.id >= 18)
+    if (t.id >= 18 && !occasionDesign(t.id))
       writeFileSync(out + "/frame-" + t.id + ".svg", stationery(t.id));
     const paper =
         t.portrait && t.id < 18
           ? undefined
           : await loadImage(
-              t.id >= 18
-                ? out + "/frame-" + t.id + ".svg"
-                : "public/art/" + t.id + ".webp",
+              occasionDesign(t.id)
+                ? "public/" + occasionArt(t.id)
+                : t.id >= 18
+                  ? out + "/frame-" + t.id + ".svg"
+                  : "public/art/" + t.id + ".webp",
             ),
       ganesh = await loadImage(
         "public/" +
@@ -95,6 +98,7 @@ export async function previews(out: string) {
         .map((landing) => ({ cat: 0, landing })),
     ];
     for (const { cat, landing } of variants) {
+      if (cat >= 0 && !supports(cat, t.id)) continue;
       const cover = cat === -1;
       const d = { ...sample(Math.max(0, cat), t.id), ...overrides(landing) };
       const filename =

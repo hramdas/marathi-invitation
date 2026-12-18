@@ -1,9 +1,10 @@
+import { occasionDesign, occasionDesigns } from "./occasions";
 import { filmIds, filmSlug } from "./stories";
 import { setIds, setsSlug } from "./sets";
-import { animatedIds, animatedSlug } from "./animated";
+import { weddingAnimatedIds, animatedSlug } from "./animated";
 import { maharashtraIds } from "./maharashtra";
 import { collection } from "./collection";
-import { templates, type Data } from "./data";
+import { templates, categories, type Data } from "./data";
 
 type Copy = [string, string];
 export interface Landing {
@@ -368,7 +369,7 @@ export const pages: Landing[] = [
       "Open a design to preview the animation. Choose MP4 under Download for WhatsApp, or use PDF for printing.",
     ],
     action: ["व्हिडिओ बनवा", "Create video invitation"],
-    designs: animatedIds,
+    designs: weddingAnimatedIds,
     preset: {},
     example: "या आनंदाच्या क्षणी आपली उपस्थिती आणि शुभाशीर्वाद लाभावेत, ही नम्र विनंती.",
   },
@@ -489,18 +490,27 @@ const designs: [string, string, string][] = [
 ];
 for (const [slug, , , , , , , mr, en] of collection)
   designs.push([slug, mr, en]);
-export const templatePages = templates.map(({ id, mr, en }) => ({
-  slug: "templates/" + designs[id][0],
-  title: [
-    mr + " · मराठी लग्नपत्रिका",
-    en +
-      (filmIds.includes(id)
-        ? " · Marathi wedding video"
-        : " Marathi wedding card"),
-  ] as Copy,
-  intro: designs[id].slice(1) as Copy,
-  id,
-}));
+for (const card of occasionDesigns)
+  designs.push([card.slug, card.tip, card.english]);
+export const templatePages = templates.map(({ id, mr, en }) => {
+  const cat = occasionDesign(id)?.cat ?? 0;
+  return {
+    cat,
+    slug: "templates/" + designs[id][0],
+    title: [
+      mr +
+        (cat ? " · " + categories[cat][1] + " निमंत्रण" : " · मराठी लग्नपत्रिका"),
+      en +
+        (cat
+          ? " · Marathi " + categories[cat][2] + " invitation"
+          : filmIds.includes(id)
+            ? " · Marathi wedding video"
+            : " Marathi wedding card"),
+    ] as Copy,
+    intro: designs[id].slice(1) as Copy,
+    id,
+  };
+});
 
 export function overrides(page?: Landing): Partial<Data> {
   return page ? { ...page.preset, message: page.example } : {};

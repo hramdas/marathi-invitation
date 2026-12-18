@@ -1,3 +1,4 @@
+import { eventIds } from "./occasions";
 import { filmIds, filmSlug } from "./stories";
 import {
   ArrowRight,
@@ -254,43 +255,23 @@ export function Home({ path, en }: { path: string; en: boolean }) {
     Layers,
     Play,
   ];
-  // Put portrait designs within reach on narrow screens too.
-  const filters = [0, 10, 8, 9, 7, 5, 1, 2, 3, 4, 6];
-  const order =
-    cat >= 4
-      ? [8, 9, 5, 11, 4, 3, 10, 2, 6, 1, 7, 0]
-      : cat === 2
-        ? [5, 0, 4, 2, 1, 3, 6, 7, 8, 9, 10, 11]
-        : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-  const galleryOrder = [...order];
-  galleryOrder.splice(3, 0, 12, 13);
-  galleryOrder.splice(8, 0, 14, 15);
-  galleryOrder.splice(13, 0, 16, 17);
-  galleryOrder.splice(4, 0, ...templates.slice(18, 22).map((d) => d.id));
-  galleryOrder.splice(1, 0, 40, 50);
-  galleryOrder.splice(6, 0, 42, 41);
-  galleryOrder.splice(2, 0, 52);
-  galleryOrder.splice(8, 0, 54);
-  // Surface a relevant pair in the first gallery row for each ceremony.
-  const firstSet = cat === 1 ? 57 : cat === 2 ? 58 : cat === 3 ? 61 : 56;
-  const orderedSets = [
-    firstSet,
-    companion(firstSet)!,
-    ...setIds.filter((id) => id !== firstSet && id !== companion(firstSet)),
-  ];
-  galleryOrder.splice(1, 0, ...orderedSets.slice(0, 2));
-  galleryOrder.splice(7, 0, ...orderedSets.slice(2, 4));
-  galleryOrder.splice(14, 0, ...orderedSets.slice(4));
-  if (cat === 0) {
-    galleryOrder.splice(1, 0, 78, 83, 68, 71);
-    galleryOrder.splice(7, 0, 81, 86, 69, 70, 72, 73);
-    galleryOrder.splice(13, 0, 74, 75, 76);
-  }
-  galleryOrder.push(
-    ...templates
-      .slice(22)
-      .filter((d) => !galleryOrder.includes(d.id))
-      .map((d) => d.id),
+  const order = eventIds[cat];
+
+  const filters = [0, 10, 8, 9, 7, 5, 1, 2, 3, 4, 6].filter(
+    (i) =>
+      i === 0 ||
+      i === 6 ||
+      order.some((id) => {
+        if (i === 10) return filmIds.includes(id);
+        if (i === 9) return setIds.includes(id);
+        if (i === 8) return animatedIds.includes(id);
+        if (i === 7) return maharashtraIds.includes(id);
+        return (
+          templates[id].group === i ||
+          (i === 5 && id === 11) ||
+          (i === 4 && templates[id].group === 5)
+        );
+      }),
   );
   const matchingDesign = design && companion(design.id);
   const selected =
@@ -299,7 +280,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
       ? [
           design.id,
           ...(matchingDesign === undefined ? [] : [matchingDesign]),
-          ...galleryOrder
+          ...order
             .filter(
               (id) =>
                 templates[id].group === templates[design.id].group &&
@@ -309,7 +290,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
             .slice(0, matchingDesign === undefined ? 3 : 2),
         ]
       : []);
-  const visible = [...new Set([...selected, ...galleryOrder])].map(
+  const visible = [...new Set([...selected, ...order])].map(
     (id) => templates[id],
   );
   const benefits = [
@@ -380,7 +361,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                   height={heroHeight}
                   sizes="(max-width:760px) 200px, 290px"
                   alt={t(
-                    templates[featured].mr + " लग्नपत्रिका नमुना",
+                    templates[featured].mr + " · " + c[1],
                     templates[featured].en + " invitation preview",
                   )}
                   fetchPriority="high"
@@ -400,7 +381,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
               open={path === "lagna-patrika-format-in-marathi"}
             >
               <summary>
-                {t("लग्नपत्रिकेचा संपूर्ण मजकूर", "Read the full Marathi invitation")}
+                {t("निमंत्रणाचा संपूर्ण मजकूर", "Read the full Marathi invitation")}
               </summary>
               <blockquote lang="mr">{textOf(example)}</blockquote>
               <button className="secondary" data-start={featured}>
@@ -572,6 +553,21 @@ export function Home({ path, en }: { path: string; en: boolean }) {
               : t("लग्नपत्रिका डिझाइन्स", "Wedding invitation designs")}
             <Flourish />
           </h2>
+          <div
+            role="group"
+            className="occasion-picker"
+            aria-label={t("कार्यक्रम निवडा", "Choose an occasion")}
+          >
+            {categories.map(([slug, mr, english], index) => (
+              <a
+                key={slug}
+                href={href(slug, en) + "#designs"}
+                aria-current={index === cat ? "true" : undefined}
+              >
+                {t(mr, english)}
+              </a>
+            ))}
+          </div>
           <div className="filters">
             {!!selected.length && (
               <button data-filter="-1" aria-pressed="true">
@@ -638,7 +634,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
                   <Heart size={20} />
                 </button>
                 <h3>
-                  {cat ? (
+                  {templatePages[id].cat !== cat ? (
                     t(mr, english)
                   ) : (
                     <a href={href(templatePages[id].slug, en)}>
@@ -685,12 +681,7 @@ export function Home({ path, en }: { path: string; en: boolean }) {
         {path && categories.some((a) => a[0] === path) && (
           <article className="narrow">
             <h2>{t(c[1] + " मजकूर नमुना", c[2] + " invitation sample")}</h2>
-            <blockquote lang="mr">
-              {c[3]} · सस्नेह निमंत्रण{"\n"}
-              {cat < 4 ? "आदित्य आणि सायली" : c[4]} {c[5]} रविवार, दिनांक १४
-              फेब्रुवारी २०२७ रोजी दुपारी १२ वाजून ३५ मिनिटांनी संपन्न होणार आहे.{"\n"}
-              {c[6]}
-            </blockquote>
+            <blockquote lang="mr">{textOf(example)}</blockquote>
             <button className="secondary" data-start={order[0]}>
               {t("हा नमुना वापरा", "Use this wording")}
             </button>
@@ -743,14 +734,19 @@ export function Home({ path, en }: { path: string; en: boolean }) {
           </div>
         </section>
         <section className="narrow">
-          <h2>{t("लग्नपत्रिका निवडा", "Find a wedding invitation")}</h2>
-          <div className="links">
-            {pages.map((p) => (
-              <a key={p.slug} href={href(p.slug, en)}>
-                {t(...p.title)}
-              </a>
-            ))}
-          </div>
+          {!cat && (
+            <>
+              {" "}
+              <h2>{t("लग्नपत्रिका निवडा", "Find a wedding invitation")}</h2>
+              <div className="links">
+                {pages.map((p) => (
+                  <a key={p.slug} href={href(p.slug, en)}>
+                    {t(...p.title)}
+                  </a>
+                ))}
+              </div>
+            </>
+          )}
           <h2>{t("निमंत्रण प्रकार", "Invitation types")}</h2>
           <div className="links">
             {categories.map((x) => (
@@ -759,25 +755,36 @@ export function Home({ path, en }: { path: string; en: boolean }) {
               </a>
             ))}
           </div>
-          <h2>{t("लग्नपत्रिकेसाठी मजकूर", "Wording for your invitation")}</h2>
-          {readings.map((x) => (
-            <details key={x[0]}>
-              <summary>{t(x[1], x[2])}</summary>
-              {guide(x)}
-              <a href={href(x[0], en)}>
-                {t("नमुना व डिझाइन्स पाहा", "See sample and designs")}
-              </a>
-            </details>
-          ))}
+          {!cat && (
+            <>
+              {" "}
+              <h2>{t("लग्नपत्रिकेसाठी मजकूर", "Wording for your invitation")}</h2>
+              {readings.map((x) => (
+                <details key={x[0]}>
+                  <summary>{t(x[1], x[2])}</summary>
+                  {guide(x)}
+                  <a href={href(x[0], en)}>
+                    {t("नमुना व डिझाइन्स पाहा", "See sample and designs")}
+                  </a>
+                </details>
+              ))}
+            </>
+          )}
           <h2 id="faq">
             {t("वारंवार विचारले जाणारे प्रश्न", "Frequently asked questions")}
           </h2>
-          {faqs.map((x) => (
-            <details key={x[0]}>
-              <summary>{t(x[0], x[2])}</summary>
-              <p>{t(x[1], x[3])}</p>
-            </details>
-          ))}
+          {faqs
+            .filter((x) => !cat || !x[0].includes("लग्न") || x === faqs[0])
+            .map((x) => (
+              <details key={x[0]}>
+                <summary>
+                  {cat && x === faqs[0]
+                    ? t("निमंत्रण बनवण्यासाठी पैसे द्यावे लागतात का?", x[2])
+                    : t(x[0], x[2])}
+                </summary>
+                <p>{t(x[1], x[3])}</p>
+              </details>
+            ))}
         </section>
         <div className="narrow offline">
           <button className="secondary" data-offline="" hidden>

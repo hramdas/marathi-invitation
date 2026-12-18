@@ -1,3 +1,4 @@
+import { eventIds, supports } from "./selection";
 import type { Data } from "./data";
 export type Entry = { id: string; updated: number; card: Data };
 function transaction<T>(
@@ -38,6 +39,12 @@ function normalize(value: Data | Entry): Entry {
   const entry: Entry =
     "card" in value ? value : { id: "current", updated: 0, card: value };
   if (entry.card.font === "Yatra") entry.card.font = "SerifDev";
+  // Older drafts could pair a wedding illustration with any occasion.
+  // Keep the text and uploaded photos while falling back to suitable artwork.
+  const card = entry.card;
+  if (!supports(card.cat, card.id) && eventIds[card.cat]) {
+    entry.card = { ...card, id: eventIds[card.cat][0], shifts: {} };
+  }
   return entry;
 }
 export async function latest() {

@@ -1,3 +1,4 @@
+import { occasionDesign } from "./src/occasions";
 // Build-time artwork only. The editor and exports keep their own timelines.
 import { createCanvas, loadImage, type Image } from "@napi-rs/canvas";
 import { type Data, dateText, digits } from "./src/data";
@@ -42,7 +43,8 @@ const placement: Record<number, [number, number]> = {
 const dark = new Set([53, 54, 62, 63, 65, 66, 67, 70, 80, 81, 82, 87]);
 
 export async function posterRenderer(id: number, slug: string, paper: Image) {
-  const portrait = await loadImage(posterFile(id, slug));
+  const event = occasionDesign(id);
+  const portrait = event ? paper : await loadImage(posterFile(id, slug));
   const venue = setting(id)?.venue;
   const scenery = venue
     ? await loadImage("public/films/" + venue + ".webp")
@@ -51,11 +53,16 @@ export async function posterRenderer(id: number, slug: string, paper: Image) {
     const pair = d.cat < 4;
     const [middle, span] = pair
       ? placement[id]
-      : venue
-        ? [0.32, 0.73]
-        : [0.46, 0.76];
-    const night =
-      pair || !venue ? dark.has(id) : ["diwali", "mor", "silk"].includes(venue);
+      : event
+        ? [(1 + event.top - event.bottom) / 2, 0.76]
+        : venue
+          ? [0.32, 0.73]
+          : [0.46, 0.76];
+    const night = event
+      ? event.id === 102
+      : pair || !venue
+        ? dark.has(id)
+        : ["diwali", "mor", "silk"].includes(venue);
     const width = 480,
       height = Math.round((width * 16) / 9);
     const canvas = createCanvas(width, height);

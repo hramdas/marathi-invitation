@@ -40,7 +40,7 @@ Open `http://localhost:8787/invitation/` and test a nested page such as `/invita
 
 ## Static pages and search
 
-Astro builds 126 routes in Marathi and another 126 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
+Astro builds 144 routes in Marathi and another 144 under `/en/`. React renders the public gallery at build time. A small client script handles menus, favourites and filtering. Opening a design loads React and the editor on demand.
 
 The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editable sample and selected designs. Their URLs are relative to the deployment path.
 
@@ -57,7 +57,13 @@ The 16 dedicated pages are defined in `src/landing.ts`. Each includes an editabl
 - `personalized-marathi-invitations/` and `marathi-wedding-invitation-kit/` start with a card you can personalise before exporting.
 - The wording guides `lagna-patrika-majkur/`, `lagna-patrika-mayna/` and `lagna-patrika-charolya/` link Marathi messages and verses directly to the editor.
 
-All 89 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 250 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
+All 107 designs also have individual pages under `templates/`. Both language versions offer Marathi invitations. The language switch links to the equivalent page. The sitemap includes 286 URLs with image references, omitting the two privacy pages. After each production build, `verify.ts` checks generated HTML, metadata, internal assets, presets, language alternates, sitemap coverage and the initial JavaScript budget. Verify the deployed URLs with Search Console and measure real mobile performance after release.
+
+## Occasion galleries
+
+The ten event galleries use ordered design IDs from `src/selection.ts` for previews, the editor, comparisons and offline downloads. Neutral artwork can appear in multiple galleries. The wedding collection includes its related ceremonies. If an older draft has an incompatible design, the editor uses the first suitable design and resets element positions while retaining the user's text and uploads.
+
+The 18 illustrated invitations in `src/occasions.ts` include six animated designs for family events. Their artwork is stored in `public/occasions/`. Keep the ID, category and slug stable when adding templates. Run `npm run check` and `npm run build:invitation` to validate the assignments and regenerate previews.
 
 ## Matching cards and videos
 
@@ -78,7 +84,7 @@ The wedding and reception pairs support two portrait frames. The SVG illustratio
 
 Select **चित्रफीत** or **Films** in the gallery or visit `marathi-wedding-invitation-video/`. The 15 films include a Konkan postcard, a Marathi newspaper, a boarding pass, an unfolding Paithani scroll, an animated calendar and a cinema countdown. The three original films open with palace doors, mountain mist and a circular reveal. Use **Other events** to add, remove and edit ceremonies. Reception and dinner follow the wedding. Open **Photos and scenes** to replace a scene illustration, adjust its crop or restore the artwork. A ceremony photo follows that event when you move it. In the new films you can use a couple portrait or separate bride and groom photos on the opening frame. Sample photos are preview-only. Use the scene selector to jump, the speaker to preview the original instrumental score, and **Card** to check the static design. **Include music in MP4** controls the downloaded soundtrack independently. MP4 films are always vertical at 720 × 1280. Paper sizes, colour settings and manual placement apply to static output. The locally bundled illustrations, score and encoder work without an upload.
 
-For the ten short animations, select **अ‍ॅनिमेटेड** or **Animated** in the gallery, or open `animated-marathi-lagna-patrika/` in either language. Short animations use the same canvas motion effects in the gallery, editor and exports. The editor has a pause control. Reduced motion preferences disable autoplay.
+For the ten short wedding animations, select **अ‍ॅनिमेटेड** or **Animated** in the gallery, or open `animated-marathi-lagna-patrika/` in either language. Short animations use the same canvas motion effects in the gallery, editor and exports. The editor has a pause control. Reduced motion preferences disable autoplay.
 
 For short animations, under **Download**, select **MP4 video** (H.264, 720 px wide, 20 fps) or **GIF** (looping, 480 px wide, 10 fps). Each page lasts six seconds without sound. All pages are included in order. The encoders load on demand and run locally. Cancel stops the export. To share a video on WhatsApp, attach the downloaded MP4. PNG, JPG and PDF remain static, and preview-only portraits stay out of all exports.
 

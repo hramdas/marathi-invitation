@@ -1,3 +1,4 @@
+import { supports } from "./occasions";
 import { filmIds, newFilmIds } from "./stories";
 import { scenes } from "./scenes";
 import { companion } from "./sets";
@@ -51,6 +52,7 @@ import {
   Extra,
   Photo,
   templates,
+  designsFor,
   categories,
   sample,
   sizes,
@@ -77,6 +79,47 @@ import "./editor.css";
 import { phonetic, audit } from "./helpers";
 const FilmPlayer = React.lazy(() => import("./FilmPlayer"));
 const Workshop = React.lazy(() => import("./Workshop"));
+const extraEvents = [
+  [
+    ["साखरपुडा", "Engagement"],
+    ["हळद", "Haldi"],
+    ["मेहंदी", "Mehendi"],
+    ["संगीत", "Sangeet"],
+    ["स्वागत समारंभ", "Reception"],
+    ["भोजन", "Meal"],
+  ],
+  [
+    ["वाण वाटप", "Gift exchange"],
+    ["अल्पोपहार", "Refreshments"],
+  ],
+  [
+    ["गृहप्रवेश", "Griha Pravesh"],
+    ["सत्यनारायण पूजा", "Satyanarayan puja"],
+    ["स्नेहभोजन", "Meal"],
+  ],
+  [
+    ["पाळणा", "Cradle ceremony"],
+    ["नामकरण", "Naming ceremony"],
+    ["स्नेहभोजन", "Meal"],
+  ],
+  [
+    ["खेळ", "Games"],
+    ["केक कापणे", "Cake cutting"],
+    ["स्नेहभोजन", "Meal"],
+  ],
+  [
+    ["देवक", "Devak"],
+    ["मातृभोजन", "Matrubhojan"],
+    ["भिक्षावळ", "Bhikshaval"],
+    ["स्नेहभोजन", "Meal"],
+  ],
+  [
+    ["ओटी भरणे", "Oti bharane"],
+    ["खेळ", "Games"],
+    ["स्नेहभोजन", "Meal"],
+  ],
+] as const;
+
 export default function Editor({
   source,
   entry,
@@ -132,7 +175,9 @@ export default function Editor({
     pair = d.cat < 4;
   const [tool, setTool] = useState("");
   const sampleMode = modal === "sample";
-  const pairedId = companion(d.id);
+  const partner = companion(d.id);
+  const pairedId =
+    partner !== undefined && supports(d.cat, partner) ? partner : undefined;
   const animated = animatedIds.includes(d.id) && !d.product;
   const film = animated && filmIds.includes(d.id);
   const [music, sound] = useState(true),
@@ -648,13 +693,18 @@ export default function Editor({
               "निमित्त",
               "यजमान",
               "आई-वडिलांची नावे",
-              "वय",
+              "वय किंवा खास वर्षपूर्ती",
               "आई-वडिलांची नावे",
               "कुटुंब",
             ][d.cat - 4],
-            ["Occasion", "Hosted by", "Parents", "Age", "Parents", "Family"][
-              d.cat - 4
-            ],
+            [
+              "Occasion",
+              "Hosted by",
+              "Parents",
+              "Age or milestone",
+              "Parents",
+              "Family",
+            ][d.cat - 4],
             "text",
             true,
           )
@@ -872,7 +922,18 @@ export default function Editor({
         )}
         {!d.cover && (
           <>
-            {field("time", d.cat === 0 ? "विवाह मुहूर्त" : "वेळ", "Time", "time")}
+            {field(
+              "time",
+              d.cat === 0
+                ? "विवाह मुहूर्त"
+                : d.cat === 5
+                  ? "पूजेची वेळ"
+                  : d.cat === 8
+                    ? "मुहूर्त"
+                    : "वेळ",
+              d.cat === 5 ? "Puja time" : d.cat === 8 ? "Muhurta" : "Time",
+              "time",
+            )}
             <label>
               {t("दिवसाचा भाग", "Time of day")}
               <select
@@ -984,32 +1045,20 @@ export default function Editor({
           </div>
         ))}
         <div className="wide tools">
-          {["साखरपुडा", "हळद", "मेहंदी", "संगीत", "स्वागत समारंभ", "भोजन"].map(
-            (name, i) => (
-              <button
-                key={name}
-                onClick={() =>
-                  events([
-                    ...d.events,
-                    { name, date: d.date, time: "10:00", place: d.place },
-                  ])
-                }
-              >
-                <Plus size={16} />
-                {t(
-                  name,
-                  [
-                    "Engagement",
-                    "Haldi",
-                    "Mehendi",
-                    "Sangeet",
-                    "Reception",
-                    "Meal",
-                  ][i],
-                )}
-              </button>
-            ),
-          )}
+          {extraEvents[d.cat < 4 ? 0 : d.cat - 3].map(([name, english]) => (
+            <button
+              key={name}
+              onClick={() =>
+                events([
+                  ...d.events,
+                  { name, date: d.date, time: d.time, place: d.place },
+                ])
+              }
+            >
+              <Plus size={16} />
+              {t(name, english)}
+            </button>
+          ))}
         </div>
       </>,
     ],
@@ -1655,7 +1704,7 @@ export default function Editor({
                   expand("photos");
               }}
             >
-              {templates.map((a) => (
+              {designsFor(d.cat).map((a) => (
                 <option key={a.id} value={a.id}>
                   {t(a.mr, a.en)}
                 </option>

@@ -131,7 +131,12 @@ void refresh();
 
 let loading = false,
   closeEditor: (() => void) | undefined;
-async function open(button: HTMLElement, restore?: Data, resuming = false) {
+async function open(
+  button: HTMLElement,
+  restore?: Data,
+  resuming = false,
+  savedDesign?: number,
+) {
   if (loading || closeEditor) return;
   loading = true;
   if (resuming) site.hidden = true;
@@ -140,7 +145,7 @@ async function open(button: HTMLElement, restore?: Data, resuming = false) {
   root.textContent = t("पत्रिका उघडत आहे…", "Opening invitation…");
   try {
     const { mount, resumeCard } = await import("./mount");
-    const id = restore?.id ?? Number(button.dataset.start);
+    const id = restore?.id ?? savedDesign ?? Number(button.dataset.start);
     const hash = "#editor-" + id;
     const entry =
       resuming && history.state?.editor && history.state.id === id
@@ -156,7 +161,7 @@ async function open(button: HTMLElement, restore?: Data, resuming = false) {
           };
     if (resuming) {
       restore = await resumeCard(entry);
-      if (location.hash !== hash) {
+      if (location.hash !== hash || (!restore && savedDesign !== undefined)) {
         site.hidden = false;
         root.removeAttribute("role");
         root.textContent = "";
@@ -220,6 +225,16 @@ function route() {
     : null;
   if (closeEditor) closeEditor();
   if (button) void open(button, undefined, true);
+  else if (
+    match &&
+    history.state?.editor &&
+    history.state.id === Number(match[1])
+  ) {
+    // A saved draft can be opened from a different occasion's gallery.
+    const resume =
+      one<HTMLElement>("[data-restore]") || one<HTMLElement>("[data-start]");
+    void open(resume, undefined, true, Number(match[1]));
+  }
 }
 window.addEventListener("popstate", route);
 route();
@@ -244,9 +259,14 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
           button.disabled = false;
           channel.port1.close();
         };
-        worker.postMessage({ type: "save", page: location.pathname }, [
-          channel.port2,
-        ]);
+        worker.postMessage(
+          {
+            type: "save",
+            page: location.pathname,
+            category: one("main[data-category]").dataset.category,
+          },
+          [channel.port2],
+        );
       };
     } catch {}
   });

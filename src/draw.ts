@@ -1,3 +1,4 @@
+import { occasionDesign } from "./occasions";
 import { papers } from "./stories";
 import { setIds } from "./sets";
 import { animatedIds } from "./animated";
@@ -126,7 +127,7 @@ export function rows(d: Data, cover = false) {
       ? 111
       : ([67, 68, 78, 71, 64, 62, 67, 64, 78, 73, 65, 68][d.id] ?? 74);
   const inline =
-    portrait &&
+    (portrait || occasionDesign(d.id)) &&
     pair &&
     show("groom") &&
     show("bride") &&
@@ -159,7 +160,8 @@ export function rows(d: Data, cover = false) {
       "name",
       6,
     );
-    if (!pair) put(d.detail, 35);
+    if (d.cat === 7) put(d.detail, 46, "accent", 4);
+    else if (!pair) put(d.detail, 35);
     if (!cover && pair) parents(d.gm, d.gf, d.gs, d.gv, d.gmore);
   }
   if (!inline && pair && show("bride")) {
@@ -186,7 +188,15 @@ export function rows(d: Data, cover = false) {
       if (d.when) put(d.when, 35, "bold");
       else {
         put(date, portrait ? 44 : 38, "bold", portrait ? 24 : 5);
-        put(time && (date && d.ending ? "रोजी " : "") + time, 35);
+        const prefix =
+          d.cat === 5
+            ? "पूजा · "
+            : d.cat === 8
+              ? "मुहूर्त · "
+              : date && d.ending
+                ? "रोजी "
+                : "";
+        put(time && prefix + time, 35);
       }
       put(d.ending);
     }
@@ -285,6 +295,7 @@ export function layout(ctx: C, d: Data, cover = false) {
     height = (dimensions(d)[1] * 1080) / dimensions(d)[0];
   // Preserve the proportions of the illustrated header and foot on tall paper.
   const regional =
+    !!occasionDesign(t.id) ||
     !!papers[t.id] ||
     maharashtraIds.includes(t.id) ||
     animatedIds.includes(t.id) ||
@@ -481,19 +492,47 @@ export function paint(
       h = p.height;
     // Stretch the unillustrated middle, reserving space for the borders.
     const band = height * 0.4 * ratio;
-    ctx.drawImage(p, 0, 0, w, 0.4 * h, 0, 0, 1080, band + 0.4);
-    ctx.drawImage(
-      p,
-      0,
-      0.4 * h,
-      w,
-      0.2 * h,
-      0,
-      band,
-      1080,
-      height - 2 * band + 0.4,
-    );
-    ctx.drawImage(p, 0, 0.6 * h, w, 0.4 * h, 0, height - band, 1080, band);
+    if (occasionDesign(d.id)) {
+      // Stretch only an empty strip of paper, never faces or the artwork at the foot.
+      const end = height * 0.65 * ratio;
+      ctx.drawImage(
+        p,
+        0,
+        0,
+        w,
+        h * 0.25,
+        0,
+        0,
+        1080,
+        height * 0.25 * ratio + 0.5,
+      );
+      ctx.drawImage(
+        p,
+        0,
+        h * 0.25,
+        w,
+        h * 0.1,
+        0,
+        height * 0.25 * ratio,
+        1080,
+        height - height * 0.9 * ratio + 0.5,
+      );
+      ctx.drawImage(p, 0, h * 0.35, w, h * 0.65, 0, height - end, 1080, end);
+    } else {
+      ctx.drawImage(p, 0, 0, w, 0.4 * h, 0, 0, 1080, band + 0.4);
+      ctx.drawImage(
+        p,
+        0,
+        0.4 * h,
+        w,
+        0.2 * h,
+        0,
+        band,
+        1080,
+        height - 2 * band + 0.4,
+      );
+      ctx.drawImage(p, 0, 0.6 * h, w, 0.4 * h, 0, height - band, 1080, band);
+    }
     if (d.bg) {
       ctx.fillStyle = d.bg;
       ctx.globalAlpha = 0.77;

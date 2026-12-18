@@ -1,3 +1,4 @@
+import { eventIds, supports } from "./src/occasions";
 import { filmIds } from "./src/stories";
 import { setIds } from "./src/sets";
 import { animatedIds } from "./src/animated";
@@ -7,7 +8,7 @@ import { load } from "cheerio";
 import { paths, locales, canonical, host, route, href, info } from "./src/site";
 import { pages, templatePages } from "./src/landing";
 import { maharashtraIds } from "./src/maharashtra";
-import { templates, base } from "./src/data";
+import { templates, base, categories } from "./src/data";
 
 const read = (file: string) => readFileSync("dist/" + file, "utf8");
 const titles = new Set<string>(),
@@ -53,7 +54,25 @@ for (const path of paths)
     const dir = route(path, en),
       url = canonical(path, en),
       $ = load(read(dir + "index.html"));
-    const { featured, landing } = info(path, en);
+    const { featured, landing, cat } = info(path, en);
+    const ids = eventIds[cat];
+    const films = filmIds.filter((id) => supports(cat, id));
+    const animated = animatedIds.filter((id) => supports(cat, id));
+    const pairs = setIds.filter((id) => supports(cat, id));
+    const regional = maharashtraIds.filter((id) => supports(cat, id));
+    assert.equal($("main").attr("data-category"), String(cat));
+    assert(supports(cat, featured), dir);
+    assert.deepEqual(
+      $(".tile")
+        .toArray()
+        .map((el) => Number($(el).attr("data-id")))
+        .sort((a, b) => a - b),
+      [...ids].sort((a, b) => a - b),
+      dir,
+    );
+    for (const button of $("[data-start]").toArray())
+      assert(supports(cat, Number($(button).attr("data-start"))), dir);
+
     const title = $("title").first().text(),
       desc = $("meta[name=description]").attr("content")!;
     assert(title && !titles.has(title), title);
@@ -71,38 +90,38 @@ for (const path of paths)
       dir,
     );
     assert.equal($("h1").length, 1, dir);
-    assert.equal($(".tile").length, templates.length, dir);
+    assert.equal($(".tile").length, ids.length, dir);
     assert.equal($("#editor-root ~ footer").length, 1, dir);
     assert.equal(
       $(".tile .choose .primary[data-start]:not([data-preview])").length,
-      templates.length,
+      ids.length,
       dir,
     );
     assert.equal($("[data-filter='8']").length, 1);
-    assert.equal($("[data-filter='9']").length, 1);
-    assert.equal($("[data-filter='10']").length, 1);
-    assert.equal($(".tile[data-film]").length, filmIds.length);
+    assert.equal($("[data-filter='9']").length, +!!pairs.length);
+    assert.equal($("[data-filter='10']").length, +!!films.length);
+    assert.equal($(".tile[data-film]").length, films.length);
     assert.equal(
       $('.tile[data-animated] .thumb img[width="480"][height="853"]').length,
-      animatedIds.length,
+      animated.length,
       dir,
     );
     assert.equal($("script[src*='mediabunny'],audio,video").length, 0);
-    assert.equal($(".tile[data-pair]").length, setIds.length);
-    for (const id of setIds)
+    assert.equal($(".tile[data-pair]").length, pairs.length);
+    for (const id of pairs)
       assert.equal($(`.tile[data-id="${id}"][data-pair]`).length, 1);
     assert.equal(
       $(".tile[data-animated] .motion-overlay").length,
-      animatedIds.length,
+      animated.length,
     );
-    for (const id of animatedIds)
+    for (const id of animated)
       assert.equal(
         $(`.tile[data-id="${id}"] canvas[data-motion="${id}"]`).length,
         1,
       );
     assert.equal($("script[src*='h264-mp4']").length, 0);
-    assert.equal($(".tile[data-maharashtrian]").length, maharashtraIds.length);
-    for (const id of maharashtraIds) {
+    assert.equal($(".tile[data-maharashtrian]").length, regional.length);
+    for (const id of regional) {
       assert.equal($(`.tile[data-maharashtrian][data-id="${id}"]`).length, 1);
       if (!path && !en) assert(existsSync("dist/samples/frame-" + id + ".svg"));
     }
@@ -129,6 +148,7 @@ for (const path of paths)
     let js = 0;
     const check = (local: string) => {
       assert(local.startsWith(base), local);
+      local = local.split("#")[0];
       const target =
         "dist/" +
         local.slice(base.length) +
@@ -147,11 +167,15 @@ for (const path of paths)
     assert(js > 0 && js < 16000, "Initial JS budget exceeded on " + dir);
     maxJs = Math.max(js, maxJs);
     if (!path) {
-      for (const p of [...pages, ...templatePages])
+      for (const p of [...pages, ...templatePages.filter((p) => !p.cat)])
         assert(
           $(`a[href="${href(p.slug, en)}"]`).length,
           "missing link to " + p.slug,
         );
+    }
+    if (cat && path === categories[cat][0]) {
+      for (const p of templatePages.filter((p) => p.cat === cat))
+        assert($(`a[href="${href(p.slug, en)}"]`).length, p.slug);
     }
     if (landing || path.startsWith("templates/")) {
       assert.equal($(".feature .primary").attr("data-start"), String(featured));
@@ -162,7 +186,9 @@ for (const path of paths)
       assert(
         $(".example blockquote")
           .text()
-          .includes(path === "marathi-wedding-monogram" ? "आ · सा" : "आदित्य"),
+          .includes(
+            path === "marathi-wedding-monogram" ? "आ · सा" : categories[cat][4],
+          ),
       );
     }
     if (landing) {

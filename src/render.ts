@@ -1,3 +1,4 @@
+import { occasionArt, occasionDesign } from "./occasions";
 import { papers } from "./stories";
 import { prepareMarathiFonts, checkCanvasFace } from "./typography";
 import { base, Data, validMap, templates } from "./data";
@@ -74,9 +75,11 @@ export async function assets(d: Data) {
       (!templates[d.id].portrait || d.id >= 18) &&
       load(
         base +
-          (d.id >= 18
-            ? "samples/frame-" + d.id + ".svg"
-            : "art/" + d.id + ".webp"),
+          (occasionDesign(d.id)
+            ? occasionArt(d.id)
+            : d.id >= 18
+              ? "samples/frame-" + d.id + ".svg"
+              : "art/" + d.id + ".webp"),
       ).then((img) => (a.paper = img)),
     d.ganesh &&
       load(ganeshSource(d)).then((img) => {

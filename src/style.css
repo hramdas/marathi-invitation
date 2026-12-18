@@ -1323,3 +1323,37 @@ html[lang="en"] .copy h1 {
     left: 6px;
   }
 }
+
+.occasion-picker {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 22px auto 14px;
+  gap: 6px;
+  border-bottom: 1px solid #eadccc;
+  padding-bottom: 10px;
+}
+.occasion-picker a {
+  padding: 8px 12px;
+  color: #722337;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.occasion-picker a:hover {
+  background: #faebd6;
+}
+.occasion-picker a[aria-current] {
+  background: var(--wine);
+  color: white;
+}
+@media (max-width: 760px) {
+  .occasion-picker {
+    gap: 2px;
+    margin-top: 14px;
+  }
+  .occasion-picker a {
+    font-size: 14px;
+    padding: 7px 8px;
+  }
+}

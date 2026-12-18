@@ -1,3 +1,10 @@
+import {
+  eventIds,
+  occasionDesign,
+  occasionDesigns,
+  supports,
+} from "./src/occasions";
+import { existsSync } from "node:fs";
 import { filmIds, setting } from "./src/stories";
 import { scenes } from "./src/scenes";
 import { sets, setIds, companion } from "./src/sets";
@@ -48,9 +55,38 @@ assert.match(timeText("19:00"), /संध्याकाळी 7/);
 assert(validMap("https://maps.app.goo.gl/example"));
 assert(!validMap("javascript:alert(1)"));
 assert(!validMap("https://www.google.com.example.org/"));
-assert.equal(templates.length, 89);
+assert.equal(templates.length, 107);
+assert.equal(eventIds.length, categories.length);
+assert.equal(new Set(eventIds.flat()).size, templates.length);
+for (const [cat, ids] of eventIds.entries()) {
+  assert.equal(ids[0], sample(cat).id);
+  assert(ids.some((id) => occasionDesign(id)?.cat === cat));
+  for (const id of ids) {
+    assert(templates[id]);
+    const other = companion(id);
+    if (other !== undefined) assert(supports(cat, other));
+    if (cat >= 4) {
+      assert(!filmIds.includes(id) && !templates[id].portrait);
+      assert.doesNotMatch(
+        textOf(sample(cat, id)),
+        /आदित्य|सायली|शुभविवाह|विवाहस्थळ|वधू|उभयता/,
+      );
+    }
+  }
+}
+for (const card of occasionDesigns) {
+  assert.equal(templates[card.id], card);
+  assert(supports(card.cat, card.id));
+  assert.deepEqual(
+    eventIds.flatMap((ids, i) => (ids.includes(card.id) ? [i] : [])),
+    [card.cat],
+  );
+}
+assert(!supports(7, 0) && !supports(5, 68) && !supports(0, 89));
+assert(supports(5, 8) && supports(7, 8));
+
 assert.equal(new Set(setIds).size, 12);
-assert.equal(animatedIds.length, 25);
+assert.equal(animatedIds.length, 31);
 for (const [image, video] of sets) {
   assert.equal(companion(image), video);
   assert.equal(companion(video), image);
@@ -132,7 +168,9 @@ for (const id of filmIds) {
   assert(!hidden.some((s) => s.inset));
 }
 for (const id of animatedIds) {
-  assert(!/NaN|undefined|<script/.test(stationery(id)));
+  if (occasionDesign(id))
+    assert(existsSync("public/occasions/" + id + ".webp"));
+  else assert(!/NaN|undefined|<script/.test(stationery(id)));
   const frame = (t: number) => {
     const c = createCanvas(240, 360);
     motion(c.getContext("2d") as unknown as CanvasRenderingContext2D, id, t);
@@ -303,7 +341,7 @@ for (const t of templates.filter((t) => t.portrait)) {
 }
 for (const { id } of templates) {
   for (let size = 0; size < sizes.length; size++) {
-    const data = { ...sample(0, id), size };
+    const data = { ...sample(occasionDesign(id)?.cat ?? 0, id), size };
     const plan = layout(ctx, data);
     if (!size || maharashtraIds.includes(id) || animatedIds.includes(id))
       assert.equal(plan.pages.length, 1, "default " + id + " size " + size);
@@ -340,7 +378,13 @@ for (const { id } of templates) {
     count++;
   }
   for (let cat = 0; cat < categories.length; cat++) {
+    if (!supports(cat, id)) continue;
     const d = sample(cat, id);
+    assert.equal(
+      layout(ctx, d).pages.length,
+      1,
+      "Default layout for " + cat + "-" + id,
+    );
     assert(textOf(d).includes(d.heading));
     assert(textOf(d).includes(d.groom));
     if (cat >= 4) assert(!textOf(d).includes("सायली"));
