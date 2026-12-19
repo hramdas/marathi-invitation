@@ -1,10 +1,11 @@
 import {
   eventIds,
+  occasionArt,
   occasionDesign,
   occasionDesigns,
   supports,
 } from "./src/occasions";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { filmIds, setting } from "./src/stories";
 import { scenes } from "./src/scenes";
 import { sets, setIds, companion } from "./src/sets";
@@ -16,7 +17,7 @@ import { variant, formats, safeFile, message, guestRows } from "./src/batch";
 import { dimensions } from "./src/draw";
 import { joinsMarathi } from "./src/typography";
 import { strict as assert } from "node:assert";
-import { createCanvas } from "@napi-rs/canvas";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { stationery } from "./art";
 import { maharashtraIds, maharashtra } from "./src/maharashtra";
 import { fonts } from "./artwork";
@@ -55,7 +56,7 @@ assert.match(timeText("19:00"), /संध्याकाळी 7/);
 assert(validMap("https://maps.app.goo.gl/example"));
 assert(!validMap("javascript:alert(1)"));
 assert(!validMap("https://www.google.com.example.org/"));
-assert.equal(templates.length, 107);
+assert.equal(templates.length, 109);
 assert.equal(eventIds.length, categories.length);
 assert.equal(new Set(eventIds.flat()).size, templates.length);
 for (const [cat, ids] of eventIds.entries()) {
@@ -81,6 +82,35 @@ for (const card of occasionDesigns) {
     eventIds.flatMap((ids, i) => (ids.includes(card.id) ? [i] : [])),
     [card.cat],
   );
+}
+// SVG backgrounds must reach both the actual gallery renderer and the canvas export.
+for (const [id, cat] of [[107, 4], [108, 7]]) {
+  assert(supports(cat, id));
+  assert(!supports(0, id));
+  const path = "public/" + occasionArt(id);
+  const source = readFileSync(path, "utf8");
+  assert.match(source, /viewBox="0 0 1080 1620"/);
+  assert.doesNotMatch(source, /<script|<image|(?:xlink:)?href="(?!#)|url\((?!#)/i);
+  const paper = await loadImage(path);
+  assert.equal(paper.width, 1080);
+  assert.equal(paper.height, 1620);
+  const d = sample(cat, id);
+  const [width, height] = dimensions(d);
+  const canvas = createCanvas(width, height);
+  const g = canvas.getContext("2d") as unknown as CanvasRenderingContext2D;
+  const plan = layout(g, d);
+  assert.equal(plan.pages.length, 1);
+  paint(g, d, { paper: paper as unknown as CanvasImageSource }, plan, 0, false);
+  const { data } = g.getImageData(
+    Math.floor(width / 4),
+    Math.floor(height * 0.82),
+    Math.floor(width / 2),
+    Math.floor(height * 0.13),
+  );
+  const colors = new Set<number>();
+  for (let i = 0; i < data.length && colors.size < 20; i += 4)
+    colors.add((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]);
+  assert(colors.size >= 20, occasionArt(id) + " ornament rendered");
 }
 assert(!supports(7, 0) && !supports(5, 68) && !supports(0, 89));
 assert(supports(5, 8) && supports(7, 8));
@@ -169,7 +199,7 @@ for (const id of filmIds) {
 }
 for (const id of animatedIds) {
   if (occasionDesign(id))
-    assert(existsSync("public/occasions/" + id + ".webp"));
+    assert(existsSync("public/" + occasionArt(id)));
   else assert(!/NaN|undefined|<script/.test(stationery(id)));
   const frame = (t: number) => {
     const c = createCanvas(240, 360);

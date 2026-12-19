@@ -253,6 +253,34 @@ const cards = [
     "रोषणाई केलेल्या राजवाड्याच्या पार्श्वभूमीवर स्वागत समारंभ आणि स्नेहभोजनाची वेळ द्या.",
     "Invite guests to an evening reception and dinner beside a lakeside palace.",
   ],
+  [
+    4,
+    "haldi-kunku-mor",
+    "मोरपंखी हळदीकुंकू",
+    "Peacock silk",
+    1,
+    0.12,
+    0.27,
+    "#fff5d7",
+    "#ffd77a",
+    "#123f41",
+    "मोरपंखी नक्षीत हळदीकुंकवाची भेट, वेळ आणि घरचा पत्ता लिहा.",
+    "Add the time and address for your Haldi Kunku gathering to a teal silk and peacock card.",
+  ],
+  [
+    7,
+    "birthday-orbit",
+    "ताऱ्यांची मोहीम",
+    "Birthday orbit",
+    4,
+    0.12,
+    0.27,
+    "#f3f4ff",
+    "#bfeafd",
+    "#272354",
+    "अंतराळ मोहिमेच्या सजावटीत वाढदिवसाचे नाव, वय आणि पार्टीचा पत्ता लिहा.",
+    "Add the birthday child's name, age and party address to a space adventure card.",
+  ],
 ] as const;
 export const occasionDesigns = cards.map(
   (
@@ -280,7 +308,9 @@ export const occasionDesigns = cards.map(
 export function occasionDesign(id: number) {
   return occasionDesigns[id - 89];
 }
-export const occasionArt = (id: number) => "occasions/" + id + ".webp";
+const svgOccasions = new Set([107, 108]);
+export const occasionArt = (id: number) =>
+  "occasions/" + id + (svgOccasions.has(id) ? ".svg" : ".webp");
 export const occasionEffects: Record<number, number> = {
   90: 64,
   93: 52,
