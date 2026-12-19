@@ -281,6 +281,20 @@ const cards = [
     "अंतराळ मोहिमेच्या सजावटीत वाढदिवसाचे नाव, वय आणि पार्टीचा पत्ता लिहा.",
     "Add the birthday child's name, age and party address to a space adventure card.",
   ],
+  [
+    6,
+    "barse-paper-birds",
+    "पहाटेची भरारी",
+    "Paper birds at dawn",
+    4,
+    0.12,
+    0.28,
+    "#403343",
+    "#8f4e3f",
+    "#fff5e8",
+    "कागदी पक्षी आणि पहाटेच्या रंगांसह बारशाची तारीख, वेळ आणि ठिकाण लिहा.",
+    "Share the naming ceremony date, time and venue on a sunrise card with folded paper birds.",
+  ],
 ] as const;
 export const occasionDesigns = cards.map(
   (
@@ -308,7 +322,7 @@ export const occasionDesigns = cards.map(
 export function occasionDesign(id: number) {
   return occasionDesigns[id - 89];
 }
-const svgOccasions = new Set([107, 108]);
+const svgOccasions = new Set([107, 108, 109]);
 export const occasionArt = (id: number) =>
   "occasions/" + id + (svgOccasions.has(id) ? ".svg" : ".webp");
 export const occasionEffects: Record<number, number> = {
