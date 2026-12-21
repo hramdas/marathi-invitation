@@ -56,7 +56,7 @@ assert.match(timeText("19:00"), /संध्याकाळी 7/);
 assert(validMap("https://maps.app.goo.gl/example"));
 assert(!validMap("javascript:alert(1)"));
 assert(!validMap("https://www.google.com.example.org/"));
-assert.equal(templates.length, 111);
+assert.equal(templates.length, 112);
 assert.equal(eventIds.length, categories.length);
 assert.equal(new Set(eventIds.flat()).size, templates.length);
 for (const [cat, ids] of eventIds.entries()) {
@@ -84,7 +84,13 @@ for (const card of occasionDesigns) {
   );
 }
 // SVG backgrounds must reach both the actual gallery renderer and the canvas export.
-for (const [id, cat] of [[107, 4], [108, 7], [109, 6], [110, 5]]) {
+for (const [id, cat] of [
+  [107, 4],
+  [108, 7],
+  [109, 6],
+  [110, 5],
+  [111, 1],
+]) {
   assert(supports(cat, id));
   assert(!supports(0, id));
   const path = "public/" + occasionArt(id);
