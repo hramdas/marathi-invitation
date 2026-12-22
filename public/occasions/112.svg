@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1620" viewBox="0 0 1080 1620">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f5e9f3"/><stop offset=".48" stop-color="#fff9f4"/><stop offset="1" stop-color="#e8d5e5"/>
+    </linearGradient>
+    <linearGradient id="petal" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f9c3cc"/><stop offset=".52" stop-color="#e698ad"/><stop offset="1" stop-color="#af5674"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#9aaa87"/><stop offset="1" stop-color="#465d55"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h1080v1620H0z"/>
+  <rect x="59" y="75" width="962" height="1470" rx="172" fill="none" stroke="#9b647e" stroke-width="2"/>
+  <rect x="74" y="90" width="932" height="1440" rx="156" fill="none" stroke="#b08b9b" stroke-width="1.4"/>
+  <path fill="#aa687f" d="M540 111l12 17-12 17-12-17zM504 128l5 6-5 6-5-6zm72 0 5 6-5 6-5-6z"/>
+  <path fill="none" stroke="#b08b9b" stroke-linecap="round" stroke-width="2" d="M465 128h26m98 0h26M59 640v110m962-110v110m-962 124v106m962-106v106"/>
+  <path fill="#aa687f" d="M59 788l7 18-7 18-7-18zm962 0 7 18-7 18-7-18z"/>
+  <ellipse cx="540" cy="1380" rx="230" ry="129" fill="#f7cdd9" opacity=".35"/>
+  <ellipse cx="540" cy="1380" rx="188" ry="106" fill="#ffebdb" opacity=".65"/>
+  <path fill="none" stroke="#98647f" stroke-opacity=".52" stroke-width="1.8" d="M178 1444c98-17 164-15 239 0 79 15 173 15 246 0 79-17 148-17 239 0m-672 28c88-12 155-9 219 1 61 10 121 10 182 0 63-10 129-13 219-1m-549 24c66-5 132 1 185 6 42 4 66 4 108 0 54-5 117-11 185-6"/>
+  <path fill="url(#leaf)" d="M502 1424c-76-44-163-49-249-17 66 43 160 51 249 17zm76 0c76-44 163-49 249-17-66 43-160 51-249 17z"/>
+  <path fill="none" stroke="#d9dfbd" stroke-opacity=".78" stroke-width="2" d="M276 1410c81-13 146-7 211 12m317-12c-81-13-146-7-211 12"/>
+  <path fill="#b96b8c" stroke="#934969" stroke-width="2" d="M541 1427c-93-1-163-37-181-112 52 2 113 19 181 112zm-2 0c93-1 163-37 181-112-52 2-113 19-181 112z"/>
+  <path fill="url(#petal)" stroke="#ab5678" stroke-width="2.1" d="M540 1427c-72-12-104-66-97-147 44 18 76 59 97 147zm0 0c72-12 104-66 97-147-44 18-76 59-97 147z"/>
+  <path fill="url(#petal)" stroke="#ab5678" stroke-width="2.1" d="M540 1430c-56-52-49-113 0-177 49 64 56 125 0 177z"/>
+  <path fill="none" stroke="#ffe1db" stroke-opacity=".82" stroke-linecap="round" stroke-width="2.5" d="M540 1402c-10-44-9-77 0-114m-20 111c-20-27-39-57-59-85m99 85c20-27 39-57 59-85"/>
+  <path fill="#bf817c" d="M439 1259l5 9-5 9-5-9zm202 0 5 9-5 9-5-9zm-130-10 3 5-3 5-3-5zm58 0 3 5-3 5-3-5z"/>
+  <circle cx="375" cy="1301" r="3" fill="#a46d85"/><circle cx="705" cy="1301" r="3" fill="#a46d85"/>
+</svg>
