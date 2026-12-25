@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1620" viewBox="0 0 1080 1620">
+  <defs>
+    <linearGradient id="paper" x2="0%" y2="100%">
+      <stop stop-color="#fffaf3"/><stop offset=".67" stop-color="#fff5e8"/><stop offset="1" stop-color="#f7d0be"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0%" y2="100%">
+      <stop stop-color="#ffdd9b"/><stop offset="1" stop-color="#e69476"/>
+    </linearGradient>
+    <g id="bird" stroke-linejoin="round" stroke-width="2">
+      <path fill="#396c6d" stroke="#335e60" d="M0 44 63 28 113 73 50 70z"/>
+      <path fill="#98b9ae" stroke="#4d7c79" d="M36 43 4-34 63 28 84-27 123-49 113 35 104 65 63 55z"/>
+      <path fill="#e6ebe0" stroke="#668983" d="M4-34 63 28 36 43zm119-15-10 84-50-7z"/>
+      <path fill="#e58b73" stroke="#976153" d="m104 65 9-30 25-18 18 3-15 12-10 33-18 8z"/>
+      <circle cx="140" cy="24" r="2.4" fill="#483944" stroke="none"/>
+    </g>
+    <g id="spark" fill="none" stroke="#b2795b" stroke-width="2.5" stroke-linecap="round">
+      <path d="M0-11v7m0 8v7M-11 0h7m8 0h7"/>
+    </g>
+  </defs>
+  <path d="M0 0h1080v1620H0z" fill="url(#paper)"/>
+  <rect x="34" y="34" width="1012" height="1552" rx="45" fill="none" stroke="#b57465" stroke-width="2.5"/>
+  <rect x="48" y="48" width="984" height="1524" rx="36" fill="none" stroke="#deb49e"/>
+  <path d="m472 95 34 0m68 0h34" fill="none" stroke="#bd876d" stroke-width="2" stroke-linecap="round"/>
+  <path d="m540 82 13 13-13 13-13-13z" fill="#b76c5a"/>
+  <circle cx="540" cy="95" r="4" fill="#fff1d5"/>
+  <path d="M50 1456Q250 1416 356 1450T649 1441T1030 1438V1534Q1030 1570 994 1570H86Q50 1570 50 1534z" fill="#d89783" opacity=".42"/>
+  <circle cx="543" cy="1370" r="118" fill="url(#sun)"/>
+  <circle cx="543" cy="1370" r="131" fill="none" stroke="#bc7a66" opacity=".53"/>
+  <path d="M50 1487c171 23 251-71 362-53s138 73 252 38 241-51 366-2v63q0 37-37 37H87q-37 0-37-37z" fill="#8daaa5"/>
+  <path d="M50 1514q135-48 270-18t234 19q132-33 234-1t242-4v24q0 36-36 36H86q-36 0-36-36z" fill="#5f8886"/>
+  <path d="M355 1386q107-82 213-90t194-86" fill="none" stroke="#b2795b" stroke-width="2.2" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <g transform="translate(315 1328) rotate(-14) scale(1.38)"><use xlink:href="#bird"/></g>
+  <g transform="translate(656 1259) rotate(-10) scale(.76)"><use xlink:href="#bird"/></g>
+  <use xlink:href="#spark" transform="translate(266 1288)"/><use xlink:href="#spark" transform="translate(782 1325)"/>
+  <use xlink:href="#spark" transform="translate(820 1230) scale(.7)"/>
+  <g fill="#fae0b0"><circle cx="172" cy="1512" r="4"/><circle cx="226" cy="1527" r="3"/><circle cx="855" cy="1536" r="4"/><circle cx="912" cy="1513" r="3"/><circle cx="982" cy="1523" r="5"/></g>
+</svg>

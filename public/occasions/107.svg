@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1620" viewBox="0 0 1080 1620">
+  <defs>
+    <linearGradient id="gold" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#d69945"/><stop offset=".49" stop-color="#ffe6a3"/><stop offset="1" stop-color="#c58233"/>
+    </linearGradient>
+    <linearGradient id="green" x2="0" y2="1">
+      <stop stop-color="#14675e"/><stop offset="1" stop-color="#103d4b"/>
+    </linearGradient>
+    <pattern id="border" width="38" height="46" patternUnits="userSpaceOnUse">
+      <path d="m19 5 13 18-13 18L6 23Z" fill="none" stroke="#cf9b52" stroke-width="1.5"/>
+      <path d="m19 15 6 8-6 8-6-8Z" fill="#dbac56"/>
+    </pattern>
+    <g id="eye">
+      <path d="M0 0C-44-51-41-113 0-151 41-113 44-51 0 0Z" fill="#16665e" stroke="url(#gold)" stroke-width="3"/>
+      <path d="M0-26C-25-60-27-104 0-130 27-104 25-60 0-26Z" fill="#319890"/>
+      <path d="M0-49C-17-70-16-94 0-111 16-94 17-70 0-49Z" fill="#112b45"/>
+      <path d="M0-62C-8-75-8-85 0-97 8-85 8-75 0-62Z" fill="#eb9d54"/>
+      <path d="M0-3V-45" stroke="#e8ba69" stroke-width="2"/>
+    </g>
+    <g id="leaf">
+      <path d="M0 0Q-27-12-30-44Q-3-38 0 0Z" fill="#4b9b79" stroke="#e8b969" stroke-width="2"/>
+      <path d="M0 0Q21-29 42-31Q38-3 0 0Z" fill="#267760" stroke="#e8b969" stroke-width="2"/>
+    </g>
+    <g id="flower">
+      <path d="M0-32Q16-22 9-9Q24-17 32 0Q24 17 9 9Q16 22 0 32Q-16 22-9 9Q-24 17-32 0Q-24-17-9-9Q-16-22 0-32Z" fill="#de946d" stroke="#f7cf85" stroke-width="2"/>
+      <circle r="7" fill="#ffe5a1"/>
+    </g>
+  </defs>
+  <path fill="#123f41" d="M0 0h1080v1620H0z"/>
+  <rect x="14" y="14" width="1052" height="1592" rx="24" fill="none" stroke="#386b5e" stroke-width="2"/>
+  <rect x="27" y="27" width="1026" height="1566" rx="16" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M40 56h38v1508H40zM1002 56h38v1508h-38z" fill="url(#border)" opacity=".7"/>
+  <path d="M95 105c90 0 128-62 216-62s155 31 229 31 141-31 229-31 126 62 216 62" fill="none" stroke="#e3b674" stroke-width="3"/>
+  <path d="M455 96h170" stroke="#cd9a54" stroke-width="1.8"/>
+  <use xlink:href="#flower" transform="translate(540 96) scale(.85)"/>
+  <use xlink:href="#leaf" transform="translate(475 94) rotate(-32) scale(.55)"/>
+  <use xlink:href="#leaf" transform="translate(605 94) rotate(32) scale(-.55 .55)"/>
+  <path d="M90 1449Q207 1347 359 1400T653 1369T990 1454V1574H90Z" fill="url(#green)"/>
+  <path d="M88 1498Q242 1449 364 1505T659 1505T992 1493M88 1531Q242 1494 365 1541T668 1536T992 1529" fill="none" stroke="#75ad87" stroke-width="2" opacity=".48"/>
+  <g transform="translate(535 1520)">
+    <use xlink:href="#eye" transform="rotate(-73) scale(1.44)"/>
+    <use xlink:href="#eye" transform="rotate(-49) scale(1.65)"/>
+    <use xlink:href="#eye" transform="rotate(-26) scale(1.82)"/>
+    <use xlink:href="#eye" transform="scale(1.93)"/>
+    <use xlink:href="#eye" transform="rotate(26) scale(1.82)"/>
+    <use xlink:href="#eye" transform="rotate(49) scale(1.65)"/>
+    <use xlink:href="#eye" transform="rotate(73) scale(1.44)"/>
+  </g>
+  <path d="M472 1512c-18-28-13-58 6-79 23-26 44-29 52-62 5-20 30-29 47-17l26 13-24 13c-12 35-12 67 0 99 19 49-37 72-76 58-14-4-24-12-31-25Z" fill="#164354" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M501 1491c18-31 46-33 64-19-8 29-33 45-59 37" fill="#349788" stroke="#e9bd70" stroke-width="2.6"/>
+  <circle cx="572" cy="1367" r="4" fill="#ffe8a4"/>
+  <path d="M557 1352l-11-27m16 25 9-25m-6 28 23-17" stroke="#e7b666" stroke-width="2.6" stroke-linecap="round"/>
+  <g transform="translate(192 1500)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#flower" transform="translate(-30 -40) scale(.56)"/></g>
+  <g transform="translate(888 1500) scale(-1 1)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#flower" transform="translate(-30 -40) scale(.56)"/></g>
+</svg>
