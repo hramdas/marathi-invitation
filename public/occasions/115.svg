@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1620" viewBox="0 0 1080 1620">
+<defs>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f4e0d3"/><stop offset=".13" stop-color="#fff8ef"/><stop offset=".71" stop-color="#fff8ef"/><stop offset="1" stop-color="#ead1c4"/></linearGradient>
+ <linearGradient id="metal" x2="1" y2=".25"><stop stop-color="#a96e42"/><stop offset=".35" stop-color="#f3d29a"/><stop offset=".7" stop-color="#c18b55"/><stop offset="1" stop-color="#865332"/></linearGradient>
+ <linearGradient id="petal" x2=".5" y2="1"><stop stop-color="#f1b7ad"/><stop offset=".48" stop-color="#c66f78"/><stop offset="1" stop-color="#914253"/></linearGradient>
+ <g id="rose"><path d="M0 38C-55 31-67-18-31-36C-13-56 13-53 31-36C67-18 55 31 0 38Z" fill="url(#petal)" stroke="#9f5060" stroke-width="2"/><path d="M-35-11Q-18 22 0 22Q31 15 34-14Q17-34 0-16Q-14-31-35-11Z" fill="#e9aaa4"/><path d="M-16-11Q1-27 19-8Q17 11 0 12Q-19 8-16-11Z" fill="#ab5868"/><path d="M-8-8Q2-16 10-5Q5 4-4 3" stroke="#ffd6c6" stroke-width="2" fill="none"/></g>
+ <g id="leaf"><path d="M0 0Q-40-25 0-82Q41-25 0 0Z" fill="#5f7868"/><path d="M0-9V-70M0-32l20-17M0-45l-14-13" fill="none" stroke="#c6c6a1" stroke-width="2" stroke-linecap="round"/></g>
+ <g id="spark" fill="#e6c995"><path d="M0-12Q1-2 12 0Q1 2 0 12Q-1 2-12 0Q-1-2 0-12Z"/></g>
+ <g id="vase">
+  <path d="M-40-70Q-42-25-68 0Q-60 51 0 59Q60 51 68 0Q42-25 40-70Z" fill="url(#metal)" stroke="#8d5432" stroke-width="2.5"/>
+  <path d="M-45-67Q0-58 45-67M-58 6Q0 34 58 6M-42 35Q0 48 42 35" fill="none" stroke="#fff0ba" stroke-width="3"/>
+  <ellipse cy="-70" rx="42" ry="9" fill="#815034" stroke="#e6c995" stroke-width="3"/>
+  <g fill="none" stroke="#577364" stroke-width="4" stroke-linecap="round"><path d="M0-69Q-17-144-81-211M0-69Q30-158 80-212M0-69Q-4-173 7-252M0-69Q60-107 121-151M0-69Q-50-105-122-150"/></g>
+  <use href="#leaf" transform="translate(-47 -166) rotate(-69) scale(.8)"/><use href="#leaf" transform="translate(46 -156) rotate(49) scale(.82)"/><use href="#leaf" transform="translate(-72 -137) rotate(-113) scale(.9)"/><use href="#leaf" transform="translate(78 -138) rotate(100) scale(.9)"/><use href="#leaf" transform="translate(4 -206) rotate(-50) scale(.65)"/>
+  <use href="#rose" transform="translate(-80 -212) rotate(-12) scale(.88)"/><use href="#rose" transform="translate(79 -215) rotate(10) scale(.82)"/><use href="#rose" transform="translate(7 -254) scale(1.08)"/><use href="#rose" transform="translate(-124 -150) scale(.57)"/><use href="#rose" transform="translate(124 -150) scale(.63)"/>
+ </g>
+</defs>
+<rect width="1080" height="1620" fill="url(#paper)"/>
+<rect x="26" y="26" width="1028" height="1568" rx="25" fill="none" stroke="#71394a" stroke-width="12"/>
+<rect x="47" y="47" width="986" height="1526" rx="16" fill="none" stroke="#ac8353" stroke-width="2"/>
+<g fill="none" stroke="#ac8353" stroke-width="2"><path d="M57 158V105Q57 57 105 57H158M1023 158V105Q1023 57 975 57H922"/><path d="M57 1462v53q0 48 48 48h53M1023 1462v53q0 48-48 48h-53"/><path d="M290 105h192m116 0h192"/></g>
+<g transform="translate(540 105)" stroke="#b78652" stroke-width="2" fill="none"><path d="M-43 0Q-21-24 0 0Q21 24 43 0Q21-24 0 0Q-21 24-43 0Z"/><circle r="5" fill="#9e5365" stroke="none"/></g>
+<path d="M60 1176Q540 1130 1020 1176V1560H60Z" fill="#75384e"/>
+<path d="M60 1176Q540 1130 1020 1176" stroke="#d6ad75" stroke-width="5" fill="none"/>
+<path d="M80 1515Q540 1465 1000 1515V1560H80Z" fill="#653047"/>
+<g fill="none" stroke="#cda16e" stroke-width="2"><path d="M190 1164v64M328 1153v101M540 1150v120M752 1153v101M890 1164v64"/><circle cx="190" cy="1233" r="5" fill="#f3d39a"/><circle cx="890" cy="1233" r="5" fill="#f3d39a"/><circle cx="328" cy="1259" r="5" fill="#f3d39a"/><circle cx="752" cy="1259" r="5" fill="#f3d39a"/></g>
+<use href="#spark" transform="translate(540 1282) scale(1.7)"/><use href="#spark" transform="translate(440 1324) scale(.7)"/><use href="#spark" transform="translate(639 1335) scale(.55)"/><use href="#spark" transform="translate(98 1310) scale(.5)"/><use href="#spark" transform="translate(982 1310) scale(.5)"/>
+<ellipse cx="255" cy="1514" rx="145" ry="20" fill="#47273b" opacity=".44"/><ellipse cx="825" cy="1514" rx="145" ry="20" fill="#47273b" opacity=".44"/>
+<use href="#vase" transform="translate(255 1460)"/><use href="#vase" transform="translate(825 1460)"/>
+<!-- An original dinner-table votive, surrounded by fine gold curves. -->
+<g transform="translate(540 1488)">
+ <ellipse cy="16" rx="110" ry="17" fill="#47273b" opacity=".6"/><path d="M-68 0Q0 25 68 0L52 15H-52Z" fill="url(#metal)"/><rect x="-31" y="-80" width="62" height="81" rx="13" fill="#e8c18e" stroke="#fce1aa" stroke-width="2"/>
+ <rect x="-21" y="-65" width="42" height="62" rx="8" fill="#fff4d6" opacity=".7"/><path d="M0-105Q-23-79 0-73Q23-79 0-105Z" fill="#ffcf63"/><path d="M0-90Q-9-78 0-76Q9-78 0-90Z" fill="#fff5ce"/>
+ <path d="M-146 10Q-120-17-85-7M146 10Q120-17 85-7" stroke="#dbb37d" stroke-width="2" fill="none"/>
+</g>
+</svg>
