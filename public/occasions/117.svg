@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1620" viewBox="0 0 1080 1620">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d6edf0"/><stop offset=".14" stop-color="#fffdf5"/><stop offset=".76" stop-color="#fffdf5"/><stop offset="1" stop-color="#ceebe9"/></linearGradient>
+ <linearGradient id="water" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#7cc8cb"/><stop offset="1" stop-color="#357d91"/></linearGradient>
+ <pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="22" cy="22" r="2.4" fill="#84b6b6"/></pattern>
+ <g id="star"><path d="M0-13Q3-3 13 0Q3 3 0 13Q-3 3-13 0Q-3-3 0-13Z" fill="#d9a85a"/></g>
+ <g id="bird" fill="none" stroke="#527f89" stroke-width="3.4" stroke-linecap="round"><path d="M-27 1Q-12-13 0 5Q12-13 27 1"/></g>
+ <g id="flag"><path d="M0 0L29 6 12 52Z" fill="#e9a461" stroke="#c68553" stroke-width="1"/></g>
+</defs>
+<rect width="1080" height="1620" fill="url(#sky)"/>
+<rect x="27" y="27" width="1026" height="1566" rx="36" fill="none" stroke="#6d9eaa" stroke-width="3"/>
+<rect x="39" y="39" width="1002" height="1542" rx="29" fill="none" stroke="#a9cdcd" stroke-width="2" stroke-dasharray="3 10"/>
+<!-- little maritime pennants, deliberately contained above the text -->
+<path d="M90 63Q540 142 990 63" stroke="#8e9fa0" stroke-width="2.6" fill="none"/>
+<path d="M140 80l34 4-19 34Z" fill="#6898ad" stroke="#fffdf5" stroke-width="1"/>
+<path d="M210 100l34 4-19 34Z" fill="#e2a464" stroke="#fffdf5" stroke-width="1"/>
+<path d="M280 116l34 4-19 34Z" fill="#dd827b" stroke="#fffdf5" stroke-width="1"/>
+<path d="M350 128l34 4-19 34Z" fill="#90b6a1" stroke="#fffdf5" stroke-width="1"/>
+<path d="M420 136l34 4-19 34Z" fill="#6898ad" stroke="#fffdf5" stroke-width="1"/>
+<path d="M490 141l34 4-19 34Z" fill="#e2a464" stroke="#fffdf5" stroke-width="1"/>
+<path d="M560 142l34 4-19 34Z" fill="#dd827b" stroke="#fffdf5" stroke-width="1"/>
+<path d="M630 139l34 4-19 34Z" fill="#90b6a1" stroke="#fffdf5" stroke-width="1"/>
+<path d="M700 132l34 4-19 34Z" fill="#6898ad" stroke="#fffdf5" stroke-width="1"/>
+<path d="M770 121l34 4-19 34Z" fill="#e2a464" stroke="#fffdf5" stroke-width="1"/>
+<path d="M840 107l34 4-19 34Z" fill="#dd827b" stroke="#fffdf5" stroke-width="1"/>
+<path d="M910 89l34 4-19 34Z" fill="#90b6a1" stroke="#fffdf5" stroke-width="1"/>
+<rect x="52" y="195" width="39" height="980" fill="url(#dots)" opacity=".55"/>
+<rect x="989" y="195" width="39" height="980" fill="url(#dots)" opacity=".55"/>
+<!-- sailboat scene in the bottom quarter -->
+<path d="M42 1333Q145 1282 250 1331T460 1331T670 1331T878 1331Q960 1288 1038 1328V1575H42Z" fill="#c1e4e2"/>
+<path d="M42 1395Q130 1345 220 1395T400 1395T580 1395T760 1395T940 1395Q997 1410 1038 1395V1576H42Z" fill="#9ed6d7"/>
+<path d="M42 1454Q132 1405 224 1454T408 1454T592 1454T776 1454T960 1454L1038 1454V1576H42Z" fill="url(#water)"/>
+<path d="M66 1490q45-17 88 0t88 0m90 30q54-19 108 0t108 0m80-28q55-20 110 0t110 0m55 32q42-15 84 0" fill="none" stroke="#e1f1ed" stroke-width="4" stroke-linecap="round" opacity=".84"/>
+<g transform="translate(540 1400)">
+ <ellipse cy="75" rx="205" ry="16" fill="#235b72" opacity=".19"/>
+ <path d="M-189 3H183L129 69Q-1 97-133 69Z" fill="#c06853" stroke="#934e46" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M-169 17H166L153 34H-152Z" fill="#e7ae78"/>
+ <path d="M-17-3V-223" stroke="#865e49" stroke-width="8" stroke-linecap="round"/>
+ <path d="M-3-216L136-20H-3Z" fill="#fff3da" stroke="#ba925f" stroke-width="3"/>
+ <path d="M-15-201L-151-20H-15Z" fill="#edb7a3" stroke="#ba7c6b" stroke-width="3"/>
+ <path d="M-17-227Q24-245 52-225L-17-199Z" fill="#d67e70" stroke="#a85c51" stroke-width="2"/>
+ <path d="M20-183L111-36H20Z" fill="#f8d9a1" opacity=".7"/>
+ <path d="M-135-35L-39-165" fill="none" stroke="#fff0d8" stroke-width="12" opacity=".7"/>
+ <circle cx="0" cy="48" r="14" fill="#fff2db" stroke="#87594e" stroke-width="3"/><circle cx="0" cy="48" r="5" fill="#6a9da7"/>
+</g>
+<use href="#bird" transform="translate(225 1214) rotate(-8)"/><use href="#bird" transform="translate(805 1252) rotate(8) scale(.8)"/><use href="#bird" transform="translate(752 1196) scale(.65)"/>
+<use href="#star" transform="translate(154 1286)"/><use href="#star" transform="translate(922 1301) scale(.8)"/>
+<circle cx="884" cy="1208" r="48" fill="#f4c783" opacity=".75"/>
+<path d="M845 1208H923M858 1225H910" stroke="#fff4d8" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+</svg>

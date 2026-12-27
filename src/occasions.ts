@@ -393,6 +393,20 @@ const cards = [
     "रेशमी नक्षी, अक्षता आणि फुलांच्या माळांसह वधू-वरांची नावे, लग्नाचा मुहूर्त व ठिकाण लिहा.",
     "Frame the couple’s names, wedding muhurta and venue with woven silk, rice grains and paired garlands.",
   ],
+  [
+    7,
+    "birthday-sailboat",
+    "आनंदाची सफर",
+    "Little sailor",
+    4,
+    0.115,
+    0.28,
+    "#254c5c",
+    "#a85142",
+    "#fffdf5",
+    "रंगीत पताका आणि छोट्या होडीच्या सजावटीत वाढदिवसाचे नाव, वय, वेळ व ठिकाण लिहा.",
+    "Celebrate a birthday with playful pennants, a little sailboat and a calm sea; add the name, age, time and venue.",
+  ],
 ] as const;
 export const occasionDesigns = cards.map(
   (
@@ -420,7 +434,7 @@ export const occasionDesigns = cards.map(
 export function occasionDesign(id: number) {
   return occasionDesigns[id - 89];
 }
-const svgOccasions = new Set([107, 108, 109, 110, 111, 112, 113, 114, 115, 116]);
+const svgOccasions = new Set([107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117]);
 export const occasionArt = (id: number) =>
   "occasions/" + id + (svgOccasions.has(id) ? ".svg" : ".webp");
 export const occasionEffects: Record<number, number> = {
