@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1620" viewBox="0 0 1080 1620">
+<defs>
+ <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4e8d7"/><stop offset=".12" stop-color="#fffaf1"/><stop offset=".70" stop-color="#fffaf1"/><stop offset="1" stop-color="#e2e9dc"/></linearGradient>
+ <linearGradient id="wood" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#e7b782"/><stop offset="1" stop-color="#a56b49"/></linearGradient>
+ <g id="star"><path d="M0-24L6-7 24 0 6 7 0 24-6 7-24 0-6-7Z" fill="#fff6dc" stroke="#d1a776" stroke-width="1.6"/></g>
+ <g id="stitch" fill="none" stroke="#b4b69e" stroke-width="2.2" stroke-linecap="round"><path d="M-11-8L11 8M11-8L-11 8"/></g>
+ <pattern id="quilt" width="156" height="156" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+  <rect width="156" height="156" fill="#f1dcc5"/>
+  <path d="M0 0H78V78H0Z M78 78H156V156H78Z" fill="#a8bda5"/>
+  <path d="M78 0H156V78H78Z" fill="#d6a79a"/><path d="M0 78H78V156H0Z" fill="#dcbd8c"/>
+  <path d="M5 5H73V73H5ZM83 5H151V73H83ZM5 83H73V151H5ZM83 83H151V151H83Z" fill="none" stroke="#fffaf1" stroke-width="2" stroke-dasharray="4 5"/>
+  <use href="#star" transform="translate(39 39) scale(.7)"/><use href="#star" transform="translate(117 117) scale(.7)"/>
+  <circle cx="117" cy="39" r="14" fill="#f9e9d6" opacity=".8"/><circle cx="39" cy="117" r="14" fill="#f9e9d6" opacity=".8"/>
+ </pattern>
+</defs>
+<rect width="1080" height="1620" fill="url(#paper)"/>
+<rect x="29" y="29" width="1022" height="1562" rx="40" fill="none" stroke="#9aa990" stroke-width="3"/>
+<rect x="44" y="44" width="992" height="1532" rx="33" fill="none" stroke="#b9a78a" stroke-width="1.8" stroke-dasharray="6 8"/>
+<!-- Hand-stitched little stars above the writing area -->
+<path d="M215 114Q540 49 865 114" fill="none" stroke="#b9a78a" stroke-width="2.4" stroke-dasharray="4 7"/>
+<use href="#star" transform="translate(330 94) scale(.8)"/><use href="#star" transform="translate(434 79) scale(.55)"/><use href="#star" transform="translate(540 75)"/><use href="#star" transform="translate(646 79) scale(.55)"/><use href="#star" transform="translate(750 94) scale(.8)"/>
+<g opacity=".75"><use href="#stitch" transform="translate(75 210)"/><use href="#stitch" transform="translate(1005 210)"/><use href="#stitch" transform="translate(75 292)"/><use href="#stitch" transform="translate(1005 292)"/><use href="#stitch" transform="translate(75 374)"/><use href="#stitch" transform="translate(1005 374)"/><use href="#stitch" transform="translate(75 456)"/><use href="#stitch" transform="translate(1005 456)"/><use href="#stitch" transform="translate(75 538)"/><use href="#stitch" transform="translate(1005 538)"/><use href="#stitch" transform="translate(75 620)"/><use href="#stitch" transform="translate(1005 620)"/><use href="#stitch" transform="translate(75 702)"/><use href="#stitch" transform="translate(1005 702)"/><use href="#stitch" transform="translate(75 784)"/><use href="#stitch" transform="translate(1005 784)"/><use href="#stitch" transform="translate(75 866)"/><use href="#stitch" transform="translate(1005 866)"/><use href="#stitch" transform="translate(75 948)"/><use href="#stitch" transform="translate(1005 948)"/><use href="#stitch" transform="translate(75 1030)"/><use href="#stitch" transform="translate(1005 1030)"/></g>
+<!-- Soft folded quilt and wooden rattle, restricted to the bottom margin -->
+<ellipse cx="540" cy="1518" rx="342" ry="28" fill="#758d73" opacity=".16"/>
+<path d="M210 1338Q290 1194 500 1210L825 1258Q865 1378 802 1501Q580 1540 255 1505Q210 1450 210 1338Z" fill="#8da991" stroke="#6d8e77" stroke-width="3"/>
+<path d="M224 1319Q290 1195 500 1210L825 1258Q816 1373 773 1430Q535 1500 225 1455Q204 1390 224 1319Z" fill="url(#quilt)" stroke="#9b8f76" stroke-width="3"/>
+<path d="M225 1455Q525 1500 773 1430L802 1501Q570 1540 255 1505Z" fill="#c7d7bc" stroke="#91a78a" stroke-width="3"/>
+<path d="M245 1480Q525 1522 785 1466" fill="none" stroke="#f7f0dc" stroke-width="3" stroke-dasharray="7 8"/>
+<g transform="translate(762 1350) rotate(24)">
+ <rect x="-16" y="48" width="32" height="126" rx="16" fill="url(#wood)" stroke="#9c6a4c" stroke-width="3"/>
+ <circle r="83" fill="#e6c59a" stroke="#a77755" stroke-width="4"/>
+ <circle r="63" fill="#f9e4bc" stroke="#c99765" stroke-width="4"/>
+ <circle cy="-20" r="11" fill="#fdf2d9"/><circle cx="-25" cy="13" r="11" fill="#abc1a0"/><circle cx="25" cy="13" r="11" fill="#d3a093"/>
+ <path d="M-48-35Q0-69 48-35" stroke="#fff4d9" stroke-width="7" opacity=".8" fill="none" stroke-linecap="round"/>
+</g>
+<use href="#star" transform="translate(140 1285) scale(.7)"/><use href="#star" transform="translate(924 1217) scale(.9)"/>
+</svg>
