@@ -24,3 +24,17 @@ writeFileSync(
     .replace("__ASSETS__", JSON.stringify(["./", "en/", ...assets]))
     .replace("__HASH__", id),
 );
+
+// Override the temporary directory redirects only for paths we actually built.
+// Source and destination include the public mount, including on English pages.
+const mount = (process.env.BASE_PATH || "/").replace(/\/$/, "");
+const redirects = files
+  .filter((file) => /(^|\/)index\.html$/.test(file))
+  .flatMap((file) => {
+    const path = mount + "/" + file.slice(0, -"index.html".length);
+    return [
+      ...(path === "/" ? [] : [path.slice(0, -1) + " " + path + " 301"]),
+      path + "index.html " + path + " 301",
+    ];
+  });
+writeFileSync("dist/_redirects", redirects.join("\n") + "\n");

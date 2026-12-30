@@ -105,6 +105,11 @@ export function optionsFor(path: string) {
     case "lagna-patrika-charolya":
       return [groups[5]];
     case "marathi-wedding-invitation-message":
+      return [["वैयक्तिक निरोप", "Personal messages", [
+        "सुखदुःखात कायम सोबत राहिलेल्या तुम्हा दोघांची आमच्या लग्नदिवशीही सोबत हवी आहे. नक्की या.",
+        "आपल्या मैत्रीच्या गोष्टींमध्ये आता आमच्या लग्नाची आठवण जोडू या. तुझी वाट पाहतोय!",
+        "आजी, तुझ्या हातची अक्षता आमच्या डोक्यावर पडावी ही आम्हा दोघांची मनापासून इच्छा आहे.",
+      ]]] as const;
     case "whatsapp-lagna-nimantran":
       return [groups[3]];
     default:

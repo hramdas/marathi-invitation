@@ -15,6 +15,7 @@ import { biodataPaths } from "./src/Home";
 const read = (file: string) => readFileSync("dist/" + file, "utf8");
 const titles = new Set<string>(),
   descriptions = new Set<string>();
+const redirects = new Set(read("_redirects").split("\n"));
 const xml = read("sitemap.xml");
 const index = load(xml, { xml: true });
 const root = index("urlset");
@@ -58,11 +59,24 @@ for (const path of paths)
       url = canonical(path, en),
       $ = load(read(dir + "index.html"));
     const { featured, landing, cat } = info(path, en);
-    const ids = eventIds[cat];
-    const films = filmIds.filter((id) => supports(cat, id));
-    const animated = animatedIds.filter((id) => supports(cat, id));
-    const pairs = setIds.filter((id) => supports(cat, id));
-    const regional = maharashtraIds.filter((id) => supports(cat, id));
+    const directory = href(path, en);
+    if (directory !== "/")
+      assert(redirects.has(directory.slice(0, -1) + " " + directory + " 301"));
+    assert(redirects.has(directory + "index.html " + directory + " 301"));
+    const ids = info(path, en).designs;
+    if (!path || cat) assert.deepEqual(ids, eventIds[cat]);
+    else {
+      assert(ids.length < eventIds[0].length, dir);
+      assert.equal($("main").attr("data-designs"), eventIds[0].join(","));
+      if (path !== "privacy") assert(ids.length > 0 && ids.includes(featured));
+    }
+    assert.equal(new Set(ids).size, ids.length);
+    assert($('a[href="https://marathit.in/lagna/"]').length);
+    assert(!/noindex/i.test($('meta[name="robots"]').attr("content") ?? ""));
+    const films = filmIds.filter((id) => ids.includes(id));
+    const animated = animatedIds.filter((id) => ids.includes(id));
+    const pairs = setIds.filter((id) => ids.includes(id));
+    const regional = maharashtraIds.filter((id) => ids.includes(id));
     assert.equal($("main").attr("data-category"), String(cat));
     assert(supports(cat, featured), dir);
     assert.deepEqual(
@@ -117,7 +131,7 @@ for (const path of paths)
       ids.length,
       dir,
     );
-    assert.equal($("[data-filter='8']").length, 1);
+    assert.equal($("[data-filter='8']").length, +!!animated.length);
     assert.equal($("[data-filter='9']").length, +!!pairs.length);
     assert.equal($("[data-filter='10']").length, +!!films.length);
     assert.equal($(".tile[data-film]").length, films.length);
@@ -167,6 +181,14 @@ for (const path of paths)
     )["@graph"];
     const byId = (id: string) =>
       graph.find((item: { "@id"?: string }) => item["@id"] === id);
+    const list = graph.find(
+      (item: { "@type": string }) => item["@type"] === "ItemList",
+    );
+    if (landing || !path || categories[cat][0] === path)
+      assert.deepEqual(
+        list.itemListElement.map((item: { url: string }) => item.url),
+        ids.map((id) => url + "#editor-" + id),
+      );
     const page = byId(url + "#page");
     assert.equal(page.url, url);
     assert.equal(page.name, title);
@@ -232,7 +254,7 @@ for (const path of paths)
       assert.equal(preset.message, landing.example);
       assert.equal(preset.size, landing.preset.size);
       assert.deepEqual(
-        $("[data-selected]")
+        $(".tile")
           .toArray()
           .map((el) => Number($(el).attr("data-id"))),
         landing.designs,

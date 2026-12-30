@@ -1,3 +1,4 @@
+import { guideDesigns } from "./selectionGuide";
 import { eventIds } from "./occasions";
 import { base, categories, sample, templates, type T } from "./data";
 import { occasions, readings, faqs } from "./content";
@@ -65,15 +66,14 @@ export function info(path: string, en: boolean) {
               "मराठी लग्नपत्रिकेसाठी पारंपरिक किंवा आधुनिक डिझाइन निवडा. नावे, फोटो व मुहूर्त जोडा आणि वॉटरमार्कशिवाय फोटो, PDF किंवा व्हिडिओ मोफत डाउनलोड करा.",
               `Choose from ${eventIds[0].length} Marathi wedding invitation designs. Add photos, names and ceremony details, then download a free image, PDF or video without a watermark.`,
             );
-  const featured = landing?.designs[0] ?? eventIds[cat][0];
-  return { cat, c, r, landing, name, heading, summary, featured, t };
+  const designs = landing?.designs ?? guideDesigns[path] ?? eventIds[cat];
+  const featured = designs[0] ?? eventIds[cat][0];
+  return { cat, c, r, designs, landing, name, heading, summary, featured, t };
 }
 
 export function metadata(path: string, en: boolean) {
-  const { heading, summary, name, t, featured, landing, cat, c, r } = info(
-    path,
-    en,
-  );
+  const { heading, summary, name, t, featured, designs, landing, cat, c, r } =
+    info(path, en);
   const url = canonical(path, en),
     home = canonical("", en),
     language = en ? "en-IN" : "mr-IN";
@@ -156,7 +156,7 @@ export function metadata(path: string, en: boolean) {
   if (landing || !path || categories[cat][0] === path)
     graph.push({
       "@type": "ItemList",
-      itemListElement: (landing?.designs ?? eventIds[cat]).map((id, i) => ({
+      itemListElement: designs.map((id, i) => ({
         "@type": "ListItem",
         position: i + 1,
         name: t(templates[id].mr, templates[id].en),

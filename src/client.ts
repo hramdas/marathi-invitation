@@ -85,8 +85,7 @@ function filter(value: number, limit = 12) {
       (value === 7 && card.hasAttribute("data-maharashtrian")) ||
       (value === 8 && card.hasAttribute("data-animated")) ||
       (value === 10 && card.hasAttribute("data-film")) ||
-      (value === 9 && card.hasAttribute("data-pair")) ||
-      (value === -1 && card.hasAttribute("data-selected"))
+      (value === 9 && card.hasAttribute("data-pair"))
     );
   }
   one("[data-empty]").hidden = cards.some((card) => !card.hidden);
@@ -218,11 +217,20 @@ for (const button of all("[data-start],[data-restore]")) {
 }
 function route() {
   const match = /^#editor-(\d+)$/.exec(location.hash);
-  const button = match
+  let button = match
     ? one<HTMLButtonElement>(
         '.tile[data-id="' + match[1] + '"] .choose .primary[data-start]',
       )
     : null;
+  // Previously shared hashes can name a design outside this shortlist.
+  if (
+    !button &&
+    match &&
+    one("main").dataset.designs?.split(",").includes(match[1])
+  ) {
+    button = document.createElement("button");
+    button.dataset.start = match[1];
+  }
   if (closeEditor) closeEditor();
   if (button) void open(button, undefined, true);
   else if (

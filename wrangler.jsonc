@@ -3,6 +3,7 @@
   "name": "marathi-invitation",
   "compatibility_date": "2026-10-01",
   "workers_dev": false,
+  "preview_urls": false,
   "routes": [
     { "pattern": "marathit.in/invitation", "zone_name": "marathit.in" },
     { "pattern": "marathit.in/invitation/*", "zone_name": "marathit.in" }
