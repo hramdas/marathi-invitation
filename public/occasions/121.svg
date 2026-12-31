@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1620" viewBox="0 0 1080 1620">
+<title>Copper promise, engagement stationery</title>
+<defs>
+ <linearGradient id="copper" x2="1" y2="1"><stop stop-color="#794b3c"/><stop offset=".33" stop-color="#d9a66d"/><stop offset=".56" stop-color="#f3d1a1"/><stop offset=".8" stop-color="#b87955"/><stop offset="1" stop-color="#815441"/></linearGradient>
+ <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#54796c"/><stop offset="1" stop-color="#b4c3a3"/></linearGradient>
+ <g id="sprig" stroke-linecap="round">
+ <path d="M0 0 Q42 -85 132 -134 Q168 -150 208 -150" fill="none" stroke="#758b72" stroke-width="3"/>
+ <g fill="url(#leaf)" stroke="#84957b" stroke-width="1.4">
+ <path d="M34 -60 Q-12 -52 -35 -110 Q17 -104 34 -60Z"/><path d="M55 -88 Q50 -143 8 -167 Q7 -112 55 -88Z"/>
+ <path d="M77 -104 Q115 -88 145 -111 Q114 -134 77 -104Z"/><path d="M117 -128 Q108 -178 69 -195 Q65 -151 117 -128Z"/>
+ <path d="M152 -143 Q180 -121 226 -139 Q195 -168 152 -143Z"/><path d="M192 -151 Q191 -187 162 -208 Q149 -168 192 -151Z"/>
+ </g><g fill="#d6aa82"><circle cx="26" cy="-83" r="5"/><circle cx="96" cy="-125" r="6"/><circle cx="142" cy="-158" r="4"/></g>
+ </g>
+ <g id="corner" fill="none" stroke="#be946a"><path d="M0 108V32Q0 0 32 0H108" stroke-width="3"/><path d="M14 79V36Q14 14 36 14H79" stroke-width="1.5"/><path d="M24 26l10-10 10 10-10 10z" fill="#d9b78c"/></g>
+</defs>
+<rect width="1080" height="1620" fill="#fdf8ef"/>
+<rect x="26" y="26" width="1028" height="1568" rx="16" fill="none" stroke="#3f6d62" stroke-width="3"/>
+<rect x="39" y="39" width="1002" height="1542" rx="11" fill="none" stroke="#c3a27f" stroke-width="1.5"/>
+<use href="#corner" x="53" y="53"/><use href="#corner" transform="translate(1027 53) scale(-1 1)"/><use href="#corner" transform="translate(53 1567) scale(1 -1)"/><use href="#corner" transform="translate(1027 1567) scale(-1 -1)"/>
+<g fill="none" stroke="#b98962" stroke-width="2"><path d="M340 90h142m116 0h142"/><path d="M505 90l35-24 35 24-35 24z"/><path d="M520 90l20-13 20 13-20 13z"/></g>
+<g fill="#c49c75"><circle cx="320" cy="90" r="3"/><circle cx="760" cy="90" r="3"/></g>
+<path d="M68 1402 Q246 1370 348 1298Q450 1231 540 1244Q630 1231 732 1298Q834 1370 1012 1402V1558H68Z" fill="#e7ece0"/>
+<path d="M68 1501 Q262 1459 438 1503Q540 1530 642 1503Q818 1459 1012 1501V1558H68Z" fill="#d2dfce"/>
+<g transform="translate(322 1511) rotate(-12)"><use href="#sprig"/></g>
+<g transform="translate(758 1511) scale(-1 1) rotate(-12)"><use href="#sprig"/></g>
+<g fill="none" stroke="url(#copper)" stroke-width="26">
+ <ellipse cx="477" cy="1403" rx="93" ry="73" transform="rotate(-28 477 1403)"/>
+ <ellipse cx="603" cy="1403" rx="93" ry="73" transform="rotate(28 603 1403)"/>
+</g>
+<path d="M541 1349Q577 1366 570 1402" fill="none" stroke="url(#copper)" stroke-width="26" stroke-linecap="round"/>
+<path d="M545 1327l23-28h70l23 28-58 48z" fill="#f2d7a8" stroke="#a77750" stroke-width="4"/>
+<path d="M545 1327h116m-93-28 35 76 35-76" fill="none" stroke="#c09566" stroke-width="3"/>
+<g fill="#b98056"><path d="M603 1269l4 14 14 4-14 4-4 14-4-14-14-4 14-4z"/><circle cx="409" cy="1332" r="4"/><circle cx="672" cy="1361" r="3"/></g>
+<path d="M432 1538h216" stroke="#a88c69" stroke-width="2"/><path d="M530 1538l10-7 10 7-10 7z" fill="#a88c69"/>
+</svg>
